@@ -1,0 +1,51 @@
+/* タイムライン・便バーの調整スタイル。
+   元の<style>ブロック #019〜#020
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#flights .flight-route-heading td {
+  padding: 0;
+  background: #edf2f8;
+  border-bottom: 1px solid #dce4ef;
+}
+#flights .flight-route-heading button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+  padding: 8px 10px;
+  color: #2b405c;
+  font-size: 12px;
+}
+#flights .route-chevron {
+  font-size: 13px;
+  color: #70839c;
+  width: 10px;
+}
+#flights .route-flight-count {
+  font-size: 10px;
+  color: #687b94;
+  background: #fff;
+  border-radius: 10px;
+  padding: 1px 7px;
+  margin-left: auto;
+}
+#flights tr[hidden] {
+  display: none;
+}
+#flights td {
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+#flights .table-flight-gap {
+  width: 49px;
+  min-width: 0;
+  padding: 4px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}

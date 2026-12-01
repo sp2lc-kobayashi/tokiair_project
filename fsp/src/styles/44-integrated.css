@@ -1,0 +1,68 @@
+/* 統合スケジュールの調整スタイル。
+   元の<style>ブロック #073〜#074
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#integrated-page > #integrated-grid {
+  flex: var(--integrated-top-share, 0.7) 1 0;
+}
+#integrated-page > #integrated-day-preview {
+  flex: var(--integrated-bottom-share, 0.3) 1 0;
+  margin-top: 0;
+  border-top: 1px solid #cbd5e1;
+}
+#integrated-split-handle {
+  height: 11px;
+  min-height: 11px;
+  flex: 0 0 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: row-resize;
+  touch-action: none;
+  background: #e9eff7;
+  border-radius: 3px;
+  margin: 2px 0;
+}
+#integrated-split-handle > span {
+  width: 44px;
+  height: 3px;
+  border-radius: 3px;
+  background: #9aadc7;
+}
+#integrated-split-handle:hover,
+#integrated-split-handle:focus {
+  background: #d6e4f5;
+  outline: 1px solid #7193bf;
+}
+#integrated-page:has(> #integrated-day-preview[hidden]) > #integrated-split-handle {
+  display: none;
+}
+.integrated-split-dragging,
+.integrated-split-dragging * {
+  cursor: row-resize !important;
+  user-select: none !important;
+}
+
+#integrated-page > .panel-title h1 {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: 'Yu Gothic UI', 'Yu Gothic', 'Meiryo', sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  line-height: 1.4;
+  color: #243c5d;
+  margin: 0;
+  white-space: nowrap;
+}
+#integrated-page > .panel-title h1::before {
+  content: '';
+  display: block;
+  width: 3px;
+  height: 21px;
+  background: #426b9e;
+  border-radius: 2px;
+  transform: skew(-12deg);
+}

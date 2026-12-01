@@ -1,0 +1,13 @@
+/* サイドバーの調整スタイル。
+   元の<style>ブロック #030
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#plan-sidebar .brand-caption {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.timeline-heading .app-wordmark {
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  gap: 6px;
+}

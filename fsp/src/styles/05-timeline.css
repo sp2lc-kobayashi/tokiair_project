@@ -1,0 +1,46 @@
+/* タイムライン・便バーの調整スタイル。
+   元の<style>ブロック #006〜#009
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+main .flight .flight-bar-line {
+  display: block;
+  white-space: nowrap;
+  line-height: 1.6;
+  font-size: 10px;
+  letter-spacing: -0.2px;
+}
+main .flight .flight-bar-line b {
+  display: inline;
+  font-size: 10px;
+  margin: 0 0 0 4px;
+  line-height: inherit;
+}
+main .flight .flight-bar-block {
+  margin-left: 4px;
+  font-weight: 600;
+}
+
+main .flight .flight-bar-line.flight-bar-block {
+  margin-left: 0;
+  font-weight: 600;
+}
+
+main .flight .flight-bar-line:first-child {
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.15px;
+  line-height: 1.4;
+}
+main .flight .flight-bar-line b {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1px;
+}
+main .flight .flight-bar-line.flight-bar-block {
+  font-weight: 400;
+}
+
+main .flight .flight-bar-block b {
+  margin-left: 0;
+  margin-right: 4px;
+}

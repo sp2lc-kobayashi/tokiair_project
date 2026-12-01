@@ -1,0 +1,69 @@
+/* ダイヤパレットの調整スタイル。
+   元の<style>ブロック #091〜#092
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#palette-fleet-dialog {
+  width: min(900px, 94vw);
+}
+#palette-fleet-dialog table {
+  width: 100%;
+}
+#palette-fleet-rows input {
+  width: 115px;
+  box-sizing: border-box;
+  font-size: 12px;
+}
+#palette-fleet-rows select {
+  max-width: 180px;
+  font-size: 12px;
+}
+.palette-fleet-editing {
+  background: #edf3fc;
+}
+#palette-timeline .palette-machine-label {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  color: #27466c;
+  font-size: 12px;
+  cursor: pointer;
+  min-height: 0;
+  box-shadow: none;
+}
+#palette-timeline .palette-machine-label > span {
+  font-size: 10px;
+  color: #8a9cb2;
+}
+#palette-timeline .palette-machine-label:hover {
+  color: #6d3eb0;
+}
+#palette-fleet-open {
+  font-size: 11px;
+  min-height: 28px;
+  padding: 4px 8px;
+}
+
+#palette-page > .panel-title h1 {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: 'Yu Gothic UI', 'Yu Gothic', 'Meiryo', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  line-height: 1.4;
+  color: #304769;
+  margin: 0;
+  white-space: nowrap;
+}
+#palette-page > .panel-title h1::before {
+  content: '';
+  display: block;
+  width: 3px;
+  height: 23px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #9274c5, #526fa4);
+  transform: skew(-12deg);
+}

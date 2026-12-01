@@ -1,0 +1,48 @@
+/* 適用期間の調整スタイル。
+   元の<style>ブロック #080〜#081
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#period-range-fold > summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 12px;
+  font-weight: 650;
+  color: #354d6a;
+  padding: 3px 0;
+  user-select: none;
+}
+#period-range-fold > summary::-webkit-details-marker {
+  display: none;
+}
+#period-range-fold > summary::before {
+  content: '▸';
+  display: inline-block;
+  width: 16px;
+  color: #7b8ba1;
+}
+#period-range-fold[open] > summary::before {
+  content: '▾';
+}
+#period-range-fold[open] > summary {
+  margin-bottom: 7px;
+}
+#period-range-fold {
+  margin-bottom: 5px;
+}
+
+#period-diagnostics {
+  margin: -10px 0 12px;
+}
+#period-diagnostics #period-mode {
+  margin: 0 0 5px !important;
+}
+#period-diagnostics .issue,
+#period-diagnostics .good {
+  margin-top: 5px;
+}
+.charter-mode #period-diagnostics {
+  display: block;
+}
+#period-diagnostics #issues:empty {
+  display: none;
+}

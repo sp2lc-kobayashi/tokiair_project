@@ -1,0 +1,21 @@
+/* サイドバーの調整スタイル。
+   元の<style>ブロック #002〜#003
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#plan-sidebar .brand-caption {
+  width: 100%;
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#plan-sidebar .calendar-issue-dot {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  top: 2px;
+  right: 2px;
+  border-radius: 50%;
+  background: #e21e36;
+  pointer-events: none;
+}

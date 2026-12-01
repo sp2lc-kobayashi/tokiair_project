@@ -1,0 +1,31 @@
+/* チャーターの調整スタイル。
+   元の<style>ブロック #040〜#042
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+body:not(.charter-mode) main .flight.charter-flight {
+  opacity: 0.5;
+  cursor: default !important;
+}
+body:not(.charter-mode) .charter-edit-row {
+  opacity: 0.6;
+  background: #f2eff6;
+  color: #7c7288;
+}
+
+.charter-mode.charter-locked #charter-mode-heading {
+  border: 2px solid #d6ab45;
+  background: #fff5dc;
+}
+.charter-locked .flight.charter-flight {
+  outline: 2px solid #d6ab45;
+  cursor: default !important;
+}
+#charter-lock-toggle[aria-pressed='true'] {
+  background: #fff2cb;
+  color: #806014;
+  border-color: #c59732;
+}
+
+.charter-mode .edit-history-controls {
+  display: flex !important;
+}

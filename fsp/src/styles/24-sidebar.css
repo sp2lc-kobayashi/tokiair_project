@@ -1,0 +1,14 @@
+/* サイドバーの調整スタイル。
+   元の<style>ブロック #039
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#plan-sidebar #charters-open {
+  background: #76529b;
+  color: #fff;
+  border: 1px solid #9c7cbd;
+  font-weight: 650;
+}
+#plan-sidebar #charters-open:hover {
+  background: #8961b0;
+  border-color: #ba9cd7;
+}

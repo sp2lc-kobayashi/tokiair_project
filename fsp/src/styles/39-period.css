@@ -1,0 +1,24 @@
+/* 適用期間の調整スタイル。
+   元の<style>ブロック #062
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+main .period-panel .primary-period-range {
+  width: 100%;
+  box-sizing: border-box;
+}
+main .period-panel .period-inline-controls {
+  flex: 1;
+  min-width: 0;
+}
+main .period-panel #period-save {
+  margin-left: auto;
+}
+main .period-panel #period-save,
+main .period-panel #period-revert {
+  flex-shrink: 0;
+}
+@media (max-width: 1100px) {
+  main .period-panel .period-inline-controls {
+    flex-basis: 100%;
+  }
+}

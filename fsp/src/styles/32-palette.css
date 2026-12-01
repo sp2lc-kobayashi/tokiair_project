@@ -1,0 +1,81 @@
+/* ダイヤパレットの調整スタイル。
+   元の<style>ブロック #053
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#palette-page[hidden] {
+  display: none;
+}
+#palette-page > .panel-title h1 {
+  font-size: 22px;
+  margin: 0;
+}
+#palette-page > .panel-title {
+  margin-bottom: 10px;
+}
+.palette-controls,
+.palette-import {
+  gap: 7px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.palette-controls input,
+.palette-controls select,
+.palette-import select {
+  min-height: 30px;
+  font-size: 12px;
+}
+#palette-source {
+  max-width: 240px;
+}
+#palette-name {
+  width: 180px;
+}
+#palette-page .panel {
+  margin-top: 12px;
+}
+#palette-timeline {
+  min-width: 1000px;
+}
+#palette-timeline .track .flight.palette-selected {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+  z-index: 5;
+}
+#palette-page .lane-label {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+#palette-flights input,
+#palette-flights select {
+  font-size: 11px;
+  padding: 4px;
+  max-width: 140px;
+}
+#palette-flights input[data-palette-key='id'] {
+  width: 90px;
+}
+#palette-flights input[data-palette-key='block'] {
+  width: 70px;
+}
+.palette-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  margin-left: 4px;
+}
+.palette-checks {
+  max-height: 180px;
+  overflow: auto;
+}
+#plan-sidebar .sidebar-planning-menu #palette-open {
+  grid-column: auto;
+  background: #ede9fe;
+  border: 1px solid #c4b5fd;
+  color: #5b21b6;
+}
+#plan-sidebar #palette-open.palette-active {
+  box-shadow: inset 3px 0 #7c3aed;
+  border-color: #7c3aed;
+}

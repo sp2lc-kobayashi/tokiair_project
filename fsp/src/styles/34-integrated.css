@@ -1,0 +1,100 @@
+/* 統合スケジュールの調整スタイル。
+   元の<style>ブロック #055〜#057
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+/* Opaque, contiguous sticky headers: widths match the sticky left offsets. */
+.integrated-table .int-group {
+  box-sizing: border-box !important;
+  width: 112px !important;
+  min-width: 112px !important;
+  max-width: 112px !important;
+  left: 0;
+}
+.integrated-table .int-item {
+  box-sizing: border-box !important;
+  width: 132px !important;
+  min-width: 132px !important;
+  max-width: 132px !important;
+  left: 112px;
+}
+.integrated-table .int-detail {
+  box-sizing: border-box !important;
+  width: 177px !important;
+  min-width: 177px !important;
+  max-width: 177px !important;
+  left: 244px;
+}
+.integrated-table thead th {
+  box-sizing: border-box;
+  height: 32px;
+  min-height: 32px;
+  background-color: #e9eff7;
+  background-clip: border-box;
+  opacity: 1;
+}
+.integrated-table thead .int-label {
+  height: 96px;
+  background: #f4f7fb !important;
+  background-clip: border-box;
+  z-index: 8;
+}
+.integrated-table tbody .int-label {
+  background: #f4f7fb !important;
+  background-clip: border-box;
+}
+
+.integrated-table tbody th.int-label[rowspan] {
+  vertical-align: top;
+  padding-top: 7px;
+}
+.integrated-table tbody th.int-label[rowspan='1'] {
+  vertical-align: middle;
+  padding-top: 3px;
+}
+
+#integrated-day-preview[hidden] {
+  display: none;
+}
+#integrated-day-preview {
+  margin-top: 12px;
+}
+#integrated-preview-timeline {
+  min-width: 1000px;
+}
+#integrated-preview-timeline .flight {
+  cursor: default !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 58px;
+  padding: 3px;
+  font-size: 10px;
+  line-height: 1.45;
+  box-sizing: border-box;
+}
+#integrated-preview-timeline .flight.preview-aircraft-changed {
+  border: 3px solid #16a34a;
+}
+#integrated-preview-timeline .track {
+  cursor: default;
+}
+#integrated-preview-timeline .lane-label {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.preview-flight-gap {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 9px;
+  line-height: 16px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 3px;
+  padding: 0 2px;
+  z-index: 1;
+}
+#integrated-preview-title {
+  font-size: 14px;
+}

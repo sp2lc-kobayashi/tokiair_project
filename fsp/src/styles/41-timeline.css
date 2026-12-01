@@ -1,0 +1,39 @@
+/* タイムライン・便バーの調整スタイル。
+   元の<style>ブロック #067
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+.planner-page-label {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 8px;
+  white-space: nowrap;
+  font-family: 'Yu Gothic UI', 'Yu Gothic', 'Meiryo', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #243c5d;
+  line-height: 1.4;
+}
+.planner-page-label::before {
+  content: '';
+  display: block;
+  width: 3px;
+  height: 19px;
+  border-radius: 2px;
+  background: #d91932;
+  transform: skew(-12deg);
+}
+.planner-page-label.charter-page-label::before {
+  background: #8058a5;
+}
+.planner-page-label.palette-page-label::before {
+  background: #5676b8;
+}
+.timeline-heading {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#palette-page .panel-title:has(.palette-history) {
+  flex-wrap: wrap;
+}

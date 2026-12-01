@@ -1,0 +1,26 @@
+/* サイドバーの調整スタイル。
+   元の<style>ブロック #032
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#plan-sidebar .sidebar-settings-footer {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid #ffffff24;
+}
+#plan-sidebar #settings-open,
+#plan-sidebar #settings-open.settings-selected {
+  width: 100%;
+  margin: 0;
+  background: #fff;
+  color: #243b59;
+  border: 1px solid #c5cfdd;
+  font-size: 12px;
+  font-weight: 650;
+  padding: 8px 12px;
+  box-shadow: none;
+}
+#plan-sidebar #settings-open:hover {
+  background: #eaf0f8;
+  color: #172b46;
+  border-color: #9eafc5;
+}

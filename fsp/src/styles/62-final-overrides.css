@@ -1,0 +1,2411 @@
+/* 最後に適用する上書きスタイル(白いサイドバー操作の役割別の色など)。ほかのすべてのスタイルより後に読み込む。
+   元の<style>ブロック #105
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#palette-timeline .palette-gap,
+#palette-compare-cards .palette-gap {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 10px;
+  line-height: 18px;
+  padding: 0 1px;
+  color: #60738d;
+  background: #fff;
+  pointer-events: none;
+  z-index: 1;
+  white-space: nowrap;
+}
+#palette-timeline .flight {
+  z-index: 2;
+}
+
+/* White sidebar actions with role colors */
+#plan-sidebar #create-plan,
+#plan-sidebar #charters-open,
+#plan-sidebar .sidebar-planning-menu button,
+#plan-sidebar .sidebar-planning-menu .sidebar-settings-footer #settings-open {
+  background: #fff;
+  color: var(--action-color, #526176);
+  border: 1px solid #ccd5df;
+  border-radius: 7px;
+  font-weight: 650;
+  box-shadow: 0 1px 3px #142d4610;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+#plan-sidebar #create-plan {
+  --action-color: #294f7a;
+}
+#plan-sidebar #charters-open {
+  --action-color: #236c68;
+}
+#plan-sidebar #events-open {
+  --action-color: #367252;
+}
+#plan-sidebar #integrated-open {
+  --action-color: #355f8b;
+}
+#plan-sidebar #palette-open {
+  --action-color: #73569a;
+}
+#plan-sidebar #settings-open {
+  --action-color: #586579;
+}
+#plan-sidebar #create-plan:hover:not(:disabled),
+#plan-sidebar #charters-open:hover:not(:disabled),
+#plan-sidebar .sidebar-planning-menu button:hover:not(:disabled),
+#plan-sidebar .sidebar-planning-menu .sidebar-settings-footer #settings-open:hover {
+  background: #fff;
+  color: var(--action-color);
+  border-color: var(--action-color);
+  box-shadow: 0 2px 6px #142d4620;
+}
+#plan-sidebar #create-plan:focus-visible,
+#plan-sidebar #charters-open:focus-visible,
+#plan-sidebar .sidebar-planning-menu button:focus-visible {
+  outline: 2px solid var(--action-color);
+  outline-offset: 3px;
+}
+
+/* Keep sidebar actions white while preserving seasonal button colors. */
+#plan-sidebar button:not(.season-buttons button),
+#plan-sidebar button:not(.season-buttons button):hover,
+#plan-sidebar button:not(.season-buttons button):active,
+#plan-sidebar button:not(.season-buttons button):disabled {
+  background: #ffffff !important;
+  background-image: none !important;
+  opacity: 1;
+}
+#plan-sidebar button:not(.season-buttons button):disabled {
+  color: #8a96a6 !important;
+  cursor: default;
+  box-shadow: none;
+}
+
+#aog-page[hidden] {
+  display: none !important;
+}
+#aog-page > .panel-title h1 {
+  font-size: 22px;
+  margin: 8px 0 15px;
+}
+#aog-page .panel {
+  margin-top: 14px;
+}
+.aog-controls {
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.aog-controls label {
+  font-size: 12px;
+}
+.aog-reason-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+}
+:is(#aog-reason, [data-aog-control='aog-reason']) {
+  flex: 1;
+  min-width: 200px;
+}
+:is(#aog-status, [data-aog-control='aog-status']) {
+  padding: 12px 14px;
+  background: #fff7e9;
+  border: 1px solid #e5ca99;
+  border-radius: 7px;
+  color: #76501c;
+  font-size: 12px;
+  line-height: 1.7;
+}
+#aog-page button {
+  background: #fff;
+  color: #76501c;
+  border: 1px solid #d2bd9b;
+}
+#aog-page button:hover:not(:disabled) {
+  border-color: #a87531;
+  background: #fffaf2;
+}
+#aog-page #aog-save {
+  font-weight: 700;
+  border-color: #a87531;
+}
+#aog-page .aog-table {
+  min-width: 1180px;
+  width: 100%;
+}
+#aog-page .aog-table td {
+  padding: 8px 6px;
+  vertical-align: middle;
+}
+#aog-page .aog-table input,
+#aog-page .aog-table select {
+  font-size: 12px;
+  padding: 5px;
+  min-height: 30px;
+  max-width: 125px;
+  background: #fff;
+}
+#aog-page .aog-table input[type='text'] {
+  width: 90px;
+}
+#aog-page .aog-table .aog-original {
+  min-width: 190px;
+  max-width: 240px;
+  font-size: 11px;
+  white-space: normal;
+  line-height: 1.6;
+  color: #64748b;
+}
+.aog-modified {
+  background: #fff8e9;
+}
+.aog-cancelled {
+  background: #fff0f0;
+}
+.aog-cancelled .aog-original {
+  text-decoration: line-through;
+}
+.aog-badge {
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #76501c;
+}
+.aog-cancelled .aog-badge {
+  color: #a53535;
+}
+:is(#aog-checks, [data-aog-control='aog-checks']) {
+  margin-top: 12px;
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline']) {
+  min-width: 1100px;
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .flight.aog-flight-changed {
+  outline: 2px solid #be7b22;
+  outline-offset: 2px;
+}
+:is(#aog-summary, [data-aog-control='aog-summary']) {
+  font-size: 12px;
+  color: #76501c;
+}
+#integrated-aog-preview {
+  border-top: 1px solid #dfc79f;
+  background: #fffaf1;
+  padding: 12px;
+  font-size: 12px;
+  line-height: 1.8;
+  max-height: 200px;
+  overflow: auto;
+}
+#integrated-aog-preview[hidden] {
+  display: none;
+}
+#integrated-aog-preview ul {
+  margin: 6px 0;
+  padding-left: 22px;
+}
+#plan-sidebar #aog-open {
+  --action-color: #946020;
+  color: #946020;
+}
+#plan-sidebar #aog-open[aria-pressed='true'] {
+  box-shadow: inset 3px 0 #b17b32;
+  border-color: #b17b32;
+}
+
+@media (max-width: 650px) {
+  .aog-reason-label {
+    flex-wrap: wrap;
+  }
+  :is(#aog-reason, [data-aog-control='aog-reason']) {
+    min-width: 160px;
+    width: 100%;
+  }
+}
+
+.aog-date-navigation {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.aog-date-navigation > button {
+  min-width: 32px;
+  min-height: 32px;
+  font-size: 14px;
+}
+.aog-quick-add {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-top: 1px solid #e0e6ed;
+  padding: 12px;
+  margin-top: 8px;
+  background: #fafbfd;
+}
+.aog-quick-add > strong {
+  align-self: center;
+  font-size: 12px;
+  color: #76501c;
+}
+.aog-quick-add label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: #526176;
+}
+.aog-quick-add input,
+.aog-quick-add select {
+  min-height: 32px;
+  font-size: 12px;
+  padding: 5px 7px;
+}
+.aog-quick-add select {
+  max-width: 155px;
+}
+:is(#aog-add-block, [data-aog-control='aog-add-block']) {
+  width: 70px;
+}
+:is(#aog-add-id, [data-aog-control='aog-add-id']) {
+  width: 135px;
+}
+:is(#aog-timeline-panel, [data-aog-control='aog-timeline-panel']) {
+  margin-bottom: 12px;
+}
+
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .aog-original-lane {
+  background: #f3f6fa;
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .aog-original-lane .lane-label {
+  background: #eaf0f6;
+  color: #43566e;
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .aog-revised-lane {
+  border-bottom: 2px solid #b6c4d3;
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .aog-revised-lane .lane-label {
+  background: #fff9ee;
+  color: #76501c;
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .aog-comparison-label {
+  font-size: 11px;
+  font-weight: 600;
+  display: block;
+  margin-top: 5px;
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .aog-original-flight {
+  border-style: dashed;
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .aog-empty-lane {
+  position: absolute;
+  left: 12px;
+  top: 26px;
+  color: #8996a6;
+  font-size: 11px;
+}
+
+.aog-unavailable {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border: 1px solid #e1c4a3;
+  border-radius: 6px;
+  background: #fffaf3;
+  font-size: 12px;
+}
+.aog-unavailable label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.aog-unavailable input {
+  accent-color: #a34b35;
+}
+.aog-unavailable strong {
+  color: #76501c;
+}
+
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .flight[data-aog-key] {
+  cursor: context-menu;
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .aog-cancelled-flight {
+  outline: 2px dashed #b54141;
+  outline-offset: 1px;
+  filter: saturate(0.35);
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .aog-cancelled-flight .flight-bar-line {
+  opacity: 0.7;
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .aog-cancel-mark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 58px;
+  line-height: 1;
+  font-weight: 500;
+  color: #b52323;
+  text-shadow: 0 1px 3px #fff;
+  pointer-events: none;
+  z-index: 3;
+}
+#aog-flight-menu {
+  position: fixed;
+  z-index: 10040;
+  min-width: 170px;
+  background: #fff;
+}
+#aog-flight-menu[hidden] {
+  display: none;
+}
+#aog-flight-menu button {
+  color: #a12e2e;
+  text-align: left;
+  width: 100%;
+}
+
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .aog-delay-label {
+  position: absolute;
+  color: #c32222;
+  font-size: 9px;
+  font-weight: 750;
+  line-height: 14px;
+  white-space: nowrap;
+  z-index: 4;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px #fff;
+}
+
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .aog-flight-gap {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 10px;
+  line-height: 18px;
+  padding: 0 2px;
+  background: #fff;
+  color: #52657c;
+  border-radius: 3px;
+  white-space: nowrap;
+  z-index: 2;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .aog-gap-short {
+  color: #946020;
+  background: #fff4d8;
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .aog-gap-overlap {
+  color: #b52323;
+  background: #ffe8e8;
+}
+
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .flight[draggable='true'] {
+  cursor: grab;
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .flight[draggable='true']:active {
+  cursor: grabbing;
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .flight.dragging {
+  opacity: 0.4;
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .flight.aog-bar-selected {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline']) [data-aog-machine] {
+  cursor: crosshair;
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline']) [data-aog-machine].drop-target {
+  background-color: #e4f2ed;
+  outline: 2px dashed #287568;
+  outline-offset: -2px;
+}
+.aog-bar-help {
+  font-size: 11px;
+  color: #63758b;
+  margin: 0;
+  padding: 5px 12px;
+}
+:is(#aog-drag-status, [data-aog-control='aog-drag-status']) {
+  font-size: 12px;
+  color: #76501c;
+  padding: 0 12px;
+  min-height: 18px;
+}
+#aog-selection-box {
+  position: fixed;
+  z-index: 10050;
+  pointer-events: none;
+  border: 1px solid #3c75be;
+  background: #4a87d426;
+  border-radius: 2px;
+}
+#aog-selection-box[hidden] {
+  display: none;
+}
+
+:is(#aog-timeline, [data-aog-control='aog-timeline'])
+  .aog-comparison-group
+  + .aog-comparison-group {
+  margin-top: 14px;
+  border-top: 2px solid #b6c4d3;
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .aog-comparison-heading > span {
+  font-weight: 750;
+  color: #43566e;
+  background: #eaf0f6;
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline'])
+  [data-aog-group='revised']
+  .aog-comparison-heading
+  > span {
+  color: #76501c;
+  background: #fff3db;
+}
+
+#aog-page .aog-date-navigation {
+  display: grid;
+  grid-template-columns: 29px 139px 29px 58px;
+  gap: 6px;
+  align-items: center;
+}
+#aog-date-range {
+  grid-column: 1/-1;
+  grid-row: 1;
+  justify-self: end;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 1.4;
+  padding: 3px 7px;
+  background: #e9eef5;
+  color: #25344b;
+  border: 1px solid #d6dfeb;
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+}
+#aog-page .aog-date-navigation > button {
+  grid-row: 2;
+  width: 29px;
+  min-width: 29px;
+  height: 29px;
+  min-height: 29px;
+  padding: 3px 0;
+  font-size: 12px;
+  border-color: #d6dfeb;
+  color: #3c516d;
+}
+#aog-page #aog-date {
+  grid-column: 2;
+  grid-row: 2;
+  width: 139px;
+  height: 29px;
+  min-height: 29px;
+  box-sizing: border-box;
+  padding: 3px 7px;
+  font-size: 14px;
+  background: #fff;
+  border: 1px solid #d6dfeb;
+  border-radius: 6px;
+}
+#aog-prev-day {
+  grid-column: 1;
+}
+#aog-next-day {
+  grid-column: 3;
+}
+#aog-weekday {
+  grid-column: 4;
+  grid-row: 2;
+  box-sizing: border-box;
+  width: 58px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 2px;
+  white-space: nowrap;
+  background: #fff;
+  color: #3c516d;
+  border: 1px solid #e0e5ed;
+}
+#aog-weekday.weekday-blue {
+  color: #3269ab;
+  background: #e7f0fc;
+  border-color: transparent;
+}
+#aog-weekday.weekday-red {
+  color: #be283d;
+  background: #fff0f3;
+  border-color: transparent;
+}
+
+:is(#aog-unavailable, [data-aog-control='aog-unavailable']) .aog-unavailable-selected {
+  color: #b52323;
+  font-weight: 700;
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .aog-unavailable-lane .lane-label {
+  background: #ffeded;
+  color: #b52323;
+  border-left: 3px solid #c73333;
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .aog-unavailable-lane .lane-label strong,
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .aog-unavailable-lane .aog-comparison-label {
+  color: #b52323;
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .aog-unavailable-lane .track {
+  background-color: #fff5f5;
+}
+
+#aog-page > .aog-page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+#aog-page > .aog-page-heading h1 {
+  margin: 0;
+  flex-shrink: 0;
+}
+.aog-heading-actions {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-left: auto;
+}
+#aog-page #aog-back {
+  margin-bottom: 0;
+  min-height: 29px;
+  white-space: nowrap;
+}
+@media (max-width: 650px) {
+  #aog-page > .aog-page-heading {
+    flex-wrap: wrap;
+  }
+  .aog-heading-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 100%;
+  }
+}
+
+.route-swap-field {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.route-swap-field > select {
+  min-width: 0;
+}
+main button.route-swap-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 27px;
+  width: 27px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  margin: 0;
+  font-size: 19px;
+  line-height: 1;
+  background: #fff;
+  color: #41658a;
+  border: 1px solid #c9d6e4;
+  border-radius: 5px;
+  box-shadow: none;
+}
+main button.route-swap-button:hover:not(:disabled) {
+  background: #edf4fc;
+  border-color: #7f9fbe;
+  color: #23496d;
+}
+main button.route-swap-button:focus-visible {
+  outline: 2px solid #648db7;
+  outline-offset: 2px;
+}
+main button.route-swap-form {
+  align-self: flex-end;
+  margin-bottom: 1px;
+}
+
+#aog-page .aog-date-navigation > #aog-today {
+  grid-column: 2/5;
+  grid-row: 3;
+  justify-self: end;
+  width: auto;
+  min-width: 58px;
+  padding: 3px 10px;
+}
+
+#aog-page > .aog-page-heading .aog-emergency-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px;
+  color: #b4232c;
+  background: #fff0f1;
+  border: 1px solid #edb5b9;
+  border-left: 4px solid #c92b36;
+  border-radius: 6px;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+}
+#aog-page .aog-emergency-icon {
+  font-size: 23px;
+  line-height: 1;
+  color: #c92b36;
+  font-family: 'Segoe UI Symbol', 'Yu Gothic UI', sans-serif;
+}
+
+:is(#aog-timeline-panel, [data-aog-control='aog-timeline-panel']) .aog-timeline-heading {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+:is(#aog-timeline-panel, [data-aog-control='aog-timeline-panel']) .aog-timeline-heading > .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+:is(#aog-timeline-panel, [data-aog-control='aog-timeline-panel'])
+  .aog-timeline-heading
+  > :is(#aog-summary, [data-aog-control='aog-summary']) {
+  margin-left: auto;
+}
+
+:is(#aog-timeline-panel, [data-aog-control='aog-timeline-panel'])
+  :is(#aog-checks, [data-aog-control='aog-checks']) {
+  margin: 0 12px 10px;
+  max-height: 180px;
+  overflow: auto;
+}
+:is(#aog-checks, [data-aog-control='aog-checks']) .issue.error {
+  background: #fff0f1;
+  border-left: 3px solid #c52b37;
+  color: #92202b;
+}
+:is(#aog-checks, [data-aog-control='aog-checks']) .issue.warning {
+  background: #fff7df;
+  border-left: 3px solid #c58a22;
+  color: #805711;
+}
+:is(#aog-checks, [data-aog-control='aog-checks']) .issue strong {
+  margin-right: 5px;
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .flight.aog-airport-error {
+  outline: 2px solid #c52b37;
+  outline-offset: 2px;
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .flight.aog-airport-warning {
+  outline: 2px solid #c58a22;
+  outline-offset: 2px;
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .aog-airport-badge {
+  position: absolute;
+  right: 2px;
+  top: 0;
+  color: #9b5900;
+  background: #fff4cf;
+  border-radius: 3px;
+  font-size: 14px;
+  line-height: 17px;
+  padding: 0 2px;
+  pointer-events: none;
+}
+:is(#aog-timeline, [data-aog-control='aog-timeline']) .aog-airport-error .aog-airport-badge {
+  background: #ffe1e4;
+  color: #bb2030;
+}
+
+.charter-mode #period-diagnostics .issue.warning {
+  background: #fff7df;
+  border-left: 3px solid #c58a22;
+  color: #805711;
+}
+.charter-mode #period-diagnostics .issue.error {
+  background: #fff0f1;
+  border-left: 3px solid #c52b37;
+  color: #92202b;
+}
+
+#aog-flight-menu #aog-context-delete[hidden] {
+  display: none;
+}
+
+/* Shared severity presentation: internal warning=Caution, internal error=Warning. */
+.issue.warning {
+  background: #fff7df;
+  border-left: 3px solid #c58a22;
+  color: #805711;
+}
+.issue.error {
+  background: #fff0f1;
+  border-left: 3px solid #c52b37;
+  color: #92202b;
+}
+.issue .issue-severity {
+  display: inline-block;
+  margin-right: 5px;
+  font-weight: 750;
+}
+.issue.warning:not(:has(> .issue-severity))::before {
+  content: 'Caution ';
+  font-weight: 750;
+}
+.issue.error:not(:has(> .issue-severity))::before {
+  content: 'Warning ';
+  font-weight: 750;
+}
+
+header.editing-header #regular-code-open,
+header.editing-header #charter-code-open {
+  box-sizing: border-box;
+  width: 154px;
+  height: 29px;
+  min-height: 29px;
+  padding: 4px 9px;
+  font-size: 11px;
+  background: #fff;
+  color: #2c4e77;
+  border: 1px solid #b9cce3;
+  white-space: nowrap;
+}
+.charter-mode #regular-code-open,
+#regular-code-open[hidden] {
+  display: none !important;
+}
+:is(#plan-code-open-dialog, #charter-code-open-dialog) {
+  width: min(420px, 90vw);
+  padding: 22px;
+  border: 1px solid #ccd6e3;
+  border-radius: 9px;
+  color: #25344b;
+  background: #fff;
+}
+:is(#plan-code-open-dialog, #charter-code-open-dialog)::backdrop {
+  background: #14203380;
+}
+:is(#plan-code-open-dialog, #charter-code-open-dialog) h2 {
+  font-size: 19px;
+  margin: 0 0 18px;
+}
+:is(#plan-code-open-dialog, #charter-code-open-dialog) label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: 12px;
+}
+:is(#plan-code-open-dialog, #charter-code-open-dialog) select {
+  width: 100%;
+}
+:is(#plan-code-open-dialog, #charter-code-open-dialog) .actions {
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+:is(#plan-code-open-dialog, #charter-code-open-dialog) {
+  box-sizing: border-box;
+  max-height: 90vh;
+  overflow: auto;
+}
+:is(#plan-code-open-dialog, #charter-code-open-dialog) select {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 38px;
+  padding: 8px 10px;
+}
+:is(#plan-code-open-dialog, #charter-code-open-dialog) label {
+  align-items: stretch;
+  line-height: 1.5;
+}
+:is(#plan-code-open-dialog, #charter-code-open-dialog) .actions {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+#aog-page #aog-flight-order {
+  color: #294f7a;
+  border-color: #a8bcd6;
+  font-weight: 700;
+}
+#flight-order-dialog {
+  width: min(920px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 20px;
+  border: 1px solid #cbd6e4;
+  border-radius: 9px;
+  background: #fff;
+  color: #25344b;
+}
+#flight-order-dialog::backdrop {
+  background: #14203380;
+}
+#flight-order-dialog h2 {
+  font-size: 21px;
+  margin: 0;
+}
+.flight-order-fields {
+  display: grid;
+  grid-template-columns: 1fr 190px;
+  gap: 12px;
+  margin: 12px 0;
+}
+.flight-order-fields > label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+}
+.flight-order-fields > label:last-child {
+  grid-column: 1/-1;
+}
+#flight-order-dialog input,
+#flight-order-dialog textarea {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+  font-size: 13px;
+  padding: 8px;
+  border: 1px solid #cbd6e4;
+  border-radius: 5px;
+}
+#flight-order-dialog .actions {
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.flight-order-output-label {
+  display: block;
+  font-size: 12px;
+}
+#flight-order-output {
+  display: block;
+  min-height: 340px;
+  margin-top: 6px;
+  line-height: 1.8;
+  resize: vertical;
+}
+#flight-order-copy-status {
+  font-size: 12px;
+  color: #28644f;
+}
+@media (max-width: 650px) {
+  .flight-order-fields {
+    grid-template-columns: 1fr;
+  }
+  .flight-order-fields > label:last-child {
+    grid-column: auto;
+  }
+}
+
+#aog-page .aog-heading-actions {
+  display: grid;
+  grid-template-columns: auto;
+  justify-items: end;
+  align-items: start;
+  gap: 7px;
+}
+#aog-page .aog-heading-actions > #aog-back {
+  justify-self: end;
+  margin: 0;
+}
+#aog-page .aog-heading-actions > .aog-date-navigation {
+  grid-column: 1;
+}
+
+#palette-range-selection-box {
+  position: fixed;
+  z-index: 10050;
+  pointer-events: none;
+  border: 1px solid #3c75be;
+  background: #4a87d426;
+  border-radius: 2px;
+}
+#palette-range-selection-box[hidden] {
+  display: none;
+}
+
+#aog-page > .aog-page-heading > #aog-back {
+  align-self: center;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+#plan-sidebar .cal-day.aog-saved-day {
+  box-shadow: inset 0 0 0 1px #d67c83;
+}
+#plan-sidebar .calendar-aog-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  background: #b52a39;
+  color: #fff;
+  padding: 0 2px;
+  height: 10px;
+  line-height: 10px;
+  font-size: 7px;
+  font-weight: 800;
+  border-radius: 2px;
+  letter-spacing: 0;
+}
+#plan-sidebar #plan-list .plan-card > .plan-aog-badge {
+  display: inline-block;
+  justify-self: start;
+  color: #a51f2e;
+  background: #fff0f2;
+  border: 1px solid #e8adb5;
+  border-radius: 3px;
+  padding: 1px 4px;
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+#aog-page #aog-list-open {
+  color: #294f7a;
+  border-color: #a8bcd6;
+}
+#aog-list-dialog {
+  width: min(1280px, 95vw);
+  max-height: 88vh;
+  overflow: auto;
+  padding: 20px;
+  border: 1px solid #cbd6e4;
+  border-radius: 9px;
+  color: #25344b;
+  background: #fff;
+}
+#aog-list-dialog::backdrop {
+  background: #14203380;
+}
+#aog-list-dialog h2 {
+  font-size: 21px;
+  margin: 0;
+}
+.aog-list-controls {
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+  font-size: 12px;
+}
+#aog-list-search {
+  width: min(380px, 100%);
+}
+#aog-list-count {
+  color: #63758b;
+}
+#aog-list-dialog table {
+  min-width: 1040px;
+  width: 100%;
+  font-size: 12px;
+}
+#aog-list-dialog td {
+  padding: 9px;
+  vertical-align: top;
+}
+#aog-list-dialog .aog-list-reason {
+  min-width: 180px;
+  max-width: 300px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+.aog-list-date,
+.aog-list-timestamp {
+  white-space: nowrap;
+}
+.aog-list-state {
+  display: inline-block;
+  border-radius: 4px;
+  padding: 2px 5px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.aog-list-state-saved {
+  background: #fff0f2;
+  color: #a51f2e;
+  border: 1px solid #e8adb5;
+}
+.aog-list-state-draft {
+  background: #fff7df;
+  color: #805711;
+}
+.aog-list-state-history {
+  background: #edf1f6;
+  color: #63758b;
+}
+
+#aog-page .aog-date-navigation {
+  grid-template-columns: 58px 29px 139px 29px 58px;
+}
+#aog-page #aog-date-range {
+  grid-column: 2/6;
+}
+#aog-page .aog-date-navigation > #aog-today {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: stretch;
+  width: 58px;
+  min-width: 58px;
+}
+#aog-page #aog-prev-day {
+  grid-column: 2;
+}
+#aog-page #aog-date {
+  grid-column: 3;
+}
+#aog-page #aog-next-day {
+  grid-column: 4;
+}
+#aog-page #aog-weekday {
+  grid-column: 5;
+}
+
+#aog-list-dialog {
+  width: calc(100vw - 48px);
+  max-width: none;
+  height: calc(100vh - 48px);
+  max-height: calc(100vh - 48px);
+  box-sizing: border-box;
+  padding: 22px;
+  overflow: hidden;
+}
+#aog-list-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+#aog-list-dialog > .panel-title,
+#aog-list-dialog > .aog-list-controls {
+  flex: 0 0 auto;
+}
+#aog-list-dialog > .scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: auto;
+}
+#aog-list-dialog table {
+  min-width: 1100px;
+}
+#aog-list-dialog .aog-list-reason {
+  max-width: 480px;
+}
+@media (max-width: 650px) {
+  #aog-list-dialog {
+    width: calc(100vw - 16px);
+    height: calc(100vh - 16px);
+    max-height: calc(100vh - 16px);
+    padding: 12px;
+  }
+}
+
+.aog-confirmation-state {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.aog-confirmation-state.is-draft {
+  color: #805711;
+  background: #fff6d9;
+  border: 1px solid #e4c875;
+}
+.aog-confirmation-state.is-confirmed {
+  color: #246b48;
+  background: #e8f5ed;
+  border: 1px solid #9ec9ae;
+}
+
+#aog-flight-menu button[hidden] {
+  display: none;
+}
+#aog-flight-menu #aog-context-add {
+  color: #294f7a;
+}
+
+#plan-sidebar .cal-day.aog-saved-day {
+  min-height: 46px;
+}
+#plan-sidebar .cal-day > .calendar-aog-mark {
+  position: absolute;
+  top: 21px;
+  left: 2px;
+  right: 2px;
+  width: auto;
+  height: 11px;
+  line-height: 11px;
+  font-size: 9px;
+  padding: 0;
+  letter-spacing: 0.03em;
+}
+#plan-sidebar #charter-code-list .plan-aog-badge,
+#plan-sidebar #charter-code-list .calendar-aog-mark {
+  display: none;
+}
+
+/* Confirmed AOG aircraft in regular and charter editors. */
+.confirmed-aog-unavailable .lane-label {
+  background: #fee2e2;
+  color: #b91c1c;
+  border-color: #ef4444;
+}
+.confirmed-aog-unavailable .lane-label strong,
+.confirmed-aog-unavailable .lane-label .muted {
+  color: #b91c1c;
+}
+.confirmed-aog-unavailable .track {
+  background-color: #fff1f2;
+}
+.confirmed-aog-label {
+  display: block;
+  color: #b91c1c;
+  font-weight: 700;
+  font-size: 11px;
+}
+.confirmed-aog-aircraft {
+  color: #b91c1c !important;
+  font-weight: 700;
+  background-color: #fff1f2 !important;
+}
+
+.aog-org-label {
+  position: absolute;
+  color: #000;
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 3;
+}
+
+#charter-code-letter,
+#rename-charter-letter {
+  min-width: 65px;
+  margin-right: 6px;
+  font-size: 16px;
+}
+#charter-code-dialog,
+#rename-charter-code-dialog {
+  padding: 22px;
+  border: 1px solid #ccd6e3;
+  border-radius: 9px;
+}
+#charter-code-dialog h2,
+#rename-charter-code-dialog h2 {
+  margin: 0 0 16px;
+}
+
+/* Compact charter code badges wrap without stretching across empty space. */
+#plan-sidebar #charter-code-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  justify-content: flex-start;
+}
+#plan-sidebar .charter-code-card {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 42px;
+  min-height: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 3px 7px;
+  font-size: 11px;
+  line-height: 18px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+#plan-sidebar .charter-code-card small {
+  display: inline;
+  font-size: 9px;
+  line-height: 1;
+}
+#plan-sidebar .charter-code-section h2 {
+  margin: 12px 0 6px;
+}
+
+.flight-timing-label {
+  position: absolute;
+  line-height: 14px;
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 4;
+  background: #ffffffd9;
+}
+.flight-timing-label.is-original {
+  color: #000;
+}
+.flight-timing-label.is-changed {
+  color: #c32222;
+}
+
+#integrated-grid [data-aog-preview-day] {
+  cursor: pointer;
+  color: #a52638;
+  font-weight: 700;
+}
+#integrated-grid [data-aog-preview-day]:hover,
+#integrated-grid [data-aog-preview-day]:focus-visible {
+  outline: 2px solid #c54a5d;
+  outline-offset: -2px;
+  background: #ffe1e6 !important;
+}
+
+.aog-proposal-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.aog-proposal-controls label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+}
+.aog-proposal-controls select {
+  min-width: 175px;
+}
+.aog-proposal-controls button {
+  background: #fff;
+}
+#aog-adopted-proposal {
+  margin-left: auto;
+  font-size: 12px;
+  color: #586b82;
+}
+#aog-adopt-dialog {
+  width: min(480px, 92vw);
+  padding: 24px;
+  border: 1px solid #cbd6e4;
+  border-radius: 10px;
+}
+#aog-adopt-dialog h2 {
+  margin: 0 0 16px;
+  font-size: 19px;
+}
+#aog-adopt-dialog label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+#aog-adopt-dialog select {
+  width: 100%;
+  min-height: 36px;
+}
+#aog-adopt-dialog .actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+#aog-adopt-dialog::backdrop {
+  background: #14203380;
+}
+
+#code-usage-legend {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 8px 0 6px;
+  font-size: 10px;
+  color: #c8d3e1;
+}
+#code-usage-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+#code-usage-legend i,
+.code-usage-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #9aa9bc;
+  border-radius: 50%;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+#code-usage-legend .usage-legend-used {
+  background: #3fb887;
+  border-color: #3fb887;
+}
+#code-usage-legend .usage-legend-unused {
+  background: transparent;
+}
+#plan-sidebar #plan-list .plan-card > .code-usage-dot {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  pointer-events: none;
+}
+#plan-sidebar .charter-code-card {
+  position: relative;
+  padding-right: 15px;
+}
+#plan-sidebar .charter-code-card > .code-usage-dot {
+  position: absolute;
+  right: 4px;
+  bottom: 5px;
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  pointer-events: none;
+}
+#plan-sidebar .code-in-use > .code-usage-dot {
+  background: #249563;
+  border-color: #249563;
+}
+#plan-sidebar .code-unused > .code-usage-dot {
+  background: transparent;
+  border-color: #8996a8;
+}
+#plan-sidebar #plan-list .code-unused,
+#plan-sidebar .charter-code-card.code-unused {
+  border-style: dashed;
+}
+
+/* Shared press feedback for controls; timeline bars retain their drag geometry. */
+button:not(.flight) {
+  transition:
+    translate 0.08s ease,
+    box-shadow 0.08s ease,
+    filter 0.08s ease,
+    border-color 0.12s ease,
+    background-color 0.12s ease;
+}
+button:not(.flight):not(:disabled):not([aria-disabled='true']):active {
+  translate: 0 2px;
+  box-shadow:
+    inset 0 2px 5px #15263e30,
+    inset 0 1px 1px #15263e18 !important;
+  filter: brightness(0.96);
+}
+@media (prefers-reduced-motion: reduce) {
+  button:not(.flight) {
+    transition: none !important;
+  }
+}
+
+/* Unified action buttons across sidebar, editors and dialogs. */
+button:not(.flight):not(.plan-card):not(.charter-code-card):not(.cal-day):not([data-pick-date]):not(
+    .season-buttons button
+  ):not(.default-color-swatch):not(.inline-color-swatch):not([data-inline-color]) {
+  background: #fff !important;
+  background-image: none !important;
+  color: #30465f !important;
+  border: 1px solid #c7d2df !important;
+  border-radius: 7px !important;
+  box-shadow: 0 1px 3px #142d4614 !important;
+  filter: none;
+  transition:
+    translate 0.08s ease,
+    box-shadow 0.08s ease,
+    border-color 0.12s ease !important;
+}
+button:not(.flight):not(.plan-card):not(.charter-code-card):not(.cal-day):not([data-pick-date]):not(
+    .season-buttons button
+  ):not(.default-color-swatch):not(.inline-color-swatch):not([data-inline-color]):not(
+    :disabled
+  ):not([aria-disabled='true']):hover {
+  background: #fff !important;
+  border-color: #91a5bc !important;
+  box-shadow: 0 2px 5px #142d4620 !important;
+}
+button:not(.flight):not(.plan-card):not(.charter-code-card):not(.cal-day):not([data-pick-date]):not(
+    .season-buttons button
+  ):not(.default-color-swatch):not(.inline-color-swatch):not([data-inline-color]):not(
+    :disabled
+  ):not([aria-disabled='true']):active {
+  translate: 0 2px;
+  box-shadow:
+    inset 0 2px 5px #15263e30,
+    inset 0 1px 1px #15263e18 !important;
+  border-color: #91a5bc !important;
+  filter: brightness(0.96);
+}
+button:not(.flight):not(.plan-card):not(.charter-code-card):not(.cal-day):not([data-pick-date]):not(
+    .season-buttons button
+  ):not(.default-color-swatch):not(.inline-color-swatch):not([data-inline-color]):focus-visible {
+  outline: 2px solid #6c86a5 !important;
+  outline-offset: 2px;
+}
+button:not(.flight):not(.plan-card):not(.charter-code-card):not(.cal-day):not([data-pick-date]):not(
+    .season-buttons button
+  ):not(.default-color-swatch):not(.inline-color-swatch):not([data-inline-color]):disabled {
+  color: #8a96a6 !important;
+  box-shadow: none !important;
+  translate: 0 0;
+  filter: none;
+  cursor: default;
+}
+@media (prefers-reduced-motion: reduce) {
+  button:not(.flight):not(.plan-card):not(.charter-code-card):not(.cal-day):not(
+      [data-pick-date]
+    ):not(.season-buttons button):not(.default-color-swatch):not(.inline-color-swatch):not(
+      [data-inline-color]
+    ) {
+    transition: none !important;
+  }
+}
+
+#aog-past-dialog {
+  width: min(1150px, 95vw);
+  max-height: 88vh;
+  padding: 22px;
+  border: 1px solid #cbd6e4;
+  border-radius: 10px;
+  color: #25344b;
+}
+#aog-past-dialog::backdrop {
+  background: #14203380;
+}
+#aog-past-dialog h2 {
+  font-size: 20px;
+  margin: 0;
+}
+#aog-past-dialog td {
+  white-space: nowrap;
+}
+#aog-past-dialog .aog-past-memo {
+  white-space: normal;
+  min-width: 180px;
+  overflow-wrap: anywhere;
+}
+.aog-past-filters {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 16px 0 10px;
+}
+.aog-past-filters label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+#aog-past-search {
+  width: min(390px, 100%);
+}
+#aog-past-count {
+  margin-left: auto;
+  font-size: 12px;
+}
+
+.aog-proposal-controls[hidden] {
+  display: none !important;
+}
+
+#aog-auto-dialog {
+  width: min(560px, 94vw);
+  padding: 24px;
+  border: 1px solid #cbd6e4;
+  border-radius: 10px;
+  line-height: 1.8;
+}
+#aog-auto-dialog h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+}
+#aog-auto-dialog label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#aog-auto-dialog .actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+#aog-auto-dialog::backdrop {
+  background: #14203380;
+}
+:is(#aog-auto-result, [data-aog-control='aog-auto-result']) {
+  padding: 8px 12px;
+  margin: 0 12px 8px;
+  background: #eef4fa;
+  color: #304e6e;
+  font-size: 12px;
+  border-radius: 5px;
+}
+:is(#aog-auto-result, [data-aog-control='aog-auto-result'])[hidden] {
+  display: none;
+}
+
+/* Contrast ring keeps applied-code dots visible on similarly colored backgrounds. */
+#plan-sidebar .code-in-use > .code-usage-dot,
+#code-usage-legend .usage-legend-used {
+  box-shadow:
+    0 0 0 1.5px #fff,
+    0 0 0 2px #34465c55;
+}
+
+.aog-editor-stack {
+  display: grid;
+  gap: 32px;
+}
+.aog-stacked-editor {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #f8fafc;
+  scroll-margin-top: 16px;
+}
+.aog-stacked-editor.is-active {
+  border-color: #94a3b8;
+}
+.aog-stacked-editor > .panel:last-child {
+  margin-bottom: 0;
+}
+
+#plan-sidebar #refresh-schedules {
+  position: fixed;
+  top: 4px;
+  left: 4px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 4px;
+  width: 26px;
+  height: 26px;
+  min-height: 26px;
+  border-radius: 6px;
+}
+#plan-sidebar .sidebar-brand {
+  margin-top: 8px;
+}
+
+.event-color-history {
+  grid-column: 1/-1;
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+}
+.event-color-history #event-recent-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#event-recent-colors button {
+  padding: 3px;
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+#event-recent-colors button i {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px #0002;
+}
+#event-recent-colors button[aria-pressed='true'] {
+  outline: 2px solid #234e78;
+  outline-offset: 1px;
+}
+
+#events-dialog #event-save {
+  background: #176b91 !important;
+  color: #fff !important;
+  border-color: #176b91 !important;
+  font-weight: 700;
+  padding: 10px 20px;
+  min-height: 40px;
+}
+#events-dialog #event-save:not(:disabled):hover {
+  background: #125777 !important;
+  border-color: #125777 !important;
+}
+#events-dialog #event-save:focus-visible {
+  outline: 3px solid #79bbda !important;
+  outline-offset: 3px;
+}
+
+#screen-navigation {
+  position: fixed;
+  left: 4px;
+  top: 4px;
+  z-index: 20;
+  display: flex;
+  gap: 4px;
+}
+#plan-sidebar #screen-navigation button {
+  height: 26px;
+  min-height: 26px;
+  padding: 3px 8px;
+  font-size: 11px;
+}
+#plan-sidebar #screen-navigation button:disabled {
+  opacity: 0.45;
+}
+#plan-sidebar .sidebar-brand {
+  margin-top: 12px;
+}
+
+#active-plan-name[role='button'] {
+  cursor: pointer;
+}
+#active-plan-name[role='button']:focus-visible {
+  outline: 2px solid #356db0;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+#day-code-dialog label {
+  display: grid;
+  gap: 6px;
+}
+#day-code-choice {
+  min-width: 180px;
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+#active-plan-name[role='button'] .header-plan-code,
+#calendar-grid [data-calendar-plan-name] {
+  cursor: pointer;
+  transition:
+    translate 0.08s ease,
+    box-shadow 0.08s ease,
+    filter 0.08s ease;
+}
+#active-plan-name[role='button']:active .header-plan-code,
+#calendar-grid [data-calendar-plan-name]:active {
+  translate: 0 2px;
+  box-shadow: inset 0 2px 5px #15263e55 !important;
+  filter: brightness(0.9);
+}
+@media (prefers-reduced-motion: reduce) {
+  #active-plan-name[role='button'] .header-plan-code,
+  #calendar-grid [data-calendar-plan-name] {
+    transition: none;
+  }
+}
+
+#plan-sidebar .calendar-issue-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 16px;
+  height: 12px;
+  padding: 0 2px;
+  top: 1px;
+  right: 1px;
+  border: 1px solid #fff;
+  border-radius: 4px;
+  font-size: 8px;
+  font-weight: 800;
+  font-style: normal;
+  line-height: 10px;
+  box-shadow: 0 0 0 1px #172b4530;
+  z-index: 2;
+}
+#plan-sidebar .calendar-issue-dot.is-warning,
+.calendar-check-legend .is-warning {
+  background: #c6283d;
+  color: #fff;
+}
+#plan-sidebar .calendar-issue-dot.is-caution,
+.calendar-check-legend .is-caution {
+  background: #ffd34e;
+  color: #503900;
+}
+#plan-sidebar .charter-calendar-day .calendar-issue-dot {
+  right: 1px;
+}
+#plan-sidebar .charter-calendar-day:has(.calendar-issue-dot) .calendar-charter-mark {
+  top: 14px;
+}
+.calendar-check-legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+}
+.calendar-check-legend i {
+  font-style: normal;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  border: 1px solid #fff;
+}
+
+#plan-sidebar .calendar-issue-dot.is-warning,
+#plan-sidebar .calendar-issue-dot.is-caution,
+.calendar-check-legend .is-warning,
+.calendar-check-legend .is-caution {
+  background: #ffd34e;
+  color: #111;
+  border-color: #111;
+}
+
+#period-displayed-day {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  word-break: keep-all;
+  flex: 0 0 auto;
+  min-width: 98px;
+  width: auto;
+  min-height: 32px;
+  padding: 6px 14px;
+  writing-mode: horizontal-tb;
+}
+
+#eng-weekly-dialog {
+  width: min(680px, calc(100vw - 32px));
+  max-height: 85vh;
+  overflow: auto;
+}
+#eng-weekly-dialog label {
+  display: grid;
+  gap: 5px;
+}
+#eng-weekly-result {
+  margin-top: 12px;
+  font-size: 12px;
+}
+#eng-weekly-result ul {
+  max-height: 40vh;
+  overflow: auto;
+  padding-left: 22px;
+}
+#eng-weekly-result li {
+  margin: 5px 0;
+}
+
+/* Use the available panel width for two columns of application ranges. */
+main .period-panel {
+  container-type: inline-size;
+}
+main .period-panel .primary-period-range {
+  grid-template-columns: 66px 98px 117px 10px 117px 36px minmax(0, 1fr);
+}
+main .period-panel .primary-period-range > .period-inline-controls {
+  grid-column: 1/-1;
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+main .period-panel #period-extra-ranges {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 20px;
+  row-gap: 3px;
+}
+main .period-panel #period-extra-ranges:empty {
+  display: none;
+}
+main .period-panel #period-extra-ranges > .extra-period-range {
+  margin: 0 !important;
+  min-width: 0;
+}
+@container (min-width:1160px) {
+  main .period-panel #period-extra-ranges {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  main .period-panel #period-extra-ranges > .extra-period-range {
+    grid-template-columns: 60px 100px 10px 100px 36px minmax(240px, 1fr);
+    column-gap: 4px;
+  }
+  main .period-panel #period-extra-ranges > .extra-period-range > span:first-child {
+    min-width: 60px !important;
+  }
+  main .period-panel #period-extra-ranges > .extra-period-range > input[type='date'] {
+    width: 100px;
+    font-size: 10px;
+  }
+  main .period-panel #period-extra-ranges .range-weekday-controls {
+    grid-column: 6;
+    gap: 3px;
+  }
+  main .period-panel #period-extra-ranges .range-weekday-controls label {
+    width: 24px;
+    flex-basis: 24px;
+  }
+}
+@container (max-width:620px) {
+  main .period-panel .primary-period-range {
+    display: flex !important;
+    flex-wrap: wrap;
+  }
+  main .period-panel #period-extra-ranges > .extra-period-range {
+    display: flex !important;
+    flex-wrap: wrap;
+  }
+  main .period-panel .primary-period-range > .period-inline-controls {
+    flex-basis: 100%;
+  }
+}
+
+@container (min-width:900px) and (max-width:1159px) {
+  main .period-panel #period-extra-ranges {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  main .period-panel #period-extra-ranges > .extra-period-range {
+    grid-template-columns: 60px minmax(95px, 1fr) 10px minmax(95px, 1fr) 36px;
+    column-gap: 4px;
+  }
+  main .period-panel #period-extra-ranges > .extra-period-range > span:first-child {
+    min-width: 60px !important;
+  }
+  main .period-panel #period-extra-ranges > .extra-period-range > input[type='date'] {
+    width: 100%;
+    min-width: 0;
+  }
+  main .period-panel #period-extra-ranges .range-weekday-controls {
+    grid-column: 1/-1;
+  }
+}
+
+.eng-weekly-rules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.eng-weekly-rules label {
+  font-size: 12px;
+}
+.eng-weekly-rules select {
+  width: 100%;
+}
+
+#period-range-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#period-range-fold > summary #period-displayed-day {
+  height: 26px;
+  min-height: 26px;
+  margin-left: 6px;
+  padding: 3px 12px;
+}
+main .period-panel #period-range-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px 20px;
+}
+main .period-panel #period-range-grid #period-extra-ranges {
+  display: contents;
+}
+main .period-panel #period-range-grid .primary-period-range,
+main .period-panel #period-range-grid .extra-period-range {
+  display: grid !important;
+  grid-template-columns: 60px 100px 10px 100px 36px minmax(240px, 1fr);
+  column-gap: 4px;
+  row-gap: 4px;
+  margin: 0 !important;
+  width: 100%;
+  min-width: 0;
+}
+main .period-panel #period-range-grid .period-range-label,
+main .period-panel #period-range-grid .extra-period-range > span:first-child {
+  min-width: 60px !important;
+}
+main .period-panel #period-range-grid .primary-range-date {
+  width: 100px;
+}
+main .period-panel #period-range-grid .primary-range-date input,
+main .period-panel #period-range-grid .extra-period-range > input[type='date'] {
+  width: 100px;
+  font-size: 10px;
+}
+main .period-panel #period-range-grid .range-weekday-controls {
+  grid-column: 6;
+  gap: 3px;
+}
+main .period-panel #period-range-grid .range-weekday-controls label,
+main .period-panel #period-range-grid #period-weekdays label {
+  width: 24px;
+  flex-basis: 24px;
+}
+main .period-panel #period-range-grid #period-weekdays {
+  gap: 3px;
+}
+main .period-panel .period-apply-actions {
+  margin-top: 10px;
+  gap: 7px;
+}
+main .period-panel .period-apply-actions #period-save {
+  margin-left: 0;
+}
+@container (min-width:1160px) {
+  main .period-panel #period-range-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (min-width:900px) and (max-width:1159px) {
+  main .period-panel #period-range-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  main .period-panel #period-range-grid .primary-period-range,
+  main .period-panel #period-range-grid .extra-period-range {
+    grid-template-columns: 60px 100px 10px 100px 36px;
+  }
+  main .period-panel #period-range-grid .range-weekday-controls {
+    grid-column: 1/-1;
+  }
+}
+@container (max-width:620px) {
+  main .period-panel #period-range-grid .primary-period-range,
+  main .period-panel #period-range-grid .extra-period-range {
+    display: flex !important;
+    flex-wrap: wrap;
+  }
+  main .period-panel #period-range-grid .range-weekday-controls {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+  }
+}
+
+.route-timetable-controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.route-timetable-controls label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+}
+.route-timetable-controls select {
+  min-width: 150px;
+}
+.route-timetable-summary {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.route-timetable-summary > span {
+  background: #edf3f9;
+  border: 1px solid #d8e3ee;
+  border-radius: 8px;
+  padding: 12px 20px;
+  color: #304b69;
+}
+.route-timetable-summary b {
+  font-size: 24px;
+  margin-right: 7px;
+}
+.route-timetable-card h2 {
+  margin: 0 0 14px;
+  color: #253f5f;
+  font-size: 20px;
+}
+.route-timetable-card h2 small {
+  font-size: 12px;
+  font-weight: 400;
+  margin-left: 12px;
+  color: #667991;
+}
+.route-timetable-card table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+}
+.route-timetable-card th {
+  text-align: left;
+  background: #f1f5f9;
+  color: #526980;
+  font-size: 11px;
+  padding: 10px;
+  border-bottom: 1px solid #d7e1ec;
+}
+.route-timetable-card td {
+  padding: 12px 10px;
+  vertical-align: top;
+  border-bottom: 1px solid #e3eaf2;
+  font-size: 12px;
+}
+.route-timetable-card tr:last-child td {
+  border-bottom: 0;
+}
+.route-flight-time {
+  font-size: 18px !important;
+  font-weight: 750;
+  white-space: nowrap;
+  color: #264766;
+  font-variant-numeric: tabular-nums;
+}
+.route-machine-list {
+  font-size: 11px !important;
+  color: #5b6e83;
+}
+.route-code-label {
+  display: inline-block;
+  border-radius: 4px;
+  color: #fff;
+  font-weight: 700;
+  padding: 2px 6px;
+  margin: 2px;
+}
+.route-charter-tag {
+  display: block;
+  color: #7951a0;
+  margin-top: 4px;
+}
+.route-timetable-card summary {
+  cursor: pointer;
+  color: #315a7f;
+  white-space: nowrap;
+}
+.route-timetable-card summary small {
+  display: block;
+  font-size: 10px;
+  color: #687c92;
+  margin-top: 5px;
+}
+.route-operation-months {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+  min-width: 300px;
+  max-width: 650px;
+}
+.route-operation-month > strong {
+  font-size: 11px;
+}
+.route-operation-month > div {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  margin-top: 6px;
+}
+.route-operation-month button {
+  min-width: 0;
+  min-height: 23px;
+  height: 23px;
+  padding: 1px;
+  font-size: 10px;
+  border-radius: 3px !important;
+}
+.route-operation-month button[data-route-day] {
+  background: #e2edf8 !important;
+  color: #234f7a !important;
+  border-color: #9fb9d4 !important;
+  font-weight: 700;
+}
+.route-month-off,
+.route-month-weekday {
+  font-size: 9px;
+  text-align: center;
+  padding: 4px 0;
+  color: #a7b0bd;
+}
+.route-month-weekday {
+  color: #627991;
+}
+#route-timetable-page .panel-title {
+  flex-wrap: wrap;
+}
+
+.route-seat-total {
+  font-weight: 750;
+  color: #1e5c81;
+  background: #f1f7fc;
+}
+.route-seat-table td,
+.route-seat-table th {
+  white-space: nowrap;
+}
+.route-seat-table td small {
+  display: block;
+  margin-top: 5px;
+  font-size: 10px;
+  color: #6a7e93;
+}
+.route-seat-table tfoot {
+  background: #edf3f9;
+  font-weight: 700;
+}
+
+#plan-sidebar .sidebar-planning-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#plan-sidebar .sidebar-action-group {
+  min-width: 0;
+  width: 100%;
+}
+#plan-sidebar .sidebar-action-group h3 {
+  margin: 0 0 7px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #b8c8dc;
+}
+#plan-sidebar .sidebar-action-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+#plan-sidebar .sidebar-action-output {
+  border-top: 1px solid #7c91ab66;
+  padding-top: 12px;
+}
+#plan-sidebar .sidebar-action-output #integrated-open {
+  grid-column: 1/-1;
+}
+
+.route-filter-field {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+}
+#route-timetable-route {
+  position: relative;
+  width: 260px;
+  max-width: 100%;
+}
+#route-timetable-route > summary {
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  list-style: none;
+  border: 1px solid #c7d2df;
+  border-radius: 7px;
+  padding: 9px 28px 9px 10px;
+  background: #fff;
+  color: #30465f;
+  min-height: 35px;
+  box-sizing: border-box;
+}
+#route-timetable-route > summary::after {
+  content: '▾';
+  position: absolute;
+  right: 10px;
+}
+#route-timetable-route-options {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 100%;
+  max-height: 320px;
+  overflow-y: auto;
+  z-index: 10;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid #c7d2df;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px #233b5526;
+}
+#route-timetable-route-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px;
+  white-space: nowrap;
+  cursor: pointer;
+  border-radius: 4px;
+}
+#route-timetable-route-options label:hover {
+  background: #edf3f9;
+}
+#route-timetable-route-options input {
+  margin: 0;
+}
+
+#plan-sidebar .sidebar-action-output #integrated-open {
+  grid-column: auto;
+}
+
+.route-timetable-controls > label,
+.route-timetable-controls > .route-filter-field {
+  display: grid;
+  grid-template-rows: 16px 36px;
+  gap: 6px;
+  line-height: 16px;
+  margin: 0;
+}
+.route-timetable-controls > label > select {
+  height: 36px;
+  min-height: 36px;
+  box-sizing: border-box;
+  margin: 0;
+}
+#route-timetable-route {
+  margin: 0;
+  height: 36px;
+}
+#route-timetable-route > summary {
+  height: 36px;
+  min-height: 36px;
+  line-height: 18px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  font-weight: 400;
+}
+
+.route-timetable-controls > [hidden] {
+  display: none !important;
+}
+
+#plan-sidebar .sidebar-action-output #aircraft-data-open {
+  grid-column: auto;
+}
+.aircraft-data-controls {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: end;
+}
+.aircraft-data-controls label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+}
+.aircraft-data-controls select {
+  min-width: 150px;
+}
+.aircraft-data-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 365px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.aircraft-data-card h2 {
+  font-size: 19px;
+  color: #253f5f;
+  margin: 0 0 12px;
+}
+.aircraft-data-card h2 small {
+  font-size: 11px;
+  font-weight: 400;
+  color: #687c92;
+}
+.aircraft-data-card-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11px;
+  color: #5a7189;
+  margin-bottom: 14px;
+}
+.aircraft-data-card-totals b {
+  display: block;
+  margin-top: 5px;
+  font-size: 20px;
+  color: #284e70;
+}
+.aircraft-data-card table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.aircraft-data-card th,
+.aircraft-data-card td {
+  padding: 9px 6px;
+  border-bottom: 1px solid #dfe7f0;
+  text-align: right;
+  white-space: nowrap;
+}
+.aircraft-data-card th:first-child {
+  text-align: left;
+}
+.aircraft-data-card thead {
+  background: #edf3f9;
+  color: #516b85;
+}
+.aircraft-data-cumulative {
+  background: #f2f7fc;
+  font-weight: 700;
+  color: #275374;
+}
+#aircraft-data-page > .panel-title {
+  flex-wrap: wrap;
+}
+
+#plan-sidebar .sidebar-full-backup {
+  border-top: 1px solid #7c91ab66;
+  padding-top: 12px;
+}
+#full-data-restore-dialog {
+  width: min(620px, calc(100vw - 32px));
+  max-height: 85vh;
+  overflow: auto;
+  color: #253b53;
+}
+#full-data-restore-dialog p {
+  line-height: 1.8;
+}
+#full-data-restore-dialog .actions {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#full-data-restore-info {
+  padding: 12px;
+  background: #edf3f9;
+  border-radius: 7px;
+}
+
+#header-apply-actions button.application-pending:not(:disabled):not([hidden]) {
+  background: #ffdf43 !important;
+  color: #352900 !important;
+  border-color: #bc9000 !important;
+  font-weight: 700;
+}
+#header-apply-actions:has(button.application-pending:not([hidden]))::before {
+  content: '未適用';
+  color: #873b06;
+  background: #fff1d8;
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}

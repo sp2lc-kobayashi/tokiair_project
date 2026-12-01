@@ -1,0 +1,46 @@
+/* 設定ページの調整スタイル。
+   元の<style>ブロック #029
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#settings-page[hidden],
+#planner-content[hidden],
+header.editing-header[hidden] {
+  display: none !important;
+}
+#settings-page > .panel-title h1 {
+  font-size: 22px;
+  margin: 8px 0 15px;
+}
+.airport-register-form {
+  margin: 14px 0;
+  gap: 12px;
+}
+.airport-register-form label {
+  font-size: 12px;
+}
+#airport-master-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 7px;
+}
+.airport-master-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 9px 12px;
+}
+.airport-master-item b {
+  color: #2e507a;
+}
+.airport-master-item span {
+  font-size: 12px;
+}
+#settings-page .settings-bottom {
+  margin-top: 14px;
+}
+#plan-sidebar #settings-open.settings-selected {
+  background: #fff;
+  color: #253f67;
+  border-color: #fff;
+}

@@ -1,0 +1,30 @@
+/* ダイヤパレットの調整スタイル。
+   元の<style>ブロック #018
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+.default-palette-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+}
+#default-color-palette {
+  display: grid;
+  grid-template-columns: repeat(5, 22px);
+  gap: 5px;
+  padding: 3px;
+}
+#default-color-palette .default-color-swatch {
+  width: 22px;
+  height: 22px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid #0002;
+  border-radius: 4px;
+}
+#default-color-palette .default-color-swatch.selected {
+  outline: 2px solid #243b59;
+  outline-offset: 2px;
+  box-shadow: inset 0 0 0 2px #fff;
+}

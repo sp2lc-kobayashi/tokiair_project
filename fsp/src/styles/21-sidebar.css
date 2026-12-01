@@ -1,0 +1,20 @@
+/* サイドバーの調整スタイル。
+   元の<style>ブロック #036
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#plan-sidebar .cal-day.charter-calendar-day {
+  background: #eee5fa !important;
+  box-shadow: inset 0 0 0 1px #9565bd;
+}
+#plan-sidebar .calendar-charter-mark {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  font-size: 8px;
+  font-style: normal;
+  color: #753da3;
+  line-height: 9px;
+}
+#plan-sidebar .charter-calendar-day .calendar-issue-dot {
+  right: 10px;
+}

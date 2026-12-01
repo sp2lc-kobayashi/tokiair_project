@@ -1,0 +1,36 @@
+/* タイムライン・便バーの調整スタイル。
+   元の<style>ブロック #047
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#timeline .flight.aircraft-substituted {
+  border: 3px solid #16a34a !important;
+  box-shadow: inset 0 0 0 1px #dcfce7;
+  box-sizing: border-box;
+}
+#aircraft-change-dialog {
+  max-width: 850px;
+  width: 90vw;
+}
+#aircraft-change-dialog table {
+  width: 100%;
+  margin: 10px 0;
+}
+#aircraft-change-dialog th,
+#aircraft-change-dialog td {
+  padding: 5px 8px;
+}
+
+.integrated-table td[data-fleet-day][draggable='true'] {
+  cursor: grab;
+}
+.integrated-table td.int-fleet-drop {
+  outline: 3px solid #16a34a;
+  outline-offset: -3px;
+  background: #dcfce7 !important;
+}
+.integrated-table td.int-aircraft-changed {
+  box-shadow: inset 0 0 0 2px #16a34a;
+}
+.int-fleet-dragging {
+  opacity: 0.5;
+}

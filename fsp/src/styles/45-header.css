@@ -1,0 +1,44 @@
+/* ヘッダーの調整スタイル。
+   元の<style>ブロック #075〜#077
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+header.editing-header .header-regular-label {
+  font-size: 18px;
+  letter-spacing: 0.12em;
+  margin-right: -8px;
+}
+.charter-mode header.editing-header .header-regular-label {
+  display: none;
+}
+
+.charter-mode header.editing-header .header-regular-label {
+  display: inline-flex;
+}
+.charter-mode header.editing-header .header-regular-label::before {
+  background: #8058a5;
+}
+.charter-code-caption {
+  font-size: 10px;
+  font-weight: 500;
+  color: #79658e;
+  letter-spacing: 0.04em;
+  margin-right: 6px;
+}
+.charter-mode #active-plan-name {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+}
+
+.charter-mode header.editing-header .header-regular-label.header-charter-label {
+  display: inline-flex !important;
+  font-family: 'Yu Gothic UI', 'Yu Gothic', 'Meiryo', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #513969;
+  white-space: nowrap;
+}
+.charter-mode header.editing-header .header-charter-label::before {
+  background: #8058a5;
+}

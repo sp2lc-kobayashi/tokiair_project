@@ -1,0 +1,40 @@
+/* チャーターの調整スタイル。
+   元の<style>ブロック #072
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#charter-mode-heading {
+  display: none !important;
+}
+#charter-lock-toggle[hidden] {
+  display: none !important;
+}
+.charter-code-section h2 {
+  font-size: 12px;
+  margin: 16px 0 8px;
+}
+#charter-code-list {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+.charter-code-card {
+  padding: 6px 2px;
+  background: #eee6f6;
+  color: #603b85;
+  border: 1px solid #bba4d2;
+  border-radius: 6px;
+  font-weight: 700;
+}
+.charter-code-card.selected {
+  box-shadow: 0 0 0 2px #9876ba;
+}
+.charter-code-card small {
+  display: block;
+  font-size: 9px;
+}
+#charter-code-dialog {
+  min-width: 340px;
+}
+#charter-code-dialog > .actions {
+  margin-top: 15px;
+}
