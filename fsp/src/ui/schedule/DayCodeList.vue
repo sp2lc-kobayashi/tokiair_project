@@ -25,10 +25,14 @@ const duplicateName = ref('');
 const duplicateMode = ref<'share' | 'copy'>('copy');
 const targetSeason = ref('');
 
-watch(selected, (code) => {
-  renameTo.value = code?.code ?? '';
-  duplicateName.value = code ? `${code.code}-2` : '';
-});
+watch(
+  selected,
+  (code) => {
+    renameTo.value = code?.code ?? '';
+    duplicateName.value = code ? `${code.code}-2` : '';
+  },
+  { immediate: true }
+);
 
 const otherSeasons = computed(() => {
   const keys = new Set(data.seasons.map((s) => s.key));
@@ -46,7 +50,6 @@ function create() {
   if (created) {
     newCode.value = '';
     ui.highlight = { kind: 'dayCode', id: created.id };
-    ui.editingDayCodeId = created.id;
   }
 }
 
@@ -79,9 +82,8 @@ function remove() {
     ? `「${code.code}」を削除します。このコードで運航している${days}日は、運航なしになります(週ダイヤ・カレンダーの指定も外れます)。`
     : `「${code.code}」を削除します。`;
   if (!confirm(message)) return;
-  if (run((d) => deleteDayCode(d, code.id)) !== undefined) {
+  if (run.ok((d) => deleteDayCode(d, code.id))) {
     ui.highlight = null;
-    if (ui.editingDayCodeId === code.id) ui.editingDayCodeId = '';
   }
 }
 </script>
@@ -115,7 +117,6 @@ function remove() {
   <div v-if="selected" class="list-selected-actions">
     <div class="actions">
       <strong>「{{ selected.code }}」</strong>
-      <button class="primary" @click="ui.editingDayCodeId = selected.id">このコードを編集</button>
       <button @click="remove">削除</button>
     </div>
     <form class="actions" @submit.prevent="rename">

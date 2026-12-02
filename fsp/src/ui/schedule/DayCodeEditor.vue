@@ -12,7 +12,7 @@ import { formatBlock, toMinutes } from '../../domain/time.ts';
 import type { DayCode } from '../../domain/types.ts';
 import FlightTable from './FlightTable.vue';
 import FlightTimeline from './FlightTimeline.vue';
-import { formatDay, useSchedule } from './useSchedule.ts';
+import { useSchedule } from './useSchedule.ts';
 
 const props = defineProps<{ dayCode: DayCode }>();
 const { ui } = useApp();
@@ -83,7 +83,6 @@ function setTurn(value: string) {
     <strong>ダイヤコード「{{ dayCode.code }}」を編集中。</strong>
     <template v-if="days">このコードを編集すると、このコードで運航する{{ days }}日すべてに反映されます。</template>
     <template v-else>このコードはカレンダーに配置されていません(作業用)。</template>
-    <button v-if="ui.editingDayCodeId" @click="ui.editingDayCodeId = ''">{{ formatDay(ui.date) }} のコードの編集に戻る</button>
   </p>
 
   <div id="period-diagnostics">

@@ -243,7 +243,6 @@ export function migrateLegacy(
         aircraftId: aircraftFor({ name: e.aircraft }).id,
         start: e.start,
         end: e.end,
-        category: typeof e.type === 'string' ? e.type : 'other',
         blocksAircraft: !!e.blocks,
         note: typeof e.note === 'string' ? e.note : '',
         color: COLOR.test(e.color ?? '') ? e.color : null,

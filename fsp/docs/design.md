@@ -21,7 +21,7 @@
 | DayCode | id, seasonKey, code, flightIds, settings | ダイヤコード。便を `id` の配列で持つ。`code` はシーズン内で重複しない |
 | WeekRule | id, seasonKey, start, end, weekdays, dayCodeId | 週ダイヤ。期間内の指定した曜日を、そのコードで運航する |
 | CalendarEntry | date, dayCodeId | カレンダー。その日だけ、週ダイヤより優先してそのコードで運航する |
-| FleetEvent | id, title, aircraftId, start, end, category, blocksAircraft, note, color | 機材イベント。整備・AOGなどで機材が使えない期間 |
+| FleetEvent | id, title, aircraftId, start, end, blocksAircraft, note, color | 機材イベント。整備・AOGなどで機材が使えない期間。種別は持たず、タイトルとメモで区別する |
 | ScheduleVersion | id, seasonKey, number, sharedAt, note, snapshot | 共有した版。共有した時点の、そのシーズンのデータの写し |
 
 ### 2.1 ある日の運航の決まり方
@@ -49,7 +49,7 @@
 
 機材が故障などで使えなくなった当日に使う。AOG専用のデータは持たない。
 
-- **原因**: どの機材がいつ使えないかを、`FleetEvent`(category: 'aog')として記録する。
+- **原因**: どの機材がいつ使えないかを、`FleetEvent`(タイトルを「AOG」などとする)として記録する。
 - **復旧案**: その日のコードを複製した、まだ配置していないダイヤコード。複数作って比べられる。
 - **採用**: 選んだ案を、その日にカレンダーで指定する。
 - **元の運航との比較**(遅延・欠航の判定、フライトオーダー): その日の元のコード(週ダイヤによるコード)と、採用した案との差分から計算する。便 `id` で対応を取り、複製された便は便名で対応を取る。

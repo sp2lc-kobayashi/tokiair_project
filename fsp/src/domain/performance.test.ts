@@ -52,7 +52,7 @@ function largeData(): ScheduleData {
         const date = new Date(Date.parse(`${season.start}T00:00:00Z`) + i * 5 * 86_400_000).toISOString().slice(0, 10);
         setCalendarEntry(data, date, codes[2 + (i % 8)].id);
       }
-      data.events.push({ id: newId(), title: '整備', aircraftId: 'ac0', start: season.start, end: season.start, category: 'maintenance', blocksAircraft: true, note: '', color: null });
+      data.events.push({ id: newId(), title: '整備', aircraftId: 'ac0', start: season.start, end: season.start, blocksAircraft: true, note: '', color: null });
     }
   return data;
 }

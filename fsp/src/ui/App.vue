@@ -14,25 +14,13 @@ import PendingPage from './pages/PendingPage.vue';
 const props = defineProps<{ migration: MigrationReport | null }>();
 const { ui, store, toastMessage } = useApp();
 
-const groups: Array<{ title: string; kind: string; pages: Array<{ id: PageId; label: string }> }> = [
-  {
-    title: '作成・編集',
-    kind: 'input',
-    pages: [
-      { id: 'schedule', label: 'ダイヤ作成' },
-      { id: 'aog', label: 'AOG' },
-      { id: 'settings', label: '設定' },
-    ],
-  },
-  {
-    title: '出力・確認',
-    kind: 'output',
-    pages: [
-      { id: 'review', label: '確認' },
-      { id: 'export', label: '出力' },
-      { id: 'versions', label: '共有した版' },
-    ],
-  },
+const pages: Array<{ id: PageId; label: string; description: string }> = [
+  { id: 'schedule', label: 'ダイヤ作成', description: 'ダイヤコード・カレンダー・便の編集' },
+  { id: 'aog', label: 'AOG', description: '当日の緊急対応' },
+  { id: 'review', label: '確認', description: '統合スケジュール・各種データ' },
+  { id: 'export', label: '出力', description: 'Excel・SSIM・届出' },
+  { id: 'versions', label: '共有した版', description: '版の記録と差分' },
+  { id: 'settings', label: '設定', description: '空港・機材・言語・バックアップ' },
 ];
 
 const showMigration = ref(!!props.migration?.foundLegacyData);
@@ -57,30 +45,19 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
       <img class="brand-logo" :src="brandLogo" alt="TOKI AIR" />
       <span class="brand-caption app-wordmark"><span>FLIGHT SCHEDULE</span> <strong>PLANNER</strong></span>
     </div>
-    <section class="season-picker">
-      <div class="sidebar-planning-menu">
-        <section
-          v-for="group in groups"
-          :key="group.kind"
-          :class="['sidebar-action-group', `sidebar-action-${group.kind}`]"
-          :aria-label="group.title"
-        >
-          <h3>{{ group.title }}</h3>
-          <div class="sidebar-action-buttons">
-            <button
-              v-for="page in group.pages"
-              :key="page.id"
-              class="season-create"
-              :class="{ primary: ui.page === page.id }"
-              :aria-current="ui.page === page.id ? 'page' : undefined"
-              @click="ui.page = page.id"
-            >
-              {{ page.label }}
-            </button>
-          </div>
-        </section>
-      </div>
-    </section>
+    <div class="sidebar-nav">
+      <button
+        v-for="page in pages"
+        :key="page.id"
+        class="nav-item"
+        :class="{ current: ui.page === page.id }"
+        :aria-current="ui.page === page.id ? 'page' : undefined"
+        @click="ui.page = page.id"
+      >
+        <span class="nav-label">{{ page.label }}</span>
+        <span class="nav-description">{{ page.description }}</span>
+      </button>
+    </div>
     <p class="note" role="status">
       {{ store.saveState.value === 'saved' ? '保存済み' : store.saveState.value === 'pending' ? '保存中…' : '保存できません' }}
       ／ <a href="?legacy">旧画面を開く</a>

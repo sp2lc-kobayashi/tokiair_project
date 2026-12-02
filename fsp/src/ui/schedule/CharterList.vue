@@ -4,7 +4,7 @@
 -->
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useApp } from '../../app/appContext.ts';
+import { selectDate, useApp } from '../../app/appContext.ts';
 import { formatDay, useSchedule } from './useSchedule.ts';
 
 const { ui } = useApp();
@@ -17,8 +17,7 @@ const days = computed(() =>
 );
 
 function open(date: string) {
-  ui.date = date;
-  ui.editingDayCodeId = '';
+  selectDate(ui, date);
 }
 </script>
 

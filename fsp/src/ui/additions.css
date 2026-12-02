@@ -1,6 +1,45 @@
 /* 旧画面にない要素だけのスタイル。旧画面のスタイル(styles/index.css)の後に読み込む。
    色・角丸・文字の大きさは旧画面の値に合わせる。旧画面の要素の見た目は、ここで変えない。 */
 
+/* ---- サイドバー: 画面遷移の項目(名前と説明)。ロゴと背景は旧画面のまま ---- */
+#plan-sidebar .sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 28px 0 18px;
+}
+#plan-sidebar .sidebar-nav .nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: 0;
+  padding: 9px 12px;
+  border: 0 !important;
+  border-radius: 8px;
+  background: transparent !important;
+  color: #dfe6f2 !important;
+  text-align: left;
+  box-shadow: none !important;
+}
+#plan-sidebar .sidebar-nav .nav-item:hover {
+  background: rgba(255, 255, 255, 0.09) !important;
+}
+#plan-sidebar .sidebar-nav .nav-item.current {
+  background: #fff !important;
+  color: #172337 !important;
+}
+#plan-sidebar .sidebar-nav .nav-label {
+  font-size: 14px;
+  font-weight: 700;
+}
+#plan-sidebar .sidebar-nav .nav-description {
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.75;
+}
+
 /* ---- ヘッダー: 年・シーズンの選択と、共有した版 ---- */
 header.editing-header .header-season-year {
   margin: 0 6px 0 10px;
@@ -216,4 +255,20 @@ main .flight.flight-charter {
 .migration-report ul {
   margin: 8px 0 0;
   padding-left: 20px;
+}
+
+/* ---- イベントの表 ---- */
+.event-table .clickable-row {
+  cursor: pointer;
+}
+.event-table .clickable-row:hover td {
+  background: #f4f6fa;
+}
+.event-table .event-color-chip {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-radius: 3px;
+  vertical-align: middle;
 }

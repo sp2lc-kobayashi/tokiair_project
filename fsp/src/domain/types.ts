@@ -126,8 +126,6 @@ export interface FleetEvent {
   /** 期間(両端を含む)。 */
   start: DateString;
   end: DateString;
-  /** 'maintenance'・'inspection'・'airworthiness'・'aog'・'other'、または利用者が追加した種別。 */
-  category: string;
   /** その期間、機材を運航に使えないか。true なら、便が割り当てられていれば課題になる。 */
   blocksAircraft: boolean;
   note: string;

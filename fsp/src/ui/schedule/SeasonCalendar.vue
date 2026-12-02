@@ -4,7 +4,7 @@
 -->
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { useApp } from '../../app/appContext.ts';
+import { selectDate, useApp } from '../../app/appContext.ts';
 import { dayCodeColor, eventColor } from '../../domain/display.ts';
 import type { CalendarDay } from '../../domain/seasonView.ts';
 import { useSchedule } from './useSchedule.ts';
@@ -99,8 +99,7 @@ function eventEdge(day: CalendarDay, edge: 'start' | 'end'): boolean {
 }
 
 function select(day: CalendarDay) {
-  ui.date = day.date;
-  ui.editingDayCodeId = '';
+  selectDate(ui, day.date);
 }
 </script>
 

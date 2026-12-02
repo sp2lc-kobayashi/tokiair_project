@@ -2,6 +2,7 @@
  * ダイヤデータを変更する操作。画面に依存せず、渡された ScheduleData をその場で書き換える。
  * 規則に反する操作は例外(メッセージは利用者向け)を投げ、データは変更しない。
  */
+import { clone } from './clone.ts';
 import { eachDate, isValidDate, weekdayOf } from './dates.ts';
 import { resolveDay } from './resolve.ts';
 import { createSeason, seasonKey } from './season.ts';
@@ -95,7 +96,7 @@ export function deleteDayCode(data: ScheduleData, id: Id): void {
 }
 
 const cloneFlight = (flight: Flight, newId: NewId): Flight => ({
-  ...structuredClone(flight),
+  ...clone(flight),
   id: newId(),
 });
 
@@ -133,7 +134,7 @@ export function duplicateDayCode(
     seasonKey: seasonKeyValue,
     code: name,
     flightIds,
-    settings: structuredClone(source.settings),
+    settings: clone(source.settings),
   };
   data.dayCodes.push(dayCode);
   return dayCode;

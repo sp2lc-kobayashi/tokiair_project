@@ -3,7 +3,7 @@
 -->
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useApp } from '../../app/appContext.ts';
+import { selectedDayCodeId, useApp } from '../../app/appContext.ts';
 import SeasonHeader from '../schedule/SeasonHeader.vue';
 import ScheduleLists from '../schedule/ScheduleLists.vue';
 import SeasonCalendar from '../schedule/SeasonCalendar.vue';
@@ -17,7 +17,7 @@ const { season, resolution, dayCodes } = provideSchedule();
 /** 編集するダイヤコード。一覧で選んだものがあればそれ、なければ選んだ日のもの。 */
 const editing = computed(
   () =>
-    dayCodes.value.find((d) => d.id === ui.editingDayCodeId) ?? resolution.value?.dayCode ?? null
+    dayCodes.value.find((d) => d.id === selectedDayCodeId(ui)) ?? resolution.value?.dayCode ?? null
 );
 </script>
 

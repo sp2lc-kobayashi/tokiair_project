@@ -23,14 +23,25 @@ export function createUiState() {
     seasonKey: '',
     date: '',
     highlight: null as Highlight,
-    /** 一覧から明示的に選んで編集しているダイヤコード。空なら選んだ日のダイヤコードを編集する。 */
-    editingDayCodeId: '' as Id,
     /** 便の表とタイムラインで選んでいる便。 */
     selectedFlightId: '' as Id,
   });
 }
 
 export type UiState = ReturnType<typeof createUiState>;
+
+/**
+ * 編集するダイヤコード。一覧で選んだダイヤコードがあればそれ、なければ選んだ日のダイヤコード。
+ * (ダイヤコードを選ぶと、日付に関わらずそのコードを編集できる。日付を選ぶと、その日のコードの編集に戻る。)
+ */
+export const selectedDayCodeId = (ui: UiState): Id | '' =>
+  ui.highlight?.kind === 'dayCode' ? ui.highlight.id : '';
+
+/** 日付を選ぶ。ダイヤコードの選択は外れ、その日のダイヤコードの編集になる。 */
+export function selectDate(ui: UiState, date: string): void {
+  ui.date = date;
+  if (ui.highlight?.kind === 'dayCode') ui.highlight = null;
+}
 
 export function createNotifier() {
   const message = ref('');
@@ -67,12 +78,23 @@ export function useApp(): AppContext {
  */
 export function useAction() {
   const { store, notify } = useApp();
-  return function run<T>(fn: (data: ScheduleData) => T): T | undefined {
+  function run<T>(fn: (data: ScheduleData) => T): T | undefined {
     try {
       return store.mutate(fn);
     } catch (error) {
       notify((error as Error).message);
       return undefined;
     }
+  }
+  /** 戻り値のない操作の成否を、true/false で返す。 */
+  run.ok = (fn: (data: ScheduleData) => unknown): boolean => {
+    try {
+      store.mutate(fn);
+      return true;
+    } catch (error) {
+      notify((error as Error).message);
+      return false;
+    }
   };
+  return run;
 }

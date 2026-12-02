@@ -56,8 +56,7 @@ const seasonCodes = computed(() =>
 );
 
 function edit(flight: Flight, patch: Partial<Flight>, input?: HTMLInputElement | HTMLSelectElement, restore?: string) {
-  const result = run((d) => updateFlight(d, flight.id, patch));
-  if (result === undefined && input && restore !== undefined) input.value = restore;
+  if (!run.ok((d) => updateFlight(d, flight.id, patch)) && input && restore !== undefined) input.value = restore;
 }
 
 function editNumber(flight: Flight, input: HTMLInputElement) {
@@ -82,24 +81,22 @@ function editNumber(flight: Flight, input: HTMLInputElement) {
 
 function editDep(flight: Flight, input: HTMLInputElement) {
   // 出発時刻を変えても、ブロックタイムは保つ。
-  const result = run((d) => updateFlight(d, flight.id, { dep: input.value, arr: arrivalTime(input.value, minutesOf(flight)) }));
-  if (result === undefined) input.value = flight.dep;
+  if (!run.ok((d) => updateFlight(d, flight.id, { dep: input.value, arr: arrivalTime(input.value, minutesOf(flight)) }))) input.value = flight.dep;
 }
 
 function editBlock(flight: Flight, input: HTMLInputElement) {
-  const result = run((d) => updateFlight(d, flight.id, { arr: arrivalTime(flight.dep, parseBlock(input.value)) }));
-  if (result === undefined) input.value = formatBlock(minutesOf(flight));
+  if (!run.ok((d) => updateFlight(d, flight.id, { arr: arrivalTime(flight.dep, parseBlock(input.value)) }))) input.value = formatBlock(minutesOf(flight));
 }
 
 function editGap(flight: Flight, next: Flight, input: HTMLInputElement) {
-  const result = run((d) => {
+  const ok = run.ok((d) => {
     if (!/^-?\d{1,4}$/.test(input.value.trim())) throw new Error('便間は分単位の整数で入力してください。');
     const dep = toMinutes(flight.arr) + Number(input.value);
     const arr = dep + minutesOf(next);
     if (dep < 0 || arr >= 1440) throw new Error('同日内に収まる便間を入力してください。');
     updateFlight(d, next.id, { dep: toClock(dep), arr: toClock(arr) });
   });
-  if (result === undefined) input.value = String(toMinutes(next.dep) - toMinutes(flight.arr));
+  if (!ok) input.value = String(toMinutes(next.dep) - toMinutes(flight.arr));
 }
 
 function swapRoute(flight: Flight) {
@@ -140,7 +137,7 @@ const attachable = computed(() => {
   return data.flights.filter((f) => ids.has(f.id) && !own.has(f.id)).sort((a, b) => a.dep.localeCompare(b.dep));
 });
 function attach() {
-  if (run((d) => attachFlight(d, props.dayCode.id, attachId.value)) !== undefined) attachId.value = '';
+  if (run.ok((d) => attachFlight(d, props.dayCode.id, attachId.value))) attachId.value = '';
 }
 
 // ---- バー色のパレット ----

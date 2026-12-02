@@ -47,7 +47,7 @@ const lanes = computed(() =>
         height: Math.max(96, ends.length * LAYER + 18),
         block: rows.reduce((sum, f) => sum + minutesOf(f), 0),
         events,
-        servicing: events.some((e) => e.blocksAircraft || ['maintenance', 'inspection', 'airworthiness'].includes(e.category)),
+        servicing: events.some((e) => e.blocksAircraft),
         gaps: lane.id
           ? rows.slice(1).map((next, i) => {
               const prev = rows[i];
@@ -88,14 +88,14 @@ function barStyle(f: Flight, layer: number) {
 
 /** 便間を変えると、次の便をブロックタイムを保ったまま動かす(旧画面と同じ)。 */
 function editGap(prev: Flight, next: Flight, value: string, input: HTMLInputElement) {
-  const result = run((d) => {
+  const ok = run.ok((d) => {
     if (!/^-?\d{1,4}$/.test(value.trim())) throw new Error('便間は分単位の整数で入力してください。');
     const dep = toMinutes(prev.arr) + Number(value);
     const arr = dep + minutesOf(next);
     if (dep < 0 || arr >= 1440) throw new Error('同日内に収まる便間を入力してください。');
     updateFlight(d, next.id, { dep: toClock(dep), arr: toClock(arr) });
   });
-  if (result === undefined) input.value = String(toMinutes(next.dep) - toMinutes(prev.arr));
+  if (!ok) input.value = String(toMinutes(next.dep) - toMinutes(prev.arr));
 }
 
 // ---- ドラッグ ----

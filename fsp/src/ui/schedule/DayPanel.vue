@@ -4,7 +4,7 @@
 -->
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { useAction, useApp } from '../../app/appContext.ts';
+import { selectDate, useAction, useApp } from '../../app/appContext.ts';
 import { addDays, weekdayOf } from '../../domain/dates.ts';
 import { dayCodeColor } from '../../domain/display.ts';
 import { holidayName } from '../../domain/holidays.ts';
@@ -39,19 +39,15 @@ watch(
 );
 
 function go(date: string) {
-  if (season.value && date >= season.value.start && date <= season.value.end) {
-    ui.date = date;
-    ui.editingDayCodeId = '';
-  }
+  if (season.value && date >= season.value.start && date <= season.value.end) selectDate(ui, date);
 }
 
 function pin(dayCodeId: string) {
   run((d) => setCalendarEntry(d, ui.date, dayCodeId || null));
-  ui.editingDayCodeId = '';
 }
 
 function isolate() {
-  if (run((d) => isolateDay(d, ui.date, isolateName.value, isolateMode.value, newId))) ui.editingDayCodeId = '';
+  run((d) => isolateDay(d, ui.date, isolateName.value, isolateMode.value, newId));
 }
 </script>
 

@@ -1,10 +1,11 @@
+import { clone } from './clone.ts';
 import type { ScheduleData, ScheduleVersion } from './types.ts';
 
 /** シーズンの、版として写すデータ。 */
 export function seasonSnapshot(data: ScheduleData, seasonKey: string): ScheduleVersion['snapshot'] {
   const dayCodes = data.dayCodes.filter((d) => d.seasonKey === seasonKey);
   const flightIds = new Set(dayCodes.flatMap((d) => d.flightIds));
-  return structuredClone({
+  return clone({
     flights: data.flights.filter((f) => flightIds.has(f.id)),
     dayCodes,
     weekRules: data.weekRules.filter((r) => r.seasonKey === seasonKey),

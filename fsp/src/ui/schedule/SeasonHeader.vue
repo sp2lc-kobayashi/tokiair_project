@@ -34,7 +34,6 @@ function choose(kind: 'S' | 'W', year: number) {
   const { start, end } = seasonRange(kind, year);
   if (!ui.date || ui.date < start || ui.date > end) ui.date = start;
   ui.highlight = null;
-  ui.editingDayCodeId = '';
 }
 
 function createSeason() {

@@ -36,7 +36,7 @@ function add() {
 
 function update(rule: WeekRule, patch: Partial<WeekRule>, input?: HTMLInputElement) {
   const before = input ? (rule[input.dataset.field as 'start' | 'end'] ?? '') : '';
-  if (run((d) => updateWeekRule(d, rule.id, patch)) === undefined && input) input.value = before;
+  if (!run.ok((d) => updateWeekRule(d, rule.id, patch)) && input) input.value = before;
 }
 
 function toggle(id: string) {
