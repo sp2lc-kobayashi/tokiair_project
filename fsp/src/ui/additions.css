@@ -766,6 +766,12 @@ main .flight.flight-charter {
 
 /* ---- 確認・出力 ---- */
 
+/* 項目メニューは、本文のドロップダウン(路線の選択など、z-index 10)より必ず前面に出す。 */
+header.review-header {
+  position: relative;
+  z-index: 50;
+}
+
 /* ヘッダーのパンくず(確認・出力 ＞ 項目名)と、項目を選ぶメニュー。 */
 .review-header .review-crumb-separator {
   margin: 0 8px;
