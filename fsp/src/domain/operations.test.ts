@@ -123,7 +123,7 @@ test('別のシーズンへは、同じ名前で便を複製する', () => {
 // 画面ではデータを Vue の reactive(Proxy)で包む。structuredClone は Proxy を複製できないため、
 // 素のデータだけでテストしていると、ブラウザでだけ失敗する不具合を見逃す。
 import { reactive } from 'vue';
-import { seasonSnapshot } from './versions.ts';
+import { createVersion } from './versions.ts';
 
 test('Vue の reactive で包んだデータでも、複製・この日だけ別のコード・版の保存ができる', () => {
   const { data: plain, a } = setup();
@@ -135,7 +135,7 @@ test('Vue の reactive で包んだデータでも、複製・この日だけ別
   assert.deepEqual(shared.flightIds, a.flightIds);
   const day = isolateDay(data, '2026-11-02', 'A/1102', 'copy', newId);
   assert.equal(resolveDay(data, '2026-11-02')?.dayCode.id, day.id);
-  assert.ok(seasonSnapshot(data, 'W2026').flights.length > 0);
+  assert.ok(createVersion(data, 'W2026', '', newId).flightCount > 0);
 });
 
 test('週ダイヤの並びを入れ替えると、重なる日の優先が変わる', () => {

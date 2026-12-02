@@ -32,6 +32,10 @@ export function createUiState() {
     reviewPage: 'integrated' as ReviewPageId,
     reviewFrom: '' as string,
     reviewTo: '' as string,
+    /** 確認・出力の対象。空なら作成中のシーズン、そうでなければ版の id。 */
+    reviewVersionId: '' as string,
+    /** 版管理を開いたとき、最初に「最後の版以降の変更」を表示するシーズン。 */
+    versionDiffSeason: '' as string,
   });
 }
 

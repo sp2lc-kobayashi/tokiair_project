@@ -6,6 +6,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useApp } from '../../app/appContext.ts';
 import type { DateRange } from '../../domain/reports/common.ts';
+import { activeVersions, versionData, versionName } from '../../domain/versions.ts';
 import { reviewPages } from '../review/registry.ts';
 import type { ReviewPageDef } from '../review/registry.ts';
 import ReportTables from '../review/ReportTables.vue';
@@ -18,10 +19,36 @@ const { ui, store } = useApp();
 
 const current = computed<ReviewPageDef>(() => reviewPages.find((p) => p.id === ui.reviewPage) ?? reviewPages[0]);
 
+// 確認・出力の対象。作成中のシーズン、または版(版の内容は編集できない)。
+const versions = computed(() => activeVersions(store.data).filter((v) => v.body));
+const versionLabel = (id: string) => {
+  const v = store.data.versions.find((x) => x.id === id);
+  return v ? versionName(store.data, v) : '';
+};
+const viewedVersion = computed(() => versions.value.find((v) => v.id === ui.reviewVersionId) ?? null);
+// 選んでいた版が削除されるなどして使えなくなったら、作成中に戻す。
+watch(viewedVersion, (v) => {
+  if (ui.reviewVersionId && !v) ui.reviewVersionId = '';
+}, { immediate: true });
+const reportData = computed(() => {
+  void store.version.value;
+  return viewedVersion.value ? versionData(store.raw(), viewedVersion.value) : store.raw();
+});
+function chooseTarget(id: string) {
+  ui.reviewVersionId = id;
+  const v = versions.value.find((x) => x.id === id);
+  if (v?.body) {
+    ui.reviewFrom = v.body.season.start;
+    ui.reviewTo = v.body.season.end;
+  } else applySeason(ui.seasonKey);
+}
+
 // 表示期間。空のあいだは、選んでいるシーズン全体。
-const seasons = computed(() => [...store.data.seasons].sort((a, b) => a.start.localeCompare(b.start)));
+const seasons = computed(() =>
+  viewedVersion.value?.body ? [viewedVersion.value.body.season] : [...store.data.seasons].sort((a, b) => a.start.localeCompare(b.start))
+);
 function applySeason(key: string) {
-  const season = store.data.seasons.find((s) => s.key === key);
+  const season = seasons.value.find((s) => s.key === key) ?? store.data.seasons.find((s) => s.key === key);
   if (season) {
     ui.reviewFrom = season.start;
     ui.reviewTo = season.end;
@@ -49,8 +76,7 @@ const rangeError = computed(() =>
 const tables = computed(() => {
   const page = current.value;
   if (!page.build || rangeError.value) return [];
-  void store.version.value; // データが変わったときだけ再計算する
-  return page.build(store.raw(), range.value);
+  return page.build(reportData.value, range.value);
 });
 
 // ヘッダーの項目メニュー。
@@ -96,7 +122,14 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick));
           </li>
         </ul>
       </div>
-      <div v-if="!current.noRange" class="review-range" role="group" aria-label="表示期間">
+      <div v-if="!current.noRange" class="review-range" role="group" aria-label="対象と表示期間">
+        <label>
+          <span>対象</span>
+          <select :value="ui.reviewVersionId" aria-label="確認・出力の対象" @change="chooseTarget(($event.target as HTMLSelectElement).value)">
+            <option value="">作成中のダイヤ</option>
+            <option v-for="v in versions" :key="v.id" :value="v.id">版: {{ versionLabel(v.id) }}</option>
+          </select>
+        </label>
         <label>
           <span>シーズン</span>
           <select :value="presetKey" aria-label="表示期間のシーズン" @change="applySeason(($event.target as HTMLSelectElement).value)">
@@ -117,10 +150,10 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick));
         <div class="panel-title"><h2>{{ current.label }}</h2></div>
         <p>{{ current.pending }}</p>
       </section>
-      <IntegratedPanel v-else-if="current.id === 'integrated'" :range="range" />
-      <RoutePanel v-else-if="current.id === 'route'" :range="range" />
+      <IntegratedPanel v-else-if="current.id === 'integrated'" :range="range" :data="reportData" />
+      <RoutePanel v-else-if="current.id === 'route'" :range="range" :data="reportData" />
       <NoticePanel v-else-if="current.id === 'notice'" :range="range" />
-      <ExcelPanel v-else-if="current.id === 'excel'" :range="range" :range-error="rangeError" />
+      <ExcelPanel v-else-if="current.id === 'excel'" :range="range" :range-error="rangeError" :data="reportData" />
       <ReportTables v-else :tables="tables" />
     </div>
   </main>

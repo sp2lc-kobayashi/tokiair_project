@@ -7,18 +7,14 @@ import type { PageId } from '../../app/appContext.ts';
 
 const props = defineProps<{ page: PageId }>();
 
-const content: Record<Exclude<PageId, 'schedule' | 'backup' | 'settings' | 'review'>, { title: string; features: string[] }> = {
+const content: Record<Exclude<PageId, 'schedule' | 'backup' | 'settings' | 'review' | 'versions'>, { title: string; features: string[] }> = {
   aog: {
     title: 'AOG',
     features: ['原因の記録', '復旧案の作成・比較・採用', '典型的な代替案の探索', 'フライトオーダー', 'AOGのExcel出力'],
   },
-  versions: {
-    title: '共有した版',
-    features: ['版の作成', '版の一覧', '版どうしの差分', '最後に共有した版以降の変更の表示'],
-  },
 };
 
-const page = computed(() => content[props.page as Exclude<PageId, 'schedule' | 'backup' | 'settings' | 'review'>]);
+const page = computed(() => content[props.page as Exclude<PageId, 'schedule' | 'backup' | 'settings' | 'review' | 'versions'>]);
 </script>
 
 <template>

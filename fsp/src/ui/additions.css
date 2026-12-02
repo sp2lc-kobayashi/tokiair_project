@@ -857,20 +857,20 @@ header.review-header {
 }
 
 /* 運航計画変更届出書。 */
-.notice-panel .ntc-compare,
-.notice-panel .ntc-fields {
+.ntc-compare,
+.ntc-fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 12px;
   margin: 10px 0;
 }
-.notice-panel .ntc-fields label,
-.notice-panel .ntc-compare label {
+.ntc-fields label,
+.ntc-compare label {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
-.notice-panel .ntc-fields .wide {
+.ntc-fields .wide {
   grid-column: 1 / -1;
 }
 .notice-panel fieldset {
@@ -889,7 +889,7 @@ header.review-header {
   font-weight: 700;
   padding: 0 6px;
 }
-.notice-panel .ntc-compare {
+.ntc-compare {
   grid-template-columns: 1fr 1fr;
 }
 .notice-panel select,
@@ -903,9 +903,34 @@ header.review-header {
   justify-content: flex-end;
   margin-top: 12px;
 }
-.notice-panel .ntc-frame {
+.ntc-frame {
   width: 100%;
   height: 70vh;
   border: 1px solid #c7d2df;
   background: #fff;
+}
+
+/* 版管理。 */
+.ntc-fields textarea {
+  border: 1px solid #ced9dc;
+  border-radius: 5px;
+  padding: 7px;
+  resize: vertical;
+}
+.report-table tr.is-selected td {
+  background: #eef3f8;
+}
+.report-table td.actions {
+  display: table-cell;
+  white-space: normal;
+}
+.report-table td.actions button {
+  margin: 2px 4px 2px 0;
+}
+.storage-usage {
+  margin-top: 12px;
+}
+.storage-usage.is-near-limit p:first-child {
+  color: #8a5a00;
+  font-weight: 700;
 }

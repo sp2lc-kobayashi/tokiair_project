@@ -7,7 +7,7 @@
  *           │                              └── aircraftId ──> Aircraft
  *           ├─ WeekRule      「この期間のこの曜日は、このダイヤコードで運航する」
  *           ├─ CalendarEntry 「この日だけは、このダイヤコードで運航する」(白紙の日は WeekRule に従う)
- *           └─ ScheduleVersion 共有した時点の写し
+ *           └─ ScheduleVersion 版(ある時点の写し。編集しない)
  *   Event ── aircraftId ──> Aircraft  (整備・AOGなどで機材が使えない期間)
  *
  * 運航が違う日は、別のダイヤコードで表す(チャーターの日、機材変更の日、AOGの復旧案など)。
@@ -163,16 +163,46 @@ export interface FleetEvent {
   color: string | null;
 }
 
-/** 共有したダイヤの版。共有した時点の、そのシーズンのデータを写しとして持つ。 */
+/**
+ * 版の中身。作成した時点のシーズンの写しで、後から書き換えない。
+ * 便は、内容ごとに ScheduleData.versionFlights へ1か所だけ保存し、版は参照(flightRefs)だけを持つ。
+ * 版どうしはほとんど同じ便なので、版が増えても、変わった便の分しか容量が増えない。
+ */
+export interface VersionBody {
+  season: Season;
+  /** versionFlights のキー。ダイヤコードの並び順に従う。 */
+  flightRefs: string[];
+  dayCodes: DayCode[];
+  weekRules: WeekRule[];
+  calendar: CalendarEntry[];
+  /** 便が使う機材・型式(座席数)・空港名。後から設定を変えても、版の表示が変わらないよう写しを持つ。 */
+  aircraft: Aircraft[];
+  aircraftTypes: AircraftType[];
+  airports: Airport[];
+}
+
+/**
+ * 版。ダイヤの検討中のシーズンを、ある時点で写しとして保存したもの。
+ * 版を作ることは、共有・提出を意味しない(共有先などは note に書く)。作成後は編集できない。
+ * 削除は論理削除(deletedAt)で、復元できる。容量が足りなくなったら、削除済みで書き出し済みの版の中身(body)だけを物理削除できる。
+ */
 export interface ScheduleVersion {
   id: Id;
   seasonKey: string;
-  /** シーズン内の通し番号(1から)。 */
+  /** シーズン内の通し番号(1から)。削除した版の番号も再利用しない。 */
   number: number;
-  sharedAt: string;
-  /** 共有先や変更点などの自由記述。 */
+  /** 作成日時(ISO)。 */
+  createdAt: string;
   note: string;
-  snapshot: Pick<ScheduleData, 'flights' | 'dayCodes' | 'weekRules' | 'calendar'>;
+  /** 削除した日時。削除していなければ null。 */
+  deletedAt: string | null;
+  /** 版のファイルを書き出した日時。書き出していなければ null。 */
+  exportedAt: string | null;
+  /** 中身(シーズン・便・ダイヤコードなど)の SHA-256。ファイルの照合と、変更の有無の判定に使う。 */
+  hash: string;
+  flightCount: number;
+  /** 中身。物理削除した版は null(版のファイルから戻せる)。 */
+  body: VersionBody | null;
 }
 
 /** 保存・読み込みの単位となる、全データ。 */
@@ -189,6 +219,8 @@ export interface ScheduleData {
   calendar: CalendarEntry[];
   events: FleetEvent[];
   versions: ScheduleVersion[];
+  /** 版が参照する便。キーは内容のハッシュ。 */
+  versionFlights: Record<string, Flight>;
 }
 
 export const emptyScheduleData = (): ScheduleData => ({
@@ -204,4 +236,5 @@ export const emptyScheduleData = (): ScheduleData => ({
   calendar: [],
   events: [],
   versions: [],
+  versionFlights: {},
 });

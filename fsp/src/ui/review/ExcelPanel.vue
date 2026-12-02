@@ -5,18 +5,19 @@
 import { ref } from 'vue';
 import { useApp } from '../../app/appContext.ts';
 import type { DateRange } from '../../domain/reports/common.ts';
+import type { ScheduleData } from '../../domain/types.ts';
 import { buildXlsx, tablesToSheets } from '../../export/xlsx.ts';
 import { excelReports } from './registry.ts';
 
-const props = defineProps<{ range: DateRange; rangeError: string }>();
-const { store, notify } = useApp();
+const props = defineProps<{ range: DateRange; rangeError: string; data: ScheduleData }>();
+const { notify } = useApp();
 const busy = ref(false);
 
 async function download() {
   busy.value = true;
   try {
     await new Promise((resolve) => setTimeout(resolve, 0)); // 「作成中」の表示を先に描く
-    const data = store.raw();
+    const data = props.data;
     const sheets = excelReports.flatMap((page) => tablesToSheets(page.build!(data, props.range)));
     const blob = new Blob([buildXlsx(sheets) as BlobPart], {
       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

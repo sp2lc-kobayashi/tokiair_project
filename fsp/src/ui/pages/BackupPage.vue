@@ -72,7 +72,7 @@ const formatTime = (iso: string) => (iso ? new Date(iso).toLocaleString('ja-JP')
   <main>
     <section class="panel">
       <div class="panel-title"><h2>バックアップのダウンロード</h2></div>
-      <p>空港・機材・便・ダイヤコード・週ダイヤ・カレンダー・イベント・共有した版の全てを、1つのJSONファイルに保存します。</p>
+      <p>空港・機材・便・ダイヤコード・週ダイヤ・カレンダー・イベント・版の全てを、1つのJSONファイルに保存します。</p>
       <ul class="backup-counts">
         <li v-for="item in current.counts" :key="item.label">{{ item.label }} {{ item.count.toLocaleString('ja-JP') }}</li>
       </ul>

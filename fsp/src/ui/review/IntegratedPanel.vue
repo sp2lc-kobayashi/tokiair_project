@@ -4,17 +4,14 @@
 -->
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useApp } from '../../app/appContext.ts';
+import type { ScheduleData } from '../../domain/types.ts';
 import type { DateRange } from '../../domain/reports/common.ts';
 import { buildIntegrated } from '../../domain/reports/integrated.ts';
 import { formatBlock } from '../../domain/time.ts';
 
-const props = defineProps<{ range: DateRange }>();
-const { store } = useApp();
-
+const props = defineProps<{ range: DateRange; data: ScheduleData }>();
 const model = computed(() => {
-  void store.version.value; // データが変わったときだけ再計算する
-  return buildIntegrated(store.raw(), props.range);
+  return buildIntegrated(props.data, props.range);
 });
 
 const WEEKDAYS = '日月火水木金土';

@@ -1,14 +1,16 @@
 <!--
-  運航計画変更届出書。現行と変更後(今のデータ、または共有した版)を比べ、プレビューと、印刷/PDF保存・Word保存を行う。
+  運航計画変更届出書。変更前と変更後(版、または作成中のシーズン)を比べ、プレビューと、印刷/PDF保存・Word保存を行う。
   プレビュー・PDF・Wordは、同じ buildNotice の結果から作る。
 -->
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
 import { useApp } from '../../app/appContext.ts';
 import type { DateRange } from '../../domain/reports/common.ts';
-import { buildNotice, dataForSource, defaultNoticeSettings } from '../../domain/reports/notice.ts';
-import type { NoticeResult, NoticeSettings } from '../../domain/reports/notice.ts';
+import { buildNotice, dataForSource, defaultNoticeSettings, sourceSpan } from '../../domain/reports/notice.ts';
+import type { NoticeResult, NoticeSettings, NoticeSource } from '../../domain/reports/notice.ts';
 import { noticeHtml } from '../../domain/reports/noticeHtml.ts';
+import { activeVersions, versionName } from '../../domain/versions.ts';
+import type { ScheduleVersion } from '../../domain/types.ts';
 import { buildNoticeDocx, noticeDocxName } from '../../export/noticeDocx.ts';
 
 defineProps<{ range: DateRange }>();
@@ -36,29 +38,29 @@ watch(settings, () => {
   }
 });
 
-// 変更前は提出版、変更後はシーズン(作成中のダイヤ)を選ぶ。比べる期間の既定値は、そのシーズンの初日〜最終日。
+// 変更前・変更後は、どちらも「版」か「作成中のシーズン」から選ぶ。比べる期間の既定値は、そのシーズンの初日〜最終日。
 const seasons = computed(() => [...store.data.seasons].sort((a, b) => (a.start < b.start ? -1 : 1)));
-const versions = computed(() =>
-  [...store.data.versions].sort((a, b) => (a.sharedAt < b.sharedAt ? 1 : a.sharedAt > b.sharedAt ? -1 : 0))
-);
-const seasonSpan = (key: string): DateRange => {
-  const season = store.data.seasons.find((s) => s.key === key);
-  return { from: season?.start ?? '', to: season?.end ?? '' };
-};
-const versionSeason = (id: string): string => store.data.versions.find((v) => v.id === id)?.seasonKey ?? '';
-const versionLabel = (v: { sharedAt: string; seasonKey: string }) => `${v.sharedAt.slice(0, 10)}提出版_${v.seasonKey}`;
+const versions = computed(() => activeVersions(store.data).filter((v) => v.body));
+const parseSource = (value: string): NoticeSource =>
+  value.startsWith('version:') ? { kind: 'version', id: value.slice(8) } : { kind: 'season', key: value.slice(7) };
+const versionLabel = (v: ScheduleVersion) => versionName(store.data, v);
 
-const changedSeason = ref(seasons.value.at(-1)?.key ?? '');
-const currentVersion = ref(
-  versions.value.find((v) => v.seasonKey === changedSeason.value)?.id ?? versions.value[0]?.id ?? ''
+const lastSeason = seasons.value.at(-1)?.key ?? '';
+const currentSource = ref(
+  (() => {
+    const v = versions.value.find((x) => x.seasonKey === lastSeason) ?? versions.value[0];
+    return v ? `version:${v.id}` : lastSeason ? `season:${lastSeason}` : '';
+  })()
 );
+const changedSource = ref(lastSeason ? `season:${lastSeason}` : '');
 const currentFrom = ref('');
 const currentTo = ref('');
 const changedFrom = ref('');
 const changedTo = ref('');
 
 function applySpan(side: 'current' | 'changed') {
-  const span = seasonSpan(side === 'current' ? versionSeason(currentVersion.value) : changedSeason.value);
+  const value = side === 'current' ? currentSource.value : changedSource.value;
+  const span = value ? sourceSpan(store.data, parseSource(value)) : { from: '', to: '' };
   if (side === 'current') [currentFrom.value, currentTo.value] = [span.from, span.to];
   else [changedFrom.value, changedTo.value] = [span.from, span.to];
 }
@@ -71,14 +73,13 @@ const error = computed(() =>
 const result = computed<{ notice: NoticeResult | null; message: string }>(() => {
   void store.version.value;
   if (error.value) return { notice: null, message: error.value };
-  if (!currentVersion.value) return { notice: null, message: '提出版がありません。変更前にする提出版を、先に作成してください。' };
-  if (!changedSeason.value) return { notice: null, message: 'シーズンがありません。' };
+  if (!currentSource.value || !changedSource.value) return { notice: null, message: '変更前と変更後を選んでください(版は「版管理」で作成します)。' };
   try {
     const raw = store.raw();
     return {
       notice: buildNotice(
-        dataForSource(raw, { kind: 'version', id: currentVersion.value }),
-        dataForSource(raw, { kind: 'live' }),
+        dataForSource(raw, parseSource(currentSource.value)),
+        dataForSource(raw, parseSource(changedSource.value)),
         { current: { from: currentFrom.value, to: currentTo.value }, changed: { from: changedFrom.value, to: changedTo.value } },
         settings
       ),
@@ -125,10 +126,14 @@ function saveDocx() {
       <fieldset>
         <legend>変更前</legend>
         <label class="src">
-          提出版
-          <select v-model="currentVersion" @change="applySpan('current')">
-            <option v-if="!versions.length" value="">提出版がありません</option>
-            <option v-for="v in versions" :key="v.id" :value="v.id">{{ versionLabel(v) }}</option>
+          比較する運航計画
+          <select v-model="currentSource" @change="applySpan('current')">
+            <optgroup v-if="versions.length" label="版">
+              <option v-for="v in versions" :key="v.id" :value="`version:${v.id}`">{{ versionLabel(v) }}</option>
+            </optgroup>
+            <optgroup label="作成中のシーズン">
+              <option v-for="s in seasons" :key="s.key" :value="`season:${s.key}`">{{ s.key }}(作成中)</option>
+            </optgroup>
           </select>
         </label>
         <label>開始日<input v-model="currentFrom" type="date" /></label>
@@ -137,9 +142,14 @@ function saveDocx() {
       <fieldset>
         <legend>変更後</legend>
         <label class="src">
-          シーズン
-          <select v-model="changedSeason" @change="applySpan('changed')">
-            <option v-for="s in seasons" :key="s.key" :value="s.key">{{ s.key }}</option>
+          比較する運航計画
+          <select v-model="changedSource" @change="applySpan('changed')">
+            <optgroup v-if="versions.length" label="版">
+              <option v-for="v in versions" :key="v.id" :value="`version:${v.id}`">{{ versionLabel(v) }}</option>
+            </optgroup>
+            <optgroup label="作成中のシーズン">
+              <option v-for="s in seasons" :key="s.key" :value="`season:${s.key}`">{{ s.key }}(作成中)</option>
+            </optgroup>
           </select>
         </label>
         <label>開始日<input v-model="changedFrom" type="date" /></label>

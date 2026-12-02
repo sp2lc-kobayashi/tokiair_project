@@ -36,6 +36,11 @@ function choose(kind: 'S' | 'W', year: number) {
   ui.highlight = null;
 }
 
+function showChanges() {
+  ui.versionDiffSeason = selected.value.kind + selected.value.year;
+  ui.page = 'versions';
+}
+
 function createSeason() {
   const { kind, year } = selected.value;
   if (run((d) => ensureSeason(d, kind, year))) choose(kind, year);
@@ -72,9 +77,12 @@ function createSeason() {
       </div>
       <div id="header-apply-actions" class="actions">
         <template v-if="season">
-          <span v-if="!version" class="tag">共有した版なし</span>
-          <span v-else-if="changed" class="tag version-changed">v{{ version.number }} 共有後に変更あり</span>
-          <span v-else class="tag">v{{ version.number }} 共有済み</span>
+          <span v-if="!version" class="tag">版なし</span>
+          <template v-else-if="changed">
+            <span class="tag version-changed">v{{ version.number }} 以降に変更あり</span>
+            <button title="最後の版以降の変更を、版管理で見る" @click="showChanges">変更を見る</button>
+          </template>
+          <span v-else class="tag">v{{ version.number }} から変更なし</span>
         </template>
         <div class="edit-history-controls" role="group" aria-label="編集の取り消しとやり直し">
           <button title="編集を元に戻す(Ctrl+Z)" :disabled="!store.canUndo.value" @click="store.undo()">↶ 戻る</button>

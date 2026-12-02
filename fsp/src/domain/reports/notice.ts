@@ -3,25 +3,32 @@
  * 旧画面と同じ構成(路線ごとの運航回数、実施予定日、別紙のカレンダーとダイヤコード別運航表)の届出書の元データを作る。
  *
  * ここは表示にも出力形式にも依存しない。同じ NoticeResult から、画面(noticeHtml.ts)と Word(export/noticeDocx.ts)を作る。
- * 現行・変更後には、今のデータか、共有した版(ScheduleVersion)を選べる。便は便名で対応を取る。
+ * 現行・変更後には、版(ScheduleVersion)か、作成中のシーズンを選べる。便は便名で対応を取る。
  */
 import { addDays, eachDate, weekdayOf } from '../dates.ts';
-import { clone } from '../clone.ts';
 import { dayCodeColor } from '../display.ts';
 import { holidayName } from '../holidays.ts';
 import { flightsOfDayCode, resolveDay } from '../resolve.ts';
 import type { DateString, Flight, ScheduleData } from '../types.ts';
+import { seasonData, versionData } from '../versions.ts';
 import type { DateRange } from './common.ts';
 
-/** 比べるダイヤの出どころ。version は共有した版の id。 */
-export type NoticeSource = { kind: 'live' } | { kind: 'version'; id: string };
+/** 比べるダイヤの出どころ。version は版の id、season は作成中のシーズン(キー)。 */
+export type NoticeSource = { kind: 'version'; id: string } | { kind: 'season'; key: string };
 
-/** ダイヤの出どころから、その時点のデータを作る。見つからなければ例外。 */
+/** ダイヤの出どころから、その時点のデータを作る。見つからない・中身がなければ例外。 */
 export function dataForSource(data: ScheduleData, source: NoticeSource): ScheduleData {
-  if (source.kind === 'live') return data;
+  if (source.kind === 'season') return seasonData(data, source.key);
   const version = data.versions.find((v) => v.id === source.id);
-  if (!version) throw new Error('共有した版が見つかりません。');
-  return { ...data, ...clone(version.snapshot) };
+  if (!version) throw new Error('版が見つかりません。');
+  return versionData(data, version);
+}
+
+/** 出どころのシーズン全体の期間(比べる期間の既定値)。 */
+export function sourceSpan(data: ScheduleData, source: NoticeSource): DateRange {
+  const key = source.kind === 'season' ? source.key : (data.versions.find((v) => v.id === source.id)?.seasonKey ?? '');
+  const season = source.kind === 'version' ? data.versions.find((v) => v.id === source.id)?.body?.season : data.seasons.find((s) => s.key === key);
+  return { from: season?.start ?? '', to: season?.end ?? '' };
 }
 
 /** 届出書に書く、会社や宛先などの記載事項と、表示の設定。 */

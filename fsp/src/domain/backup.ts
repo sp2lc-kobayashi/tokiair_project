@@ -11,11 +11,11 @@ import type { ScheduleData } from './types.ts';
 
 export const BACKUP_FORMAT = 'fsp-backup';
 /** repository の SCHEMA_VERSION と同じ値にしておく(データの形が変わったら両方上げる)。 */
-export const BACKUP_SCHEMA_VERSION = 4;
+export const BACKUP_SCHEMA_VERSION = 5;
 /** 読み込める古い版。後から加えた項目が無い版は、読み込み時に初期値を補う。 */
-const READABLE_VERSIONS = [2, 3, BACKUP_SCHEMA_VERSION];
+const READABLE_VERSIONS = [2, 3, 4, BACKUP_SCHEMA_VERSION];
 /** 件数で数える項目(turnSettings は設定値なので含めない)。 */
-type ListKey = Exclude<keyof ScheduleData, 'turnSettings'>;
+type ListKey = Exclude<keyof ScheduleData, 'turnSettings' | 'versionFlights'>;
 /** 後から加えた項目と、それを加えた版。 */
 const ADDED_IN: Partial<Record<ListKey, number>> = { aircraftTypes: 3, flightDefaults: 3 };
 
@@ -57,7 +57,7 @@ const LABELS: Record<ListKey, string> = {
   weekRules: '週ダイヤ',
   calendar: 'カレンダー指定',
   events: 'イベント',
-  versions: '共有した版',
+  versions: '版',
 };
 
 export const summarize = (data: ScheduleData, createdAt = ''): BackupSummary => ({
@@ -105,7 +105,7 @@ export function parseBackup(text: string): { data: ScheduleData; createdAt: stri
   ids(data.aircraft, '機材');
   ids(data.weekRules, '週ダイヤ');
   ids(data.events, 'イベント');
-  ids(data.versions, '共有した版');
+  ids(data.versions, '版');
   const seasonKeys = new Set(data.seasons.map((s) => s.key));
 
   for (const code of data.dayCodes) {
@@ -118,7 +118,11 @@ export function parseBackup(text: string): { data: ScheduleData; createdAt: stri
   if (data.calendar.some((c) => !dayCodeIds.has(c.dayCodeId)))
     throw new Error('カレンダーの指定が、存在しないダイヤコードを参照しています。');
 
+  if (isObject(file.data.versionFlights)) data.versionFlights = file.data.versionFlights as unknown as ScheduleData['versionFlights'];
   if (isObject(file.data.turnSettings)) data.turnSettings = file.data.turnSettings as unknown as ScheduleData['turnSettings'];
   fillNewerFields(data);
+  for (const v of data.versions)
+    if (v.body && v.body.flightRefs.some((key) => !data.versionFlights[key]))
+      throw new Error('バックアップの内容が壊れています(版が参照する便がありません)。');
   return { data, createdAt: typeof file.createdAt === 'string' ? file.createdAt : '' };
 }

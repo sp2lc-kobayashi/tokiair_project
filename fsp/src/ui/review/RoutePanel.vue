@@ -22,16 +22,16 @@ import {
   seatTotals,
 } from '../../domain/reports/route.ts';
 import type { RouteFilter, RoutePattern } from '../../domain/reports/route.ts';
+import type { ScheduleData } from '../../domain/types.ts';
 
-const props = defineProps<{ range: DateRange }>();
+const props = defineProps<{ range: DateRange; data: ScheduleData }>();
 const { ui, store } = useApp();
 
 const filter = reactive<RouteFilter>(defaultRouteFilter());
 const view = ref<'timetable' | 'seats'>('timetable');
 
 const patterns = computed(() => {
-  void store.version.value; // データが変わったときだけ再計算する
-  return props.range.from > props.range.to ? [] : buildRoutePatterns(store.raw(), props.range);
+  return props.range.from > props.range.to ? [] : buildRoutePatterns(props.data, props.range);
 });
 const routes = computed(() => [...new Set(patterns.value.map(routeKey))]);
 const flightNumbers = computed(() =>
@@ -45,7 +45,7 @@ watch([routes, flightNumbers], () => {
 
 const byFlight = computed(() => filter.group === 'flight');
 const filtered = computed(() => filterRoutePatterns(patterns.value, filter));
-const groups = computed(() => routeGroups(store.data, filtered.value, byFlight.value));
+const groups = computed(() => routeGroups(props.data, filtered.value, byFlight.value));
 const overall = computed(() => seatTotals(filtered.value.flatMap((p) => [...p.days.values()])));
 const months = computed(() => monthsOf(props.range));
 const monthLabel = (m: string) => m.replace('-', '年') + '月';

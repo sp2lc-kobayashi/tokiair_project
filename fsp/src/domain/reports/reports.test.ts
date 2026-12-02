@@ -5,6 +5,7 @@ import { addEvent, addFlight, addWeekRule, createDayCode, ensureSeason, isolateD
 import { emptyScheduleData } from '../types.ts';
 import type { ScheduleData } from '../types.ts';
 import { compressDates, operatedFlights } from './common.ts';
+import { createVersion } from '../versions.ts';
 import { buildNotice, dataForSource, defaultNoticeSettings, table1Data } from './notice.ts';
 import { noticeHtml } from './noticeHtml.ts';
 import { buildNoticeDocx } from '../../export/noticeDocx.ts';
@@ -86,18 +87,12 @@ const NOTICE_RANGE = { from: '2026-10-25', to: '2026-12-30' };
 const notice = (current: ScheduleData, changed: ScheduleData) =>
   buildNotice(current, changed, { current: NOTICE_RANGE, changed: NOTICE_RANGE }, defaultNoticeSettings());
 
-test('届出書: 共有した版と今を曜日パターンで比べ、変更・新設を路線ごとに求める', () => {
+test('届出書: 版と作成中のシーズンを曜日パターンで比べ、変更・新設を路線ごとに求める', () => {
   const { data, a, f1 } = setup();
-  data.versions.push({
-    id: 'v1', seasonKey: 'W2026', number: 1, sharedAt: '2026-10-01T00:00:00Z', note: '',
-    snapshot: {
-      flights: structuredClone(data.flights), dayCodes: structuredClone(data.dayCodes),
-      weekRules: structuredClone(data.weekRules), calendar: [],
-    },
-  });
+  const v1 = createVersion(data, 'W2026', '', newId);
   updateFlight(data, f1.id, { dep: '10:30', arr: '12:05' });
   addFlight(data, a.id, { kind: 'regular', aircraftId: 'ac1', flightNumber: 'BV103', from: 'KIJ', to: 'OKD', dep: '15:00', arr: '16:35' }, newId);
-  const result = notice(dataForSource(data, { kind: 'version', id: 'v1' }), data);
+  const result = notice(dataForSource(data, { kind: 'version', id: v1.id }), dataForSource(data, { kind: 'season', key: 'W2026' }));
   assert.equal(result.model.hub, 'KIJ');
   assert.equal(result.model.changed, 2);
   const annexRows = result.annex!.list[0].rows;
