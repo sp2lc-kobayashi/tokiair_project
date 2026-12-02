@@ -28,7 +28,7 @@ function crc32(data: Uint8Array): number {
 }
 
 /** 無圧縮の zip。 */
-function zip(files: Record<string, string>): Uint8Array {
+export function zip(files: Record<string, string>): Uint8Array {
   const parts: Uint8Array[] = [];
   const central: Uint8Array[] = [];
   let offset = 0;

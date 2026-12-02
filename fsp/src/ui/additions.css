@@ -873,6 +873,36 @@ header.review-header {
 .notice-panel .ntc-fields .wide {
   grid-column: 1 / -1;
 }
+.notice-panel fieldset {
+  border: 1px solid #dce4e6;
+  border-radius: 8px;
+  padding: 8px 12px 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0;
+}
+.notice-panel fieldset label.src {
+  grid-column: span 2;
+}
+.notice-panel legend {
+  font-weight: 700;
+  padding: 0 6px;
+}
+.notice-panel .ntc-compare {
+  grid-template-columns: 1fr 1fr;
+}
+.notice-panel select,
+.notice-panel input,
+.notice-panel textarea {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+}
+.notice-panel .actions {
+  justify-content: flex-end;
+  margin-top: 12px;
+}
 .notice-panel .ntc-frame {
   width: 100%;
   height: 70vh;

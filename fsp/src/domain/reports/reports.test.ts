@@ -5,7 +5,9 @@ import { addEvent, addFlight, addWeekRule, createDayCode, ensureSeason, isolateD
 import { emptyScheduleData } from '../types.ts';
 import type { ScheduleData } from '../types.ts';
 import { compressDates, operatedFlights } from './common.ts';
-import { compareSchedules, dataForSource, noticeHtml, defaultNoticeSettings } from './notice.ts';
+import { buildNotice, dataForSource, defaultNoticeSettings, table1Data } from './notice.ts';
+import { noticeHtml } from './noticeHtml.ts';
+import { buildNoticeDocx } from '../../export/noticeDocx.ts';
 import { aircraftData, airportData, scheduleList } from './reports.ts';
 import { buildIntegrated, integratedTables } from './integrated.ts';
 import { defaultRouteFilter, routeTables } from './route.ts';
@@ -80,7 +82,11 @@ test('エンジン整備は、タイトルにそれを含むイベントだけ�
   assert.equal(engine.rows[0][3], 3);
 });
 
-test('届出書: 共有した版と今を比べ、変更・新設・運休を日ごとに求める', () => {
+const NOTICE_RANGE = { from: '2026-10-25', to: '2026-12-30' };
+const notice = (current: ScheduleData, changed: ScheduleData) =>
+  buildNotice(current, changed, { current: NOTICE_RANGE, changed: NOTICE_RANGE }, defaultNoticeSettings());
+
+test('届出書: 共有した版と今を曜日パターンで比べ、変更・新設を路線ごとに求める', () => {
   const { data, a, f1 } = setup();
   data.versions.push({
     id: 'v1', seasonKey: 'W2026', number: 1, sharedAt: '2026-10-01T00:00:00Z', note: '',
@@ -91,23 +97,31 @@ test('届出書: 共有した版と今を比べ、変更・新設・運休を日
   });
   updateFlight(data, f1.id, { dep: '10:30', arr: '12:05' });
   addFlight(data, a.id, { kind: 'regular', aircraftId: 'ac1', flightNumber: 'BV103', from: 'KIJ', to: 'OKD', dep: '15:00', arr: '16:35' }, newId);
-  const result = compareSchedules(dataForSource(data, { kind: 'version', id: 'v1' }), data, RANGE);
-  assert.deepEqual(result.changes.map((c) => [c.kind, c.flightNumber]), [['変更', 'BV101'], ['新設', 'BV103']]);
-  assert.equal(result.changes[0].before, '10:00-11:35');
-  assert.equal(result.changes[0].after, '10:30-12:05');
-  assert.equal(result.firstChangeDate, '2026-10-25');
-  assert.match(noticeHtml(defaultNoticeSettings(), result), /BV103/);
+  const result = notice(dataForSource(data, { kind: 'version', id: 'v1' }), data);
+  assert.equal(result.model.hub, 'KIJ');
+  assert.equal(result.model.changed, 2);
+  const annexRows = result.annex!.list[0].rows;
+  assert.deepEqual(annexRows.map((r) => [r.f.id, r.kind]), [['BV101', 'chg'], ['BV102', 'same'], ['BV103', 'new']]);
+  assert.deepEqual(table1Data(result.model)[0].rows[0], { period: '10月25日-12月30日', cur: '7 往復/週', now: '10.5 往復/週', diff: '＋3.5 往復/週' });
+  const html = noticeHtml(defaultNoticeSettings(), result);
+  assert.match(html, /別紙１/);
+  assert.match(html, /BV103/);
+  assert.match(noticeHtml({ ...defaultNoticeSettings(), mode: 'table' }, result), /運航路線（使用空港名で記載）/);
+  const docx = buildNoticeDocx(defaultNoticeSettings(), result);
+  assert.equal(docx[0], 0x50);
+  assert.ok(new TextDecoder().decode(docx).includes('運航計画変更届出書'));
   assert.throws(() => dataForSource(data, { kind: 'version', id: 'none' }));
 });
 
-test('この日だけ別コード(複製)にした日は、運休・変更として比べられる', () => {
+test('この日だけ別コード(複製)にした日は、例外日(除外)として届出書に出る', () => {
   const { data } = setup();
   const before = structuredClone(data);
-  const day = isolateDay(data, '2026-10-26', 'A/1026', 'copy', newId);
+  const day = isolateDay(data, '2026-11-04', 'A/1104', 'copy', newId);
   data.flights = data.flights.filter((f) => !(day.flightIds.includes(f.id) && f.flightNumber === 'BV102'));
   day.flightIds = day.flightIds.filter((id) => data.flights.some((f) => f.id === id));
-  const result = compareSchedules(before, data, RANGE);
-  assert.deepEqual(result.changes.map((c) => [c.kind, c.flightNumber, c.dates]), [['運休', 'BV102', ['2026-10-26']]]);
+  const result = notice(before, data);
+  assert.equal(result.model.changed, 1);
+  assert.match(noticeHtml({ ...defaultNoticeSettings(), mode: 'table' }, result), /11\/4 除外/);
 });
 
 test('日付のまとめ表示', () => {
