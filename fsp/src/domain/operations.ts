@@ -7,7 +7,7 @@ import { eachDate, isValidDate, weekdayOf } from './dates.ts';
 import { resolveDay } from './resolve.ts';
 import { createSeason, seasonKey } from './season.ts';
 import { TIME_PATTERN } from './time.ts';
-import { parseBlock } from './time.ts';
+import { arrivalTime, parseBlock } from './time.ts';
 import type {
   Aircraft,
   DateString,
@@ -199,6 +199,30 @@ export function updateFlight(data: ScheduleData, flightId: Id, patch: Partial<Om
     next.flightNumber = patch.flightNumber.normalize('NFKC').trim().toUpperCase();
   validateFlight(data, next);
   Object.assign(flight, next);
+}
+
+/**
+ * 便名を変更する。便名が「設定 → 便名登録」に登録されていれば、その路線・ブロックタイム・バー色を自動で反映する
+ * (出発時刻は変えず、到着時刻をブロックタイムから求める)。登録がなければ便名だけを変える。
+ * 反映した場合は true。どれかが規則に反すれば例外を投げ、便は変更しない。
+ */
+export function renameFlight(data: ScheduleData, flightId: Id, flightNumber: string): boolean {
+  const name = flightNumber.normalize('NFKC').trim().toUpperCase();
+  const preset = data.flightDefaults.find((d) => d.flightNumber === name);
+  if (!preset) {
+    updateFlight(data, flightId, { flightNumber: name });
+    return false;
+  }
+  const flight = find(data.flights, flightId, '便');
+  updateFlight(data, flightId, {
+    flightNumber: name,
+    from: preset.from,
+    to: preset.to,
+    arr: arrivalTime(flight.dep, preset.blockMinutes),
+    color: preset.color,
+    colorManual: false,
+  });
+  return true;
 }
 
 /** 既存の便を、ダイヤコードにも載せる(便を共有する)。 */

@@ -8,7 +8,7 @@ import { computed, reactive, ref } from 'vue';
 import { useAction, useApp } from '../../app/appContext.ts';
 import { colorName } from '../../domain/display.ts';
 import { flightColor } from '../../domain/flightColor.ts';
-import { addFlight, attachFlight, detachFlight, updateFlight } from '../../domain/operations.ts';
+import { addFlight, attachFlight, detachFlight, renameFlight, updateFlight } from '../../domain/operations.ts';
 import { arrivalTime, formatBlock, parseBlock, toClock, toMinutes } from '../../domain/time.ts';
 import type { DayCode, Flight, Id } from '../../domain/types.ts';
 import BarColorPalette from './BarColorPalette.vue';
@@ -59,24 +59,25 @@ function edit(flight: Flight, patch: Partial<Flight>, input?: HTMLInputElement |
   if (!run.ok((d) => updateFlight(d, flight.id, patch)) && input && restore !== undefined) input.value = restore;
 }
 
+/**
+ * 便名を入力する。定期便は「BV」+数字1〜6桁(BVは固定表示)。チャーター便は決まった形がなく、自由に入力できる
+ * (例: CHT20261124A。BVは付けない)。便名が便名登録にあれば、路線・ブロックタイム・バー色が自動で入る。
+ */
 function editNumber(flight: Flight, input: HTMLInputElement) {
   const value = input.value.normalize('NFKC').trim().toUpperCase();
-  if (flight.kind === 'charter') {
-    if (!/^[A-Z0-9][A-Z0-9 _-]{0,21}$/.test(value)) {
-      notify('チャーター便名は英数字・ハイフンで入力してください。');
-      input.value = flight.flightNumber;
+  let flightNumber = value;
+  if (flight.kind !== 'charter') {
+    const number = value.replace(/^BV/, '');
+    if (!/^\d{1,6}$/.test(number)) {
+      notify('便名は数字1〜6桁で入力してください。');
+      input.value = flight.flightNumber.replace(/^BV/i, '');
       return;
     }
-    edit(flight, { flightNumber: /^\d+$/.test(value) ? `BV${value}` : value });
-    return;
+    flightNumber = `BV${number}`;
   }
-  const number = value.replace(/^BV/, '');
-  if (!/^\d{1,6}$/.test(number)) {
-    notify('便名は数字1〜6桁で入力してください。');
-    input.value = flight.flightNumber.replace(/^BV/i, '');
-    return;
-  }
-  edit(flight, { flightNumber: `BV${number}` });
+  const applied = run((d) => renameFlight(d, flight.id, flightNumber));
+  if (applied === undefined) input.value = flight.kind === 'charter' ? flight.flightNumber : flight.flightNumber.replace(/^BV/i, '');
+  else if (applied) notify(`${flightNumber} の登録内容(路線・ブロックタイム・バー色)を反映しました。`);
 }
 
 function editDep(flight: Flight, input: HTMLInputElement) {
@@ -207,7 +208,7 @@ function pickColor(color: string) {
                       <span class="flight-number-prefix" aria-hidden="true">BV</span>
                       <input class="code" :value="f.flightNumber.replace(/^BV/i, '')" aria-label="便名の数字（BVは固定）" inputmode="numeric" maxlength="6" @change="editNumber(f, $event.target as HTMLInputElement)" />
                     </span>
-                    <input v-else class="code" :value="f.flightNumber" aria-label="チャーター便名" maxlength="22" @change="editNumber(f, $event.target as HTMLInputElement)" />
+                    <input v-else class="code" :value="f.flightNumber" aria-label="チャーター便名（自由記述）" maxlength="24" placeholder="例：CHT20261124A" @change="editNumber(f, $event.target as HTMLInputElement)" />
                   </td>
                   <td class="route-swap-cell">
                     <div class="route-swap-field">

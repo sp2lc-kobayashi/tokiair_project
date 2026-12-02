@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   addAircraft,
+  renameFlight,
   registerAirport,
   setDayCodeTurn,
   setTurnSettings,
@@ -206,4 +207,20 @@ test('空港の登録を外す: 使っている空港は外せない', () => {
   assert.throws(() => unregisterAirport(data, 'KIJ'), /使われている/);
   unregisterAirport(data, 'HND');
   assert.equal(data.airports.some((x) => x.code === 'HND'), false);
+});
+
+test('便名を変えると、便名登録の内容(路線・ブロックタイム・バー色)が反映される', () => {
+  const { data, onlyA } = setup();
+  saveFlightDefault(data, { number: '401', from: 'OKD', to: 'KIJ', block: '1+30', color: '#e4c13b' });
+  assert.equal(renameFlight(data, onlyA.id, 'bv401'), true);
+  const f = data.flights.find((x) => x.id === onlyA.id)!;
+  assert.deepEqual([f.flightNumber, f.from, f.to, f.dep, f.arr, f.color, f.colorManual], ['BV401', 'OKD', 'KIJ', '12:00', '13:30', '#e4c13b', false]);
+  // 登録のない便名は、便名だけ変える。チャーター便名は自由(BVを付けない)。
+  assert.equal(renameFlight(data, onlyA.id, 'CHT20261124A'), false);
+  assert.equal(data.flights.find((x) => x.id === onlyA.id)!.flightNumber, 'CHT20261124A');
+  // 翌日にかかる登録は、便を変えずに拒否する。
+  saveFlightDefault(data, { number: '9', from: 'KIJ', to: 'OKD', block: '5+00', color: '#5373af' });
+  updateFlight(data, onlyA.id, { dep: '20:00', arr: '21:00' });
+  assert.throws(() => renameFlight(data, onlyA.id, 'BV9'), /翌日/);
+  assert.equal(data.flights.find((x) => x.id === onlyA.id)!.flightNumber, 'CHT20261124A');
 });
