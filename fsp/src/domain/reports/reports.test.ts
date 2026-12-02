@@ -6,7 +6,8 @@ import { emptyScheduleData } from '../types.ts';
 import type { ScheduleData } from '../types.ts';
 import { compressDates, operatedFlights } from './common.ts';
 import { compareSchedules, dataForSource, noticeHtml, defaultNoticeSettings } from './notice.ts';
-import { aircraftData, airportData, integratedSchedule, routeTimetable, scheduleList } from './reports.ts';
+import { aircraftData, airportData, integratedSchedule, scheduleList } from './reports.ts';
+import { defaultRouteFilter, routeTables } from './route.ts';
 
 let n = 0;
 const newId = () => `r${++n}`;
@@ -47,10 +48,15 @@ test('統合スケジュール・空港・機材・路線・ダイヤ一覧が�
   assert.equal(monthly.rows.reduce((sum, r) => sum + (r[2] as number), 0), 28);
   const [totals] = aircraftData(data, RANGE);
   assert.equal(totals.rows[0][3], 28);
-  const routes = routeTimetable(data, RANGE);
-  assert.deepEqual(routes.map((t) => t.title), ['KIJ→OKD', 'OKD→KIJ']);
+  const routes = routeTables(data, RANGE);
+  assert.deepEqual(routes.map((t) => t.title), ['路線 KIJ → OKD', '路線 OKD → KIJ', '路線別 提供座席数']);
   assert.equal(routes[0].rows[0][5], 14);
-  assert.equal(routes[0].rows[0][7], '10/25〜11/7');
+  assert.match(String(routes[0].rows[0][7]), /10\/25〜11\/7$/);
+  assert.equal(routes[2].foot![0][1], 28);
+  assert.equal(routes[2].foot![0][4], `${(28 * 72).toLocaleString('ja-JP')}席`);
+  const byFlight = routeTables(data, RANGE, { ...defaultRouteFilter(), group: 'flight', flight: 'BV102' }, 'timetable');
+  assert.deepEqual(byFlight.map((t) => t.title), ['便 BV102']);
+  assert.equal(routeTables(data, RANGE, { ...defaultRouteFilter(), kind: 'charter' }, 'timetable').length, 0);
   const [codes, list] = scheduleList(data, RANGE);
   assert.equal(codes.rows[0][3], 14);
   assert.equal(list.rows.length, 2);

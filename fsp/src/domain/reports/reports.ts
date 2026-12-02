@@ -163,57 +163,6 @@ export function aircraftData(data: ScheduleData, range: DateRange): ReportTable[
   ];
 }
 
-/** 路線別時刻表: 路線ごとに、同じ便名・時刻・機材の運航をまとめて、期間の便数・提供座席数・運航日を示す。 */
-export function routeTimetable(data: ScheduleData, range: DateRange): ReportTable[] {
-  interface Pattern {
-    route: string;
-    flightNumber: string;
-    dep: string;
-    arr: string;
-    aircraft: string;
-    codes: Set<string>;
-    dates: string[];
-    seats: number;
-    unknown: number;
-  }
-  const patterns = new Map<string, Pattern>();
-  for (const item of operatedFlights(data, range)) {
-    const { flight } = item;
-    const key = [flight.from, flight.to, flight.flightNumber, flight.dep, flight.arr, item.aircraft?.id ?? ''].join('|');
-    let pattern = patterns.get(key);
-    if (!pattern) {
-      pattern = {
-        route: `${flight.from}→${flight.to}`, flightNumber: flight.flightNumber, dep: flight.dep, arr: flight.arr,
-        aircraft: aircraftLabel(item.aircraft), codes: new Set(), dates: [], seats: 0, unknown: 0,
-      };
-      patterns.set(key, pattern);
-    }
-    pattern.codes.add(item.dayCode.code);
-    pattern.dates.push(item.date);
-    if (item.seats === null) pattern.unknown++;
-    else pattern.seats += item.seats;
-  }
-  const routes = new Map<string, Pattern[]>();
-  for (const p of patterns.values()) routes.set(p.route, [...(routes.get(p.route) ?? []), p]);
-  return [...routes.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([route, list]) => {
-      list.sort((a, b) => toMinutes(a.dep) - toMinutes(b.dep) || a.flightNumber.localeCompare(b.flightNumber));
-      return {
-        title: route,
-        columns: [
-          { label: '便名' }, { label: '出発' }, { label: '到着' }, { label: '機材' }, { label: 'コード' },
-          { label: '期間便数', align: 'right' as const }, { label: '期間提供席数', align: 'right' as const }, { label: '運航日' },
-        ],
-        rows: list.map((p): ReportCell[] => [
-          p.flightNumber, p.dep, p.arr, p.aircraft, [...p.codes].sort().join('・'),
-          p.dates.length, seatText(p.seats, p.unknown), compressDates(p.dates),
-        ]),
-        foot: [['合計', '', '', '', '', list.reduce((s, p) => s + p.dates.length, 0), '', '']],
-      };
-    });
-}
-
 /** ダイヤ一覧: 期間にかかるダイヤコードと、その便。 */
 export function scheduleList(data: ScheduleData, range: DateRange): ReportTable[] {
   const operated = operatedFlights(data, range);

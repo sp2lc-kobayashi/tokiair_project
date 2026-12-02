@@ -10,9 +10,9 @@ import {
   aircraftData,
   airportData,
   integratedSchedule,
-  routeTimetable,
   scheduleList,
 } from '../../domain/reports/reports.ts';
+import { routeTables } from '../../domain/reports/route.ts';
 import type { DateRange, ReportTable } from '../../domain/reports/common.ts';
 import type { ScheduleData } from '../../domain/types.ts';
 
@@ -42,7 +42,7 @@ export const reviewPages: ReviewPageDef[] = [
   { id: 'integrated', label: '統合スケジュール', description: '日ごとの運航を機材別に並べる', build: integratedSchedule },
   { id: 'airport', label: '空港別データ', description: '空港ごとの月別便数と発着一覧', build: airportData },
   { id: 'aircraft', label: '機材別データ', description: '機材ごとの便数・ブロックタイム、エンジン整備', build: aircraftData },
-  { id: 'route', label: '路線別時刻表', description: '路線ごとの時刻・便数・座席数', build: routeTimetable },
+  { id: 'route', label: '路線別データ', description: '路線・便ごとの時刻、便数、提供座席数', build: (data, range) => routeTables(data, range) },
   { id: 'scheduleList', label: 'ダイヤ一覧', description: 'ダイヤコードと便の一覧', build: scheduleList },
   {
     id: 'crew',

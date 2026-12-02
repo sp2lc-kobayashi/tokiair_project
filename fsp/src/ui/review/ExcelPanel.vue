@@ -17,12 +17,7 @@ async function download() {
   try {
     await new Promise((resolve) => setTimeout(resolve, 0)); // 「作成中」の表示を先に描く
     const data = store.raw();
-    const sheets = excelReports.flatMap((page) =>
-      tablesToSheets(page.build!(data, props.range)).map((sheet) => ({
-        ...sheet,
-        name: page.id === 'route' ? `路線 ${sheet.name}` : sheet.name,
-      }))
-    );
+    const sheets = excelReports.flatMap((page) => tablesToSheets(page.build!(data, props.range)));
     const blob = new Blob([buildXlsx(sheets) as BlobPart], {
       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     });

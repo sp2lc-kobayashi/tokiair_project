@@ -41,6 +41,8 @@ export interface OperatedFlight {
   aircraft: Aircraft | undefined;
   /** その日のその便の提供座席数。分からなければ null。 */
   seats: number | null;
+  /** 機材の座席数(座席ブロックなどを引く前)。分からなければ null。 */
+  baseSeats: number | null;
   blockMinutes: number;
 }
 
@@ -76,6 +78,7 @@ export function operatedFlights(data: ScheduleData, range: DateRange): OperatedF
         dayCode,
         aircraft: flight.aircraftId ? aircraftById.get(flight.aircraftId) : undefined,
         seats: seatsFor(data, flight, date),
+        baseSeats: seatsOf(flight.aircraftId ? aircraftById.get(flight.aircraftId) : undefined, data.aircraftTypes),
         blockMinutes: Math.max(0, toMinutes(flight.arr) - toMinutes(flight.dep)),
       });
   }

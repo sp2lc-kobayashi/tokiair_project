@@ -811,10 +811,30 @@ main .flight.flight-charter {
   color: #6c7a8e;
   font-weight: 400;
 }
+/* 表示期間(シーズン・開始日・終了日)。ヘッダーの右端に寄せ、幅が足りなければ折り返す。 */
+.review-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 10px;
+  margin-left: auto;
+  min-width: 0;
+}
 .review-range label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  color: #6c7a8e;
+}
+.review-range select {
+  min-width: 108px;
+}
+.review-range input[type='date'] {
+  min-width: 150px;
+}
+.review-range-separator {
+  padding-bottom: 8px;
 }
 
 /* レポートの表。 */
