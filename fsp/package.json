@@ -9,6 +9,7 @@
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\"",
     "format": "prettier --write \"src/**/*.{ts,css}\""
   },
   "devDependencies": {

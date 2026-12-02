@@ -1,0 +1,135 @@
+/**
+ * ダイヤ作成の中核となるデータ型。画面にも保存先にも依存しない。
+ * 保存先(localStorage、将来はサーバーのDB)は repository/ が、画面は components/ が、この型だけを介して扱う。
+ *
+ * 関係:
+ *   Season ─┬─ DayCode ── flightIds ──> Flight ── from/to ──> Airport
+ *           │                              └── aircraftId ──> Aircraft
+ *           ├─ WeekRule      「この期間のこの曜日は、このダイヤコードで運航する」
+ *           └─ CalendarEntry 「この日だけは、このダイヤコードで運航する」(白紙の日は WeekRule に従う)
+ */
+
+/** 実体を一意に識別する文字列(UUID)。便名・コード・機体名のような表示用の名前とは別物。 */
+export type Id = string;
+/** 'YYYY-MM-DD'(時刻・時差を持たない暦の日付)。 */
+export type DateString = string;
+/** 'HH:MM'(24時間表記)。 */
+export type TimeString = string;
+/** 0=日曜 〜 6=土曜。 */
+export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
+/** 空港。 */
+export interface Airport {
+  /** 'KIJ'のような空港コード。実体の識別にも使う(コード自体が一意で不変のため)。 */
+  code: string;
+  name: string;
+}
+
+/** 機材(機体)。 */
+export interface Aircraft {
+  id: Id;
+  /** 'JA01QQ'のような登録記号。 */
+  registration: string;
+  /** 'ATR72'のような型式。 */
+  type: string;
+  /** 略称。未設定は空文字。 */
+  shortName: string;
+}
+
+/** 便。ダイヤコードに属するが、所属はDayCode側が持つ。 */
+export interface Flight {
+  id: Id;
+  /** 'BV401'のような便名。表示用であり、識別には使わない。 */
+  flightNumber: string;
+  from: string;
+  to: string;
+  dep: TimeString;
+  arr: TimeString;
+  /** 未割り当ては null。 */
+  aircraftId: Id | null;
+  /** バーの色('#rrggbb')。null なら路線などから自動で決める。 */
+  color: string | null;
+  /** color を利用者が手動で選んだか。 */
+  colorManual: boolean;
+  /** 旧データにあり、まだ型として整理していない項目。該当ページの移行時に型へ昇格させる。 */
+  extra?: Record<string, unknown>;
+}
+
+/** 運航シーズン(夏ダイヤ/冬ダイヤ)。ダイヤはシーズン単位で作成・提出する。 */
+export interface Season {
+  /** 'S2026'・'W2026'。 */
+  key: string;
+  kind: 'S' | 'W';
+  year: number;
+  /** シーズンの初日・最終日(両端を含む)。 */
+  start: DateString;
+  end: DateString;
+  status: 'draft' | 'submitted';
+  submittedAt: string | null;
+}
+
+/** 運航の制約(空港の運用時間など)。 */
+export interface Constraint {
+  kind: 'airport' | 'contractor' | 'other';
+  airport: string;
+  start: TimeString;
+  end: TimeString;
+  name: string;
+}
+
+/** ダイヤコードごとの運航設定。 */
+export interface DayCodeSettings {
+  /** 折り返しに必要な最小時間(分)。 */
+  turnMinutes: number;
+  constraints: Constraint[];
+  /** 機材ごとの、1日の始点・終点の空港。 */
+  aircraftBases: Array<{ aircraftId: Id; start: string; end: string | null }>;
+}
+
+/** ダイヤコード('A'・'B1'など)。ある1日の便の組。 */
+export interface DayCode {
+  id: Id;
+  seasonKey: string;
+  /** 'A'・'B1'。同じシーズンの中では重複しない。 */
+  code: string;
+  /** 便の並び順を保つ。同じ便が複数のダイヤコードに載ることもある。 */
+  flightIds: Id[];
+  settings: DayCodeSettings;
+}
+
+/** 週ダイヤ。期間内の指定した曜日を、ダイヤコードで運航する。 */
+export interface WeekRule {
+  id: Id;
+  seasonKey: string;
+  start: DateString;
+  end: DateString;
+  weekdays: Weekday[];
+  dayCodeId: Id;
+}
+
+/** カレンダー。特定の日を、週ダイヤより優先して指定のダイヤコードで運航する。 */
+export interface CalendarEntry {
+  date: DateString;
+  dayCodeId: Id;
+}
+
+/** 保存・読み込みの単位となる、全データ。 */
+export interface ScheduleData {
+  airports: Airport[];
+  aircraft: Aircraft[];
+  flights: Flight[];
+  seasons: Season[];
+  dayCodes: DayCode[];
+  weekRules: WeekRule[];
+  calendar: CalendarEntry[];
+}
+
+export const emptyScheduleData = (): ScheduleData => ({
+  airports: [],
+  aircraft: [],
+  flights: [],
+  seasons: [],
+  dayCodes: [],
+  weekRules: [],
+  calendar: [],
+});
