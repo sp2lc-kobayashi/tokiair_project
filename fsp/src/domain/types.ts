@@ -6,7 +6,12 @@
  *   Season ─┬─ DayCode ── flightIds ──> Flight ── from/to ──> Airport
  *           │                              └── aircraftId ──> Aircraft
  *           ├─ WeekRule      「この期間のこの曜日は、このダイヤコードで運航する」
- *           └─ CalendarEntry 「この日だけは、このダイヤコードで運航する」(白紙の日は WeekRule に従う)
+ *           ├─ CalendarEntry 「この日だけは、このダイヤコードで運航する」(白紙の日は WeekRule に従う)
+ *           └─ ScheduleVersion 共有した時点の写し
+ *   Event ── aircraftId ──> Aircraft  (整備・AOGなどで機材が使えない期間)
+ *
+ * 運航が違う日は、別のダイヤコードで表す(チャーターの日、機材変更の日、AOGの復旧案など)。
+ * 同じ便 id を複数のダイヤコードに載せれば、その便の変更は全てのコードに反映される。
  */
 
 /** 実体を一意に識別する文字列(UUID)。便名・コード・機体名のような表示用の名前とは別物。 */
@@ -47,6 +52,8 @@ export interface Flight {
   arr: TimeString;
   /** 未割り当ては null。 */
   aircraftId: Id | null;
+  /** regular: 定期便 / charter: チャーター(臨時便)。チャーターを含む日はカレンダーに印を付ける。 */
+  kind: 'regular' | 'charter';
   /** バーの色('#rrggbb')。null なら路線などから自動で決める。 */
   color: string | null;
   /** color を利用者が手動で選んだか。 */
@@ -64,8 +71,6 @@ export interface Season {
   /** シーズンの初日・最終日(両端を含む)。 */
   start: DateString;
   end: DateString;
-  status: 'draft' | 'submitted';
-  submittedAt: string | null;
 }
 
 /** 運航の制約(空港の運用時間など)。 */
@@ -113,6 +118,35 @@ export interface CalendarEntry {
   dayCodeId: Id;
 }
 
+/** 機材イベント。整備・AOGなどで、機材が使えない(または注意が必要な)期間。 */
+export interface FleetEvent {
+  id: Id;
+  title: string;
+  aircraftId: Id;
+  /** 期間(両端を含む)。 */
+  start: DateString;
+  end: DateString;
+  /** 'maintenance'・'inspection'・'airworthiness'・'aog'・'other'、または利用者が追加した種別。 */
+  category: string;
+  /** その期間、機材を運航に使えないか。true なら、便が割り当てられていれば課題になる。 */
+  blocksAircraft: boolean;
+  note: string;
+  /** null なら機材ごとの既定色。 */
+  color: string | null;
+}
+
+/** 共有したダイヤの版。共有した時点の、そのシーズンのデータを写しとして持つ。 */
+export interface ScheduleVersion {
+  id: Id;
+  seasonKey: string;
+  /** シーズン内の通し番号(1から)。 */
+  number: number;
+  sharedAt: string;
+  /** 共有先や変更点などの自由記述。 */
+  note: string;
+  snapshot: Pick<ScheduleData, 'flights' | 'dayCodes' | 'weekRules' | 'calendar'>;
+}
+
 /** 保存・読み込みの単位となる、全データ。 */
 export interface ScheduleData {
   airports: Airport[];
@@ -122,6 +156,8 @@ export interface ScheduleData {
   dayCodes: DayCode[];
   weekRules: WeekRule[];
   calendar: CalendarEntry[];
+  events: FleetEvent[];
+  versions: ScheduleVersion[];
 }
 
 export const emptyScheduleData = (): ScheduleData => ({
@@ -132,4 +168,6 @@ export const emptyScheduleData = (): ScheduleData => ({
   dayCodes: [],
   weekRules: [],
   calendar: [],
+  events: [],
+  versions: [],
 });

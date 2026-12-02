@@ -21,6 +21,8 @@ const COLLECTIONS = [
   'dayCodes',
   'weekRules',
   'calendar',
+  'events',
+  'versions',
 ] as const satisfies ReadonlyArray<keyof ScheduleData>;
 
 export interface Meta {

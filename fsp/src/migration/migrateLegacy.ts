@@ -290,6 +290,7 @@ export function migrateLegacy(
         dep: TIME.test(f.dep) ? f.dep : '00:00',
         arr: TIME.test(f.arr) ? f.arr : '00:00',
         aircraftId,
+        kind: 'regular',
         color: COLOR.test(f.color ?? '') ? f.color : null,
         colorManual: !!f.manualColor,
         ...(Object.keys(extra).length ? { extra } : {}),

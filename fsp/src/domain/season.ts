@@ -17,15 +17,13 @@ export function seasonRange(kind: 'S' | 'W', year: number): { start: DateString;
   return { start, end: addDays(next, -1) };
 }
 
-/** 新しいシーズン(下書き)を作る。 */
+/** シーズンを作る。 */
 export function createSeason(kind: 'S' | 'W', year: number): Season {
   return {
     key: seasonKey(kind, year),
     kind,
     year,
     ...seasonRange(kind, year),
-    status: 'draft',
-    submittedAt: null,
   };
 }
 

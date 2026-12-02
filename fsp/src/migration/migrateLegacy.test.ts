@@ -153,10 +153,10 @@ test('旧データを、IDを持つ便・ダイヤコード・週ダイヤ・カ
   // 未適用のダイヤコードも、便を持った状態で残る。
   assert.equal(data.dayCodes.find((d) => d.code === 'C')?.flightIds.length, 1);
 
-  // 空港: 既定 + 追加分。シーズンは派生して下書きとして作られる。
+  // 空港: 既定 + 追加分。シーズンは便の記録から作られる。
   assert.deepEqual(data.airports.map((x) => x.code).sort(), ['HSG', 'KIJ', 'NGO', 'OKD', 'UKB']);
-  assert.deepEqual(data.seasons.map((s) => [s.key, s.start, s.end, s.status]), [
-    ['W2026', '2026-10-25', '2027-03-27', 'draft'],
+  assert.deepEqual(data.seasons.map((s) => [s.key, s.start, s.end]), [
+    ['W2026', '2026-10-25', '2027-03-27'],
   ]);
 });
 
