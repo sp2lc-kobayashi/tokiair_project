@@ -24,7 +24,8 @@ import {
 import type { RouteFilter, RoutePattern } from '../../domain/reports/route.ts';
 import type { ScheduleData } from '../../domain/types.ts';
 
-const props = defineProps<{ range: DateRange; data: ScheduleData }>();
+/** openable: 運航日のカレンダーの日を押すと、ダイヤ作成でその日を開く。版を見ているときは false(押せない)。 */
+const props = defineProps<{ range: DateRange; data: ScheduleData; openable: boolean }>();
 const { ui, store } = useApp();
 
 const filter = reactive<RouteFilter>(defaultRouteFilter());
@@ -158,7 +159,7 @@ function openDay(date: string) {
       <span><b>{{ overall.seats.toLocaleString('ja-JP') }}</b> 提供席<template v-if="overall.missing"> ＋ 未設定{{ overall.missing }}便</template></span>
     </div>
     <p class="muted">
-      提供座席数は機種別の座席設定から求めます(座席数変更の反映は未実装)。「運航日」を開くと各日を確認でき、日を押すとその日のダイヤを開きます。
+      提供座席数は機種別の座席設定から求めます(座席数変更の反映は未実装)。「運航日」を開くと各日を確認できます<template v-if="openable">。日を押すとその日のダイヤを開きます</template>。
     </p>
 
     <div v-if="!groups.length" class="panel muted">この条件に該当する運航はありません。</div>
@@ -167,7 +168,11 @@ function openDay(date: string) {
       <section v-for="group in groups" :key="group.key" class="panel route-timetable-card">
         <h2>{{ group.title }} <small>{{ group.subtitle }}</small></h2>
         <div class="scroll">
-          <table>
+          <table class="route-timetable-table">
+            <colgroup>
+              <col class="col-name" /><col class="col-time" /><col class="col-time" /><col class="col-machine" /><col class="col-code" />
+              <col class="col-count" /><col class="col-seats" /><col />
+            </colgroup>
             <thead>
               <tr>
                 <th>{{ byFlight ? '路線' : '便名' }}</th><th>出発</th><th>到着</th><th>機材</th><th>コード</th>
@@ -184,7 +189,9 @@ function openDay(date: string) {
                 <td class="route-flight-time">{{ p.arr }}</td>
                 <td class="route-machine-list"><template v-for="(m, i) in [...p.machines]" :key="m"><br v-if="i" />{{ m }}</template></td>
                 <td>
-                  <span v-for="code in [...p.codes].sort()" :key="code" class="route-code-label" :style="{ background: dayCodeColor(code) }">{{ code }}</span>
+                  <div class="route-code-list">
+                    <span v-for="code in [...p.codes].sort()" :key="code" class="route-code-label" :style="{ background: dayCodeColor(code) }">{{ code }}</span>
+                  </div>
                 </td>
                 <td>{{ p.days.size.toLocaleString('ja-JP') }}便</td>
                 <td class="route-seat-total">{{ seatText(seatTotals([...p.days.values()])) }}</td>
@@ -201,13 +208,16 @@ function openDay(date: string) {
                           <span v-for="w in '日月火水木金土'" :key="w" class="route-month-weekday">{{ w }}</span>
                           <span v-for="n in cal.blanks" :key="`b${n}`"></span>
                           <template v-for="d in cal.days" :key="d.date">
-                            <button
-                              v-if="p.days.has(d.date)"
-                              type="button"
-                              :title="dayTitle(p, d.date)"
-                              :aria-label="`${d.date} のダイヤを開く`"
-                              @click="openDay(d.date)"
-                            >{{ d.day }}</button>
+                            <template v-if="p.days.has(d.date)">
+                              <button
+                                v-if="openable"
+                                type="button"
+                                :title="dayTitle(p, d.date)"
+                                :aria-label="`${d.date} のダイヤを開く`"
+                                @click="openDay(d.date)"
+                              >{{ d.day }}</button>
+                              <span v-else class="route-month-on" :title="dayTitle(p, d.date)">{{ d.day }}</span>
+                            </template>
                             <span v-else class="route-month-off">{{ d.day }}</span>
                           </template>
                         </div>

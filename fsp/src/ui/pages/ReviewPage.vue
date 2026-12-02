@@ -151,7 +151,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick));
         <p>{{ current.pending }}</p>
       </section>
       <IntegratedPanel v-else-if="current.id === 'integrated'" :range="range" :data="reportData" />
-      <RoutePanel v-else-if="current.id === 'route'" :range="range" :data="reportData" />
+      <RoutePanel v-else-if="current.id === 'route'" :range="range" :data="reportData" :openable="!viewedVersion" />
       <NoticePanel v-else-if="current.id === 'notice'" :range="range" />
       <ExcelPanel v-else-if="current.id === 'excel'" :range="range" :range-error="rangeError" :data="reportData" />
       <ReportTables v-else :tables="tables" />

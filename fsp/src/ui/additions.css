@@ -934,3 +934,63 @@ header.review-header {
   color: #8a5a00;
   font-weight: 700;
 }
+
+/* 路線別データ(ダイヤ一覧)。列幅を固定し、運航日の列だけが残りの幅を取る。
+   運航日のカレンダーを開いても、他の列の幅が動かない。表全体の横幅は変えない。 */
+.route-timetable-card table.route-timetable-table {
+  table-layout: fixed;
+  min-width: 860px;
+}
+.route-timetable-table col.col-name {
+  width: 90px;
+}
+.route-timetable-table col.col-time {
+  width: 65px;
+}
+.route-timetable-table col.col-machine {
+  width: 86px;
+}
+.route-timetable-table col.col-code {
+  width: 105px;
+}
+.route-timetable-table col.col-count {
+  width: 70px;
+}
+.route-timetable-table col.col-seats {
+  width: 80px;
+}
+.route-timetable-table .route-operation-months {
+  min-width: 0;
+  max-width: none;
+}
+/* コードが多くて枠に収まらないときは、折り返す。 */
+.route-timetable-table .route-code-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.route-timetable-table .route-code-list .route-code-label {
+  margin: 0;
+  white-space: nowrap;
+}
+/* 合計行は、全ての列に同じグレーを届かせる(旧画面とは違う仕様)。 */
+.route-timetable-card tfoot th,
+.route-timetable-card tfoot td {
+  background: #f1f5f9;
+  border-top: 1px solid #d7e1ec;
+  border-bottom: 0;
+}
+/* 版を見ているとき、運航日は押せない。ボタンではなく、見た目だけ同じにした印。 */
+.route-operation-month .route-month-on {
+  display: block;
+  height: 23px;
+  line-height: 21px;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+  border-radius: 3px;
+  border: 1px solid #9fb9d4;
+  background: #e2edf8;
+  color: #234f7a;
+  cursor: default;
+}
