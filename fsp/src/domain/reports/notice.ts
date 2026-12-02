@@ -135,17 +135,6 @@ export function collectDays(data: ScheduleData, range: DateRange): NoticeDay[] {
   return out;
 }
 
-/** 運航する日の最初と最後(比べる期間の既定値)。無ければ null。 */
-export function operatedSpan(data: ScheduleData): DateRange | null {
-  const dates = [
-    ...data.seasons.flatMap((s) => [s.start, s.end]),
-    ...data.weekRules.flatMap((r) => [r.start, r.end]),
-  ].sort();
-  if (!dates.length) return null;
-  const days = collectDays(data, { from: dates[0], to: dates.at(-1)! });
-  return days.length ? { from: days[0].day, to: days.at(-1)!.day } : null;
-}
-
 // ---------- 期間の自動分割 ----------
 /**
  * 曜日ごとに「便構成が変わった日」を探し(1回きりの日は例外として無視)、
