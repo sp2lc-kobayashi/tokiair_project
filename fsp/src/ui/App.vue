@@ -12,6 +12,7 @@ import SchedulePage from './pages/SchedulePage.vue';
 import SettingsPage from './pages/SettingsPage.vue';
 import BackupPage from './pages/BackupPage.vue';
 import PendingPage from './pages/PendingPage.vue';
+import ReviewPage from './pages/ReviewPage.vue';
 
 const props = defineProps<{ migration: MigrationReport | null }>();
 const { ui, store, toastMessage } = useApp();
@@ -19,8 +20,7 @@ const { ui, store, toastMessage } = useApp();
 const pages: Array<{ id: PageId; label: string; description: string }> = [
   { id: 'schedule', label: 'ダイヤ作成', description: 'ダイヤコード・カレンダー・便の編集' },
   { id: 'aog', label: 'AOG', description: '当日の緊急対応' },
-  { id: 'review', label: '確認', description: '統合スケジュール・各種データ' },
-  { id: 'export', label: '出力', description: 'Excel・SSIM・届出' },
+  { id: 'review', label: '確認・出力', description: '統合スケジュール・各種データ・届出・Excel' },
   { id: 'versions', label: '共有した版', description: '版の記録と差分' },
   { id: 'settings', label: '設定', description: '空港・便名・機材・座席数' },
   { id: 'backup', label: 'バックアップ', description: 'ダウンロードと復元' },
@@ -84,6 +84,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
   </SchedulePage>
   <SettingsPage v-else-if="ui.page === 'settings'" />
   <BackupPage v-else-if="ui.page === 'backup'" />
+  <ReviewPage v-else-if="ui.page === 'review'" />
   <PendingPage v-else :page="ui.page" />
 
   <div v-if="toastMessage" id="toast" role="status" style="display: block">{{ toastMessage }}</div>

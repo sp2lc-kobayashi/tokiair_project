@@ -6,8 +6,9 @@ import { inject, reactive, ref } from 'vue';
 import type { InjectionKey, Ref } from 'vue';
 import type { Id, ScheduleData } from '../domain/types.ts';
 import type { ScheduleStore } from './scheduleStore.ts';
+import type { ReviewPageId } from '../ui/review/registry.ts';
 
-export type PageId = 'schedule' | 'aog' | 'review' | 'export' | 'versions' | 'settings' | 'backup';
+export type PageId = 'schedule' | 'aog' | 'review' | 'versions' | 'settings' | 'backup';
 
 /** 一覧で選び、カレンダーで該当日を強調する対象。 */
 export type Highlight =
@@ -27,6 +28,10 @@ export function createUiState() {
     highlight: null as Highlight,
     /** 便の表とタイムラインで選んでいる便。 */
     selectedFlightId: '' as Id,
+    /** 確認・出力画面で開いている項目と、表示期間(空なら選択中のシーズン全体)。 */
+    reviewPage: 'integrated' as ReviewPageId,
+    reviewFrom: '' as string,
+    reviewTo: '' as string,
   });
 }
 

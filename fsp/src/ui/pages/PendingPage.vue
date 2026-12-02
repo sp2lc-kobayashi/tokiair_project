@@ -7,18 +7,10 @@ import type { PageId } from '../../app/appContext.ts';
 
 const props = defineProps<{ page: PageId }>();
 
-const content: Record<Exclude<PageId, 'schedule' | 'backup' | 'settings'>, { title: string; features: string[] }> = {
+const content: Record<Exclude<PageId, 'schedule' | 'backup' | 'settings' | 'review'>, { title: string; features: string[] }> = {
   aog: {
     title: 'AOG',
     features: ['原因の記録', '復旧案の作成・比較・採用', '典型的な代替案の探索', 'フライトオーダー', 'AOGのExcel出力'],
-  },
-  review: {
-    title: '確認',
-    features: ['統合スケジュール', '便数データ', '空港別データ', '機材別データ', '路線別時刻表', 'ダイヤ一覧', '乗員セット'],
-  },
-  export: {
-    title: '出力',
-    features: ['全ダイヤコードのExcel', 'データページのExcel', '統合スケジュールのExcel', '路線のExcel', 'SSIM'],
   },
   versions: {
     title: '共有した版',
@@ -26,7 +18,7 @@ const content: Record<Exclude<PageId, 'schedule' | 'backup' | 'settings'>, { tit
   },
 };
 
-const page = computed(() => content[props.page as Exclude<PageId, 'schedule' | 'backup' | 'settings'>]);
+const page = computed(() => content[props.page as Exclude<PageId, 'schedule' | 'backup' | 'settings' | 'review'>]);
 </script>
 
 <template>

@@ -763,3 +763,93 @@ main .flight.flight-charter {
     display: table-row;
   }
 }
+
+/* ---- 確認・出力 ---- */
+
+/* ヘッダーのパンくず(確認・出力 ＞ 項目名)と、項目を選ぶメニュー。 */
+.review-header .review-crumb-separator {
+  margin: 0 8px;
+  color: #8a96a6;
+}
+.review-menu {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+}
+.review-menu-button {
+  font-weight: 700;
+  font-size: 1.05em;
+  padding: 6px 14px;
+}
+.review-menu-list {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 300px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #fff;
+  border: 1px solid #c7d2df;
+  border-radius: 9px;
+  box-shadow: 0 8px 24px #142d4630;
+}
+.review-menu-list button {
+  display: block;
+  width: 100%;
+  margin: 2px 0;
+  padding: 8px 12px;
+  text-align: left;
+}
+.review-menu-list button.current {
+  border-left: 4px solid #172337 !important;
+  font-weight: 700;
+}
+.review-menu-list small {
+  display: block;
+  color: #6c7a8e;
+  font-weight: 400;
+}
+.review-range label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* レポートの表。 */
+.report-table td,
+.report-table th {
+  white-space: pre-line;
+  vertical-align: top;
+}
+.report-table .align-right {
+  text-align: right;
+}
+.report-table .align-center {
+  text-align: center;
+}
+
+/* 運航計画変更届出書。 */
+.notice-panel .ntc-compare,
+.notice-panel .ntc-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 10px 0;
+}
+.notice-panel .ntc-fields label,
+.notice-panel .ntc-compare label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.notice-panel .ntc-fields .wide {
+  grid-column: 1 / -1;
+}
+.notice-panel .ntc-frame {
+  width: 100%;
+  height: 70vh;
+  border: 1px solid #c7d2df;
+  background: #fff;
+}

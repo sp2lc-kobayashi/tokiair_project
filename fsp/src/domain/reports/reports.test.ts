@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { buildXlsx, sheetNames, tablesToSheets } from '../../export/xlsx.ts';
+import { addEvent, addFlight, addWeekRule, createDayCode, ensureSeason, isolateDay, updateFlight } from '../operations.ts';
+import { emptyScheduleData } from '../types.ts';
+import type { ScheduleData } from '../types.ts';
+import { compressDates, operatedFlights } from './common.ts';
+import { compareSchedules, dataForSource, noticeHtml, defaultNoticeSettings } from './notice.ts';
+import { aircraftData, airportData, integratedSchedule, routeTimetable, scheduleList } from './reports.ts';
+
+let n = 0;
+const newId = () => `r${++n}`;
+const RANGE = { from: '2026-10-25', to: '2026-11-07' };
+
+/** W2026: 毎日 A。便は BV101(KIJ→OKD)と BV102(OKD→KIJ)。 */
+function setup() {
+  const data: ScheduleData = emptyScheduleData();
+  data.airports = [{ code: 'KIJ', name: '新潟' }, { code: 'OKD', name: '札幌' }];
+  data.aircraft = [{ id: 'ac1', registration: 'JA01QQ', type: 'ATR72', shortName: '', serviceStart: '' }];
+  data.aircraftTypes = [{ type: 'ATR72', seats: 72 }];
+  ensureSeason(data, 'W', 2026);
+  const a = createDayCode(data, 'W2026', 'A', newId);
+  const input = { kind: 'regular' as const, aircraftId: 'ac1' };
+  const f1 = addFlight(data, a.id, { ...input, flightNumber: 'BV101', from: 'KIJ', to: 'OKD', dep: '10:00', arr: '11:35' }, newId);
+  addFlight(data, a.id, { ...input, flightNumber: 'BV102', from: 'OKD', to: 'KIJ', dep: '12:00', arr: '13:40' }, newId);
+  addWeekRule(data, { seasonKey: 'W2026', start: '2026-10-25', end: '2026-12-30', weekdays: [0, 1, 2, 3, 4, 5, 6], dayCodeId: a.id }, newId);
+  return { data, a, f1 };
+}
+
+test('期間内の運航便を日付順に取り出し、座席数は型式から求める', () => {
+  const { data } = setup();
+  const flights = operatedFlights(data, RANGE);
+  assert.equal(flights.length, 14 * 2);
+  assert.equal(flights[0].date, '2026-10-25');
+  assert.equal(flights[0].flight.flightNumber, 'BV101');
+  assert.equal(flights[0].seats, 72);
+  assert.deepEqual(operatedFlights(data, { from: '2026-11-07', to: '2026-10-25' }), []);
+});
+
+test('統合スケジュール・空港・機材・路線・ダイヤ一覧が、期間の便数と一致する', () => {
+  const { data } = setup();
+  const integrated = integratedSchedule(data, RANGE)[0];
+  assert.equal(integrated.rows.length, 14);
+  assert.equal(integrated.rows[0][3], 2);
+  const [monthly, movements] = airportData(data, RANGE);
+  assert.equal(movements.rows.length, 14 * 4);
+  assert.equal(monthly.rows.reduce((sum, r) => sum + (r[2] as number), 0), 28);
+  const [totals] = aircraftData(data, RANGE);
+  assert.equal(totals.rows[0][3], 28);
+  const routes = routeTimetable(data, RANGE);
+  assert.deepEqual(routes.map((t) => t.title), ['KIJ→OKD', 'OKD→KIJ']);
+  assert.equal(routes[0].rows[0][5], 14);
+  assert.equal(routes[0].rows[0][7], '10/25〜11/7');
+  const [codes, list] = scheduleList(data, RANGE);
+  assert.equal(codes.rows[0][3], 14);
+  assert.equal(list.rows.length, 2);
+});
+
+test('エンジン整備は、タイトルにそれを含むイベントだけを機材別データに出す', () => {
+  const { data } = setup();
+  addEvent(data, { title: 'エンジン整備', aircraftId: 'ac1', start: '2026-10-28', end: '2026-10-30', blocksAircraft: true, note: '', color: null }, newId);
+  addEvent(data, { title: 'AOG', aircraftId: 'ac1', start: '2026-11-01', end: '2026-11-01', blocksAircraft: true, note: '', color: null }, newId);
+  const engine = aircraftData(data, RANGE)[2];
+  assert.equal(engine.rows.length, 1);
+  assert.equal(engine.rows[0][3], 3);
+});
+
+test('届出書: 共有した版と今を比べ、変更・新設・運休を日ごとに求める', () => {
+  const { data, a, f1 } = setup();
+  data.versions.push({
+    id: 'v1', seasonKey: 'W2026', number: 1, sharedAt: '2026-10-01T00:00:00Z', note: '',
+    snapshot: {
+      flights: structuredClone(data.flights), dayCodes: structuredClone(data.dayCodes),
+      weekRules: structuredClone(data.weekRules), calendar: [],
+    },
+  });
+  updateFlight(data, f1.id, { dep: '10:30', arr: '12:05' });
+  addFlight(data, a.id, { kind: 'regular', aircraftId: 'ac1', flightNumber: 'BV103', from: 'KIJ', to: 'OKD', dep: '15:00', arr: '16:35' }, newId);
+  const result = compareSchedules(dataForSource(data, { kind: 'version', id: 'v1' }), data, RANGE);
+  assert.deepEqual(result.changes.map((c) => [c.kind, c.flightNumber]), [['変更', 'BV101'], ['新設', 'BV103']]);
+  assert.equal(result.changes[0].before, '10:00-11:35');
+  assert.equal(result.changes[0].after, '10:30-12:05');
+  assert.equal(result.firstChangeDate, '2026-10-25');
+  assert.match(noticeHtml(defaultNoticeSettings(), result), /BV103/);
+  assert.throws(() => dataForSource(data, { kind: 'version', id: 'none' }));
+});
+
+test('この日だけ別コード(複製)にした日は、運休・変更として比べられる', () => {
+  const { data } = setup();
+  const before = structuredClone(data);
+  const day = isolateDay(data, '2026-10-26', 'A/1026', 'copy', newId);
+  data.flights = data.flights.filter((f) => !(day.flightIds.includes(f.id) && f.flightNumber === 'BV102'));
+  day.flightIds = day.flightIds.filter((id) => data.flights.some((f) => f.id === id));
+  const result = compareSchedules(before, data, RANGE);
+  assert.deepEqual(result.changes.map((c) => [c.kind, c.flightNumber, c.dates]), [['運休', 'BV102', ['2026-10-26']]]);
+});
+
+test('日付のまとめ表示', () => {
+  assert.equal(compressDates(['2026-10-25', '2026-10-26', '2026-10-28']), '10/25〜10/26, 10/28');
+});
+
+test('xlsx: zip の先頭とシート名の整理、改行・特殊文字の扱い', () => {
+  const bytes = buildXlsx(tablesToSheets([{ title: 'a/b', columns: [{ label: 'x' }], rows: [['<&>'], [1], ['a\nb']] }]));
+  assert.equal(bytes[0], 0x50);
+  assert.equal(bytes[1], 0x4b);
+  const text = new TextDecoder().decode(bytes);
+  assert.ok(text.includes('&lt;&amp;&gt;'));
+  assert.ok(text.includes('name="a_b"'));
+  assert.deepEqual(sheetNames(['A', 'a', 'x'.repeat(40)]).map((s) => s.length), [1, 3, 31]);
+});
