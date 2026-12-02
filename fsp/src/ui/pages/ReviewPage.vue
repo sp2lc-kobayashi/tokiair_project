@@ -9,6 +9,7 @@ import type { DateRange } from '../../domain/reports/common.ts';
 import { reviewPages } from '../review/registry.ts';
 import type { ReviewPageDef } from '../review/registry.ts';
 import ReportTables from '../review/ReportTables.vue';
+import IntegratedPanel from '../review/IntegratedPanel.vue';
 import RoutePanel from '../review/RoutePanel.vue';
 import NoticePanel from '../review/NoticePanel.vue';
 import ExcelPanel from '../review/ExcelPanel.vue';
@@ -116,6 +117,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick));
         <div class="panel-title"><h2>{{ current.label }}</h2></div>
         <p>{{ current.pending }}</p>
       </section>
+      <IntegratedPanel v-else-if="current.id === 'integrated'" :range="range" />
       <RoutePanel v-else-if="current.id === 'route'" :range="range" />
       <NoticePanel v-else-if="current.id === 'notice'" :range="range" />
       <ExcelPanel v-else-if="current.id === 'excel'" :range="range" :range-error="rangeError" />

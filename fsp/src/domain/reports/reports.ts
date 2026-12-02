@@ -2,62 +2,13 @@
  * 確認画面のレポート。どれも ScheduleData と期間から ReportTable を作る。
  * 今のデータで埋められない列(勤務時間など)は、列ごと作らずに「拡張点」として注記する。
  */
-import { eachDate, weekdayOf } from '../dates.ts';
+import { eachDate } from '../dates.ts';
 import { formatBlock, toMinutes } from '../time.ts';
 import type { FleetEvent, ScheduleData } from '../types.ts';
 import { aircraftLabel, airportLabel, compressDates, monthOf, operatedFlights } from './common.ts';
 import type { DateRange, ReportCell, ReportTable } from './common.ts';
 
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
-const seatText = (seats: number, unknown: number): string =>
-  unknown && !seats ? '未設定' : `${seats.toLocaleString('ja-JP')}${unknown ? `(未設定${unknown}便)` : ''}`;
-
-/** 統合スケジュール: 日ごとに、運航するダイヤコード・便数・機材ごとの便を並べる。 */
-export function integratedSchedule(data: ScheduleData, range: DateRange): ReportTable[] {
-  const flights = operatedFlights(data, range);
-  const byDate = new Map<string, typeof flights>();
-  for (const item of flights) byDate.set(item.date, [...(byDate.get(item.date) ?? []), item]);
-  const usedIds = new Set(flights.map((f) => f.aircraft?.id).filter(Boolean));
-  const machines = data.aircraft.filter((a) => usedIds.has(a.id));
-  const hasUnassigned = flights.some((f) => !f.aircraft);
-  const columns = [
-    { label: '日付' },
-    { label: '曜日', align: 'center' as const },
-    { label: 'コード', align: 'center' as const },
-    { label: '便数', align: 'right' as const },
-    { label: '提供座席数', align: 'right' as const },
-    { label: 'BT', align: 'right' as const },
-    ...machines.map((a) => ({ label: aircraftLabel(a) })),
-    ...(hasUnassigned ? [{ label: '未割り当て' }] : []),
-  ];
-  const cellOf = (items: typeof flights) =>
-    items.map((i) => `${i.flight.flightNumber} ${i.flight.from}-${i.flight.to} ${i.flight.dep}-${i.flight.arr}`).join('\n');
-  const rows: ReportCell[][] = [];
-  for (const date of eachDate(range.from, range.to)) {
-    const items = byDate.get(date);
-    if (!items) continue;
-    const seats = items.reduce((sum, i) => sum + (i.seats ?? 0), 0);
-    const unknown = items.filter((i) => i.seats === null).length;
-    rows.push([
-      date,
-      WEEKDAYS[weekdayOf(date)],
-      items[0].dayCode.code,
-      items.length,
-      seatText(seats, unknown),
-      formatBlock(items.reduce((sum, i) => sum + i.blockMinutes, 0)),
-      ...machines.map((a) => cellOf(items.filter((i) => i.aircraft?.id === a.id))),
-      ...(hasUnassigned ? [cellOf(items.filter((i) => !i.aircraft))] : []),
-    ]);
-  }
-  return [
-    {
-      title: '統合スケジュール',
-      note: '【拡張点】機材変更(日別)・座席数変更・エラー件数の行は、データの移行後にこの表へ列を足す。',
-      columns,
-      rows,
-    },
-  ];
-}
 
 /** 空港別データ: 空港ごとの月別の出発・到着便数と、発着の一覧。 */
 export function airportData(data: ScheduleData, range: DateRange): ReportTable[] {

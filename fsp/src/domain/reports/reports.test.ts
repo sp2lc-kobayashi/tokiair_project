@@ -6,7 +6,8 @@ import { emptyScheduleData } from '../types.ts';
 import type { ScheduleData } from '../types.ts';
 import { compressDates, operatedFlights } from './common.ts';
 import { compareSchedules, dataForSource, noticeHtml, defaultNoticeSettings } from './notice.ts';
-import { aircraftData, airportData, integratedSchedule, scheduleList } from './reports.ts';
+import { aircraftData, airportData, scheduleList } from './reports.ts';
+import { buildIntegrated, integratedTables } from './integrated.ts';
 import { defaultRouteFilter, routeTables } from './route.ts';
 
 let n = 0;
@@ -40,9 +41,17 @@ test('期間内の運航便を日付順に取り出し、座席数は型式か�
 
 test('統合スケジュール・空港・機材・路線・ダイヤ一覧が、期間の便数と一致する', () => {
   const { data } = setup();
-  const integrated = integratedSchedule(data, RANGE)[0];
-  assert.equal(integrated.rows.length, 14);
-  assert.equal(integrated.rows[0][3], 2);
+  const model = buildIntegrated(data, RANGE);
+  assert.equal(model.days.length, 14);
+  const row = (group: string, label: string) => model.rows.find((r) => r.group === group && r.label === label)!;
+  assert.equal(row('運航集計', '総便数').cells[0].text, 2);
+  assert.equal(row('ダイヤ', '定期便').cells[0].text, 'A');
+  assert.equal(row('ダイヤ', 'チャーター').cells[0].text, '');
+  assert.equal(row('機材', 'JA01QQ').cells[0].text, '2便\n10:00–13:40');
+  assert.equal(row('計画提供座席数', 'KIJ−OKD').cells[0].text, 72);
+  assert.equal(row('計画提供座席数', '合計').cells[0].text, 144);
+  assert.equal(model.totals.flights, 28);
+  assert.equal(integratedTables(model)[0].columns.length, 3 + 14);
   const [monthly, movements] = airportData(data, RANGE);
   assert.equal(movements.rows.length, 14 * 4);
   assert.equal(monthly.rows.reduce((sum, r) => sum + (r[2] as number), 0), 28);
@@ -113,4 +122,16 @@ test('xlsx: zip の先頭とシート名の整理、改行・特殊文字の扱�
   assert.ok(text.includes('&lt;&amp;&gt;'));
   assert.ok(text.includes('name="a_b"'));
   assert.deepEqual(sheetNames(['A', 'a', 'x'.repeat(40)]).map((s) => s.length), [1, 3, 31]);
+});
+
+test('統合スケジュール: チャーター便を持つ日だけ「○」、座席数が不明なら合計は未設定', () => {
+  const { data, a } = setup();
+  const day = isolateDay(data, '2026-10-26', 'A/1026', 'share', newId);
+  addFlight(data, day.id, { kind: 'charter', aircraftId: null, flightNumber: 'CH1', from: 'KIJ', to: 'OKD', dep: '15:00', arr: '16:35' }, newId);
+  const model = buildIntegrated(data, RANGE);
+  const charter = model.rows.find((r) => r.group === 'ダイヤ' && r.label === 'チャーター')!;
+  assert.deepEqual(charter.cells.map((c) => c.text).filter(Boolean), ['○']);
+  assert.equal(charter.cells[1].text, '○'); // 10/26
+  assert.equal(model.totals.charter, 1);
+  assert.ok(a);
 });
