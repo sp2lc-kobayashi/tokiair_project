@@ -18,6 +18,7 @@ const days = computed(() =>
 
 function open(date: string) {
   selectDate(ui, date);
+  ui.highlight = ui.highlight?.kind === 'charter' && ui.highlight.date === date ? { kind: 'charter' } : { kind: 'charter', date };
 }
 </script>
 
@@ -28,18 +29,20 @@ function open(date: string) {
         <th>日付</th>
         <th>ダイヤコード</th>
         <th>チャーター便</th>
+        <th></th>
       </tr>
     </thead>
     <tbody>
-      <tr v-for="day in days" :key="day.date" :class="{ 'row-highlighted': ui.date === day.date }">
-        <td><button @click="open(day.date)">{{ formatDay(day.date) }}</button></td>
+      <tr v-for="day in days" :key="day.date" :class="{ 'row-highlighted': ui.highlight?.kind === 'charter' && ui.highlight.date === day.date }">
+        <td>{{ formatDay(day.date) }}</td>
         <td>{{ day.code }}</td>
         <td>
           <span v-for="f in day.flights" :key="f.id" class="tag" style="margin-right: 4px">✈ {{ f.flightNumber }} {{ f.from }}−{{ f.to }} {{ f.dep }}〜{{ f.arr }}</span>
         </td>
+        <td><button @click="open(day.date)">カレンダーを見る</button></td>
       </tr>
       <tr v-if="!days.length">
-        <td colspan="3" class="muted">このシーズンにチャーターの日はありません。</td>
+        <td colspan="4" class="muted">このシーズンにチャーターの日はありません。</td>
       </tr>
     </tbody>
   </table>

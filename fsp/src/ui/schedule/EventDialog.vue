@@ -41,7 +41,7 @@ function remove() {
             <option v-for="a in store.data.aircraft" :key="a.id" :value="a.id">{{ a.registration }}</option>
           </select>
         </label>
-        <label>開始日<input v-model="draft.start" type="date" required /></label>
+        <label class="event-start-label">開始日<input v-model="draft.start" type="date" required /></label>
         <label>終了日<input v-model="draft.end" type="date" required /></label>
         <label>枠の色
           <input type="color" :value="draft.color ?? '#ba6b21'" aria-label="イベントの枠の色" style="width: 64px; height: 30px; padding: 2px; cursor: pointer" @change="draft.color = ($event.target as HTMLInputElement).value" />

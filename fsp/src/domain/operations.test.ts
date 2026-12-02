@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import {
   addFlight,
   addWeekRule,
+  moveWeekRule,
   createDayCode,
   deleteDayCode,
   detachFlight,
@@ -120,4 +121,17 @@ test('Vue の reactive で包んだデータでも、複製・この日だけ別
   const day = isolateDay(data, '2026-11-02', 'A/1102', 'copy', newId);
   assert.equal(resolveDay(data, '2026-11-02')?.dayCode.id, day.id);
   assert.ok(seasonSnapshot(data, 'W2026').flights.length > 0);
+});
+
+test('週ダイヤの並びを入れ替えると、重なる日の優先が変わる', () => {
+  const { data, a, b } = setup();
+  const [first, second] = data.weekRules;
+  addWeekRule(data, { seasonKey: 'W2026', start: '2026-10-25', end: '2026-12-30', weekdays: [1], dayCodeId: b.id }, () => 'r3');
+  assert.equal(resolveDay(data, '2026-10-26')?.dayCode.id, a.id); // 月曜: 先に登録したAが優先
+  moveWeekRule(data, 'r3', -1);
+  moveWeekRule(data, 'r3', -1);
+  assert.deepEqual(data.weekRules.map((r) => r.id), ['r3', first.id, second.id]);
+  assert.equal(resolveDay(data, '2026-10-26')?.dayCode.id, b.id);
+  moveWeekRule(data, 'r3', -1); // 先頭では何も起きない
+  assert.equal(data.weekRules[0].id, 'r3');
 });

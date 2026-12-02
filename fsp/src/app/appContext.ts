@@ -14,7 +14,7 @@ export type Highlight =
   | { kind: 'dayCode'; id: Id }
   | { kind: 'weekRule'; id: Id }
   | { kind: 'event'; id: Id }
-  | { kind: 'charter' }
+  | { kind: 'charter'; date?: string }
   | null;
 
 export function createUiState() {

@@ -86,7 +86,7 @@ function toggleHighlight(id: string) {
         <td>{{ event.blocksAircraft ? '運航不可' : '運航可' }}</td>
         <td class="muted">{{ event.note }}</td>
         <td @click.stop>
-          <button @click="toggleHighlight(event.id)">カレンダーで見る</button>
+          <button @click="toggleHighlight(event.id)">カレンダーを見る</button>
         </td>
       </tr>
       <tr v-if="!seasonEvents.length">

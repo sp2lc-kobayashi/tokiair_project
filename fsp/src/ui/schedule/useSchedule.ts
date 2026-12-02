@@ -56,7 +56,7 @@ function createScheduleView() {
               r.weekdays.includes(day.weekday)
           )) ||
         (h.kind === 'event' && day.events.some((e) => e.id === h.id)) ||
-        (h.kind === 'charter' && day.charters.length > 0);
+        (h.kind === 'charter' && day.charters.length > 0 && (!h.date || h.date === day.date));
       if (hit) dates.add(day.date);
     }
     return dates;
@@ -92,9 +92,9 @@ export function formatDay(date: DateString): string {
   return `${m}/${d}(${WEEKDAY_LABELS[weekday]})`;
 }
 
-/** 曜日の並び(月曜始まり)を「金土日月」のように。 */
+/** 曜日の並び(日曜始まり)を「日月金土」のように。 */
 export const formatWeekdays = (weekdays: number[]): string =>
   [...weekdays]
-    .sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7))
+    .sort((a, b) => a - b)
     .map(weekdayLabel)
     .join('');

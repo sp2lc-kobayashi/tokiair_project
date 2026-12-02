@@ -5,14 +5,14 @@
 <script setup lang="ts">
 import { computed, reactive } from 'vue';
 import { useAction, useApp } from '../../app/appContext.ts';
-import { addWeekRule, deleteWeekRule, overlappingRules, updateWeekRule } from '../../domain/operations.ts';
+import { addWeekRule, deleteWeekRule, moveWeekRule, overlappingRules, updateWeekRule } from '../../domain/operations.ts';
 import type { Weekday, WeekRule } from '../../domain/types.ts';
 import { formatDay, formatWeekdays, useSchedule, weekdayLabel } from './useSchedule.ts';
 
 const { ui, newId } = useApp();
 const run = useAction();
 const { data, season, dayCodes, weekRules } = useSchedule();
-const WEEK: Weekday[] = [1, 2, 3, 4, 5, 6, 0];
+const WEEK: Weekday[] = [0, 1, 2, 3, 4, 5, 6];
 
 const codeName = (id: string) => data.dayCodes.find((d) => d.id === id)?.code ?? '?';
 const overlaps = computed(() => overlappingRules(data, ui.seasonKey));
@@ -39,6 +39,10 @@ function update(rule: WeekRule, patch: Partial<WeekRule>, input?: HTMLInputEleme
   if (!run.ok((d) => updateWeekRule(d, rule.id, patch)) && input) input.value = before;
 }
 
+function move(id: string, direction: -1 | 1) {
+  run((d) => moveWeekRule(d, id, direction));
+}
+
 function toggle(id: string) {
   ui.highlight = ui.highlight?.kind === 'weekRule' && ui.highlight.id === id ? null : { kind: 'weekRule', id };
 }
@@ -48,6 +52,7 @@ function toggle(id: string) {
   <table class="week-rule-table">
     <thead>
       <tr>
+        <th>優先</th>
         <th>適用期間</th>
         <th>運航曜日</th>
         <th>ダイヤコード</th>
@@ -55,8 +60,12 @@ function toggle(id: string) {
       </tr>
     </thead>
     <tbody>
-      <tr v-for="rule in weekRules" :key="rule.id" :class="{ 'row-highlighted': ui.highlight?.kind === 'weekRule' && ui.highlight.id === rule.id }">
-        <td>
+      <tr v-for="(rule, index) in weekRules" :key="rule.id" :class="{ 'row-highlighted': ui.highlight?.kind === 'weekRule' && ui.highlight.id === rule.id }">
+        <td class="move-buttons">
+          <button :disabled="index === 0" aria-label="優先順位を上げる" title="上へ(優先)" @click="move(rule.id, -1)">▲</button>
+          <button :disabled="index === weekRules.length - 1" aria-label="優先順位を下げる" title="下へ" @click="move(rule.id, 1)">▼</button>
+        </td>
+        <td class="date-range">
           <input type="date" data-field="start" :value="rule.start" :min="season?.start" :max="season?.end" aria-label="開始日"
             @change="update(rule, { start: ($event.target as HTMLInputElement).value }, $event.target as HTMLInputElement)" />
           <span class="period-range-separator">〜</span>
@@ -64,7 +73,7 @@ function toggle(id: string) {
             @change="update(rule, { end: ($event.target as HTMLInputElement).value }, $event.target as HTMLInputElement)" />
         </td>
         <td>
-          <label v-for="day in WEEK" :key="day" style="margin-right: 8px">
+          <label v-for="day in WEEK" :key="day" class="weekday-check">
             <input type="checkbox" :checked="rule.weekdays.includes(day)" @change="update(rule, { weekdays: toggleDay(rule.weekdays, day) })" />
             {{ weekdayLabel(day) }}</label>
         </td>
@@ -74,12 +83,12 @@ function toggle(id: string) {
           </select>
         </td>
         <td class="actions">
-          <button @click="toggle(rule.id)">カレンダーで見る</button>
+          <button @click="toggle(rule.id)">カレンダーを見る</button>
           <button @click="run((d) => deleteWeekRule(d, rule.id))">削除</button>
         </td>
       </tr>
       <tr v-if="!weekRules.length">
-        <td colspan="4" class="muted">週ダイヤはまだありません。</td>
+        <td colspan="5" class="muted">週ダイヤはまだありません。</td>
       </tr>
     </tbody>
   </table>
@@ -96,7 +105,7 @@ function toggle(id: string) {
     <span class="period-range-separator">〜</span>
     <input v-model="draft.end" type="date" :min="season?.start" :max="season?.end" aria-label="終了日" />
     <span>運航曜日</span>
-    <label v-for="day in WEEK" :key="day" style="margin-right: 8px">
+    <label v-for="day in WEEK" :key="day" class="weekday-check">
       <input type="checkbox" :checked="draft.weekdays.includes(day)" @change="draft.weekdays = toggleDay(draft.weekdays, day)" />
       {{ weekdayLabel(day) }}</label>
     <select v-model="draft.dayCodeId" aria-label="ダイヤコード">

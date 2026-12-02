@@ -245,9 +245,22 @@ export function deleteWeekRule(data: ScheduleData, id: Id): void {
   data.weekRules = data.weekRules.filter((r) => r.id !== id);
 }
 
-/** 月曜始まりの並びにそろえる。 */
-const sortWeekdays = (days: Weekday[]): Weekday[] =>
-  [...new Set(days)].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
+/**
+ * 同じシーズンの週ダイヤの中で、優先順位を1つ上げる(direction=-1)/下げる(direction=1)。
+ * 重なる日は上の行が優先されるので、並びの入れ替えがそのまま優先順位の変更になる。
+ */
+export function moveWeekRule(data: ScheduleData, id: Id, direction: -1 | 1): void {
+  const rule = find(data.weekRules, id, '週ダイヤ');
+  const siblings = data.weekRules.filter((r) => r.seasonKey === rule.seasonKey);
+  const target = siblings[siblings.indexOf(rule) + direction];
+  if (!target) return;
+  const a = data.weekRules.indexOf(rule);
+  const b = data.weekRules.indexOf(target);
+  [data.weekRules[a], data.weekRules[b]] = [data.weekRules[b], data.weekRules[a]];
+}
+
+/** 日曜始まりの並び(カレンダーと同じ)にそろえる。 */
+const sortWeekdays = (days: Weekday[]): Weekday[] => [...new Set(days)].sort((a, b) => a - b);
 
 /** その日の運航を、指定したダイヤコードにする。null なら指定を外して週ダイヤに従わせる。 */
 export function setCalendarEntry(data: ScheduleData, date: DateString, dayCodeId: Id | null): void {
