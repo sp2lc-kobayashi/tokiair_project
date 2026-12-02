@@ -9,6 +9,7 @@ import type { PageId } from '../app/appContext.ts';
 import type { MigrationReport } from '../migration/migrateLegacy.ts';
 import brandLogo from '../assets/brand-logo.png';
 import SchedulePage from './pages/SchedulePage.vue';
+import SettingsPage from './pages/SettingsPage.vue';
 import BackupPage from './pages/BackupPage.vue';
 import PendingPage from './pages/PendingPage.vue';
 
@@ -21,7 +22,7 @@ const pages: Array<{ id: PageId; label: string; description: string }> = [
   { id: 'review', label: '確認', description: '統合スケジュール・各種データ' },
   { id: 'export', label: '出力', description: 'Excel・SSIM・届出' },
   { id: 'versions', label: '共有した版', description: '版の記録と差分' },
-  { id: 'settings', label: '設定', description: '空港・機材・言語' },
+  { id: 'settings', label: '設定', description: '空港・便名・機材・座席数' },
   { id: 'backup', label: 'バックアップ', description: 'ダウンロードと復元' },
 ];
 
@@ -81,6 +82,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
       </section>
     </template>
   </SchedulePage>
+  <SettingsPage v-else-if="ui.page === 'settings'" />
   <BackupPage v-else-if="ui.page === 'backup'" />
   <PendingPage v-else :page="ui.page" />
 

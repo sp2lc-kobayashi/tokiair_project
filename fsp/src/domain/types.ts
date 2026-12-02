@@ -39,6 +39,25 @@ export interface Aircraft {
   type: string;
   /** 略称。未設定は空文字。 */
   shortName: string;
+  /** 稼働開始日。この日より前は使えない。制限なしは空文字。 */
+  serviceStart: DateString | '';
+}
+
+/** 型式ごとの座席数('ATR72'は72席など)。統合スケジュールや提供座席数の集計に使う。 */
+export interface AircraftType {
+  type: string;
+  seats: number;
+}
+
+/** 便名の既定値。便名を入れると、路線・ブロックタイム・バーの色の初期値になる。シーズンをまたいで共有する。 */
+export interface FlightDefault {
+  /** 'BV401'。 */
+  flightNumber: string;
+  from: string;
+  to: string;
+  /** ブロックタイム(分)。 */
+  blockMinutes: number;
+  color: string;
 }
 
 /** 便。ダイヤコードに属するが、所属はDayCode側が持つ。 */
@@ -149,6 +168,8 @@ export interface ScheduleVersion {
 export interface ScheduleData {
   airports: Airport[];
   aircraft: Aircraft[];
+  aircraftTypes: AircraftType[];
+  flightDefaults: FlightDefault[];
   flights: Flight[];
   seasons: Season[];
   dayCodes: DayCode[];
@@ -161,6 +182,8 @@ export interface ScheduleData {
 export const emptyScheduleData = (): ScheduleData => ({
   airports: [],
   aircraft: [],
+  aircraftTypes: [],
+  flightDefaults: [],
   flights: [],
   seasons: [],
   dayCodes: [],

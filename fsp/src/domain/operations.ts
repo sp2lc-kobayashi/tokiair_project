@@ -7,7 +7,9 @@ import { eachDate, isValidDate, weekdayOf } from './dates.ts';
 import { resolveDay } from './resolve.ts';
 import { createSeason, seasonKey } from './season.ts';
 import { TIME_PATTERN } from './time.ts';
+import { parseBlock } from './time.ts';
 import type {
+  Aircraft,
   DateString,
   DayCode,
   FleetEvent,
@@ -350,4 +352,95 @@ export function deleteEvent(data: ScheduleData, id: Id): void {
 /** 全データを、バックアップの内容に置き換える。 */
 export function replaceAllData(data: ScheduleData, next: ScheduleData): void {
   for (const key of Object.keys(next) as Array<keyof ScheduleData>) (data[key] as unknown) = next[key];
+}
+
+// ---- 設定: 空港・便名の既定値・機材・型式の座席数 ----
+
+/** 空港を登録する。同じコードがあれば名称を更新する。 */
+export function saveAirport(data: ScheduleData, codeInput: string, nameInput: string): { code: string; name: string } {
+  const code = codeInput.trim().toUpperCase();
+  const name = nameInput.trim();
+  if (!/^[A-Z]{3}$/.test(code) || !name || name.length > 60)
+    throw new Error('空港コードは英字3文字、空港名は1〜60文字で入力してください。');
+  const existing = data.airports.find((a) => a.code === code);
+  if (existing) existing.name = name;
+  else data.airports.push({ code, name });
+  return { code, name };
+}
+
+export interface FlightDefaultInput {
+  /** 数字1〜6桁(BVは付けない)。 */
+  number: string;
+  from: string;
+  to: string;
+  /** '1+20'形式。 */
+  block: string;
+  color: string;
+}
+
+/** 便名の既定値を登録する。同じ便名があれば更新する。 */
+export function saveFlightDefault(data: ScheduleData, input: FlightDefaultInput): string {
+  const number = input.number.normalize('NFKC').trim();
+  if (!/^\d{1,6}$/.test(number)) throw new Error('便名は数字1〜6桁で入力してください。');
+  const known = (code: string) => data.airports.some((a) => a.code === code);
+  if (!known(input.from) || !known(input.to) || input.from === input.to)
+    throw new Error('出発・到着空港を確認してください。');
+  if (!/^#[0-9a-f]{6}$/i.test(input.color)) throw new Error('バー色を選んでください。');
+  const flightNumber = `BV${number}`;
+  const entry = { flightNumber, from: input.from, to: input.to, blockMinutes: parseBlock(input.block), color: input.color };
+  const index = data.flightDefaults.findIndex((d) => d.flightNumber === flightNumber);
+  if (index >= 0) data.flightDefaults[index] = entry;
+  else data.flightDefaults.push(entry);
+  return flightNumber;
+}
+
+export function deleteFlightDefault(data: ScheduleData, flightNumber: string): void {
+  data.flightDefaults = data.flightDefaults.filter((d) => d.flightNumber !== flightNumber);
+}
+
+function validateAircraft(data: ScheduleData, a: Aircraft): void {
+  if (!a.registration.trim() || a.registration.length > 40) throw new Error('機材名を入力してください(40文字まで)。');
+  if (data.aircraft.some((x) => x.id !== a.id && x.registration.toLowerCase() === a.registration.toLowerCase()))
+    throw new Error(`機材名「${a.registration}」は既にあります。`);
+  if (a.serviceStart && !isValidDate(a.serviceStart)) throw new Error('稼働開始日を確認してください。');
+}
+
+export function addAircraft(data: ScheduleData, input: Pick<Aircraft, 'registration' | 'type'>, newId: NewId): Aircraft {
+  const aircraft: Aircraft = { id: newId(), registration: input.registration.trim(), type: input.type, shortName: '', serviceStart: '' };
+  validateAircraft(data, aircraft);
+  data.aircraft.push(aircraft);
+  return aircraft;
+}
+
+export function updateAircraft(data: ScheduleData, id: Id, patch: Partial<Omit<Aircraft, 'id'>>): void {
+  const aircraft = find(data.aircraft, id, '機材');
+  const next = { ...aircraft, ...patch };
+  if (patch.registration !== undefined) next.registration = patch.registration.trim();
+  validateAircraft(data, next);
+  Object.assign(aircraft, next);
+}
+
+/** 機材を削除する。その機材の便は未割り当てになる。イベントがある機材は、先にイベントを消してもらう。 */
+export function deleteAircraft(data: ScheduleData, id: Id): number {
+  const aircraft = find(data.aircraft, id, '機材');
+  if (data.events.some((e) => e.aircraftId === id))
+    throw new Error(`${aircraft.registration} にはイベントがあります。先にイベントを削除してください。`);
+  let unassigned = 0;
+  for (const f of data.flights)
+    if (f.aircraftId === id) {
+      f.aircraftId = null;
+      unassigned++;
+    }
+  for (const code of data.dayCodes)
+    code.settings.aircraftBases = code.settings.aircraftBases.filter((b) => b.aircraftId !== id);
+  data.aircraft = data.aircraft.filter((a) => a.id !== id);
+  return unassigned;
+}
+
+/** 型式ごとの座席数を設定する。 */
+export function setAircraftTypeSeats(data: ScheduleData, type: string, seats: number): void {
+  if (!Number.isInteger(seats) || seats < 1 || seats > 100) throw new Error('座席数は1〜100の整数で指定してください。');
+  const entry = data.aircraftTypes.find((t) => t.type === type);
+  if (entry) entry.seats = seats;
+  else data.aircraftTypes.push({ type, seats });
 }

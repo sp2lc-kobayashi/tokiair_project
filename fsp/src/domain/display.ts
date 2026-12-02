@@ -1,7 +1,7 @@
 /**
  * 表示に使う値(色・座席数)の規則。旧アプリと同じ値を使う。
  */
-import type { Aircraft, FleetEvent } from './types.ts';
+import type { Aircraft, AircraftType, FleetEvent } from './types.ts';
 
 /** ダイヤコードの文字の色。'A'〜'Z'で始まるコードは頭文字ごとに決まる。 */
 export function dayCodeColor(code: string): string {
@@ -41,10 +41,12 @@ export function eventColor(event: FleetEvent, aircraft: Aircraft[]): string {
   return ({ JA01QQ: '#ba6b21', JA02QQ: '#8455ac', JA03QQ: '#258b88' } as Record<string, string>)[registration] ?? '#ba6b21';
 }
 
-/**
- * 型式ごとの座席数。旧アプリの統合スケジュールの既定値と同じ。
- * 座席数の設定・変更申請は、設定画面の移行時に機材のデータへ移す。
- */
-const SEATS_BY_TYPE: Record<string, number> = { ATR72: 72, ATR42: 46 };
-export const seatsOf = (aircraft: Aircraft | undefined): number | null =>
-  (aircraft && SEATS_BY_TYPE[aircraft.type]) ?? null;
+/** 機材の座席数。型式ごとの座席数(設定画面で変更できる)から求める。型式が未設定・未登録なら null。 */
+export const seatsOf = (aircraft: Aircraft | undefined, types: AircraftType[]): number | null =>
+  (aircraft && types.find((t) => t.type === aircraft.type)?.seats) ?? null;
+
+/** 型式ごとの座席数の初期値。旧アプリの統合スケジュールの既定値と同じ。 */
+export const DEFAULT_AIRCRAFT_TYPES: ReadonlyArray<AircraftType> = [
+  { type: 'ATR72', seats: 72 },
+  { type: 'ATR42', seats: 46 },
+];

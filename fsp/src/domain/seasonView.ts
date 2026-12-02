@@ -75,7 +75,7 @@ export function seasonCalendar(data: ScheduleData, season: Season): CalendarDay[
           if (f.kind === 'charter') dayTotals.charter++;
           else dayTotals.regular++;
           dayTotals.block += Math.max(0, toMinutes(f.arr) - toMinutes(f.dep));
-          const seats = seatsOf(f.aircraftId ? aircraftById.get(f.aircraftId) : undefined);
+          const seats = seatsOf(f.aircraftId ? aircraftById.get(f.aircraftId) : undefined, data.aircraftTypes);
           if (seats === null) dayTotals.seatsUnknown++;
           else dayTotals.seats += seats;
         }

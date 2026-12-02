@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  addAircraft,
+  addEvent,
   addFlight,
+  deleteAircraft,
+  deleteEvent,
+  deleteFlightDefault,
+  saveAirport,
+  saveFlightDefault,
+  setAircraftTypeSeats,
+  updateAircraft,
   addWeekRule,
   moveWeekRule,
   createDayCode,
@@ -27,7 +36,7 @@ function setup() {
     { code: 'KIJ', name: '新潟' },
     { code: 'OKD', name: '札幌' },
   ];
-  data.aircraft = [{ id: 'ac1', registration: 'JA01QQ', type: 'ATR72', shortName: '' }];
+  data.aircraft = [{ id: 'ac1', registration: 'JA01QQ', type: 'ATR72', shortName: '', serviceStart: '' }];
   ensureSeason(data, 'W', 2026);
   const a = createDayCode(data, 'W2026', 'A', newId);
   const b = createDayCode(data, 'W2026', 'B', newId);
@@ -134,4 +143,34 @@ test('週ダイヤの並びを入れ替えると、重なる日の優先が変�
   assert.equal(resolveDay(data, '2026-10-26')?.dayCode.id, b.id);
   moveWeekRule(data, 'r3', -1); // 先頭では何も起きない
   assert.equal(data.weekRules[0].id, 'r3');
+});
+
+test('設定の操作: 空港・便名の既定値・機材・座席数', () => {
+  const { data, onlyA } = setup();
+  assert.deepEqual(saveAirport(data, ' sdj ', '仙台'), { code: 'SDJ', name: '仙台' });
+  assert.throws(() => saveAirport(data, 'SD', '仙台'), /英字3文字/);
+  saveAirport(data, 'SDJ', '仙台空港');
+  assert.equal(data.airports.find((a) => a.code === 'SDJ')?.name, '仙台空港');
+
+  assert.equal(saveFlightDefault(data, { number: '401', from: 'KIJ', to: 'OKD', block: '1+35', color: '#5373af' }), 'BV401');
+  saveFlightDefault(data, { number: '401', from: 'KIJ', to: 'OKD', block: '1+40', color: '#5373af' });
+  assert.deepEqual(data.flightDefaults.map((d) => d.blockMinutes), [100]);
+  assert.throws(() => saveFlightDefault(data, { number: '401', from: 'KIJ', to: 'KIJ', block: '1+35', color: '#5373af' }), /空港/);
+  deleteFlightDefault(data, 'BV401');
+  assert.equal(data.flightDefaults.length, 0);
+
+  const added = addAircraft(data, { registration: 'JA02QQ', type: 'ATR42' }, () => 'ac2');
+  assert.throws(() => addAircraft(data, { registration: 'ja02qq', type: '' }, () => 'ac3'), /既にあります/);
+  updateAircraft(data, added.id, { serviceStart: '2026-12-01' });
+  assert.throws(() => updateAircraft(data, added.id, { serviceStart: '2026-13-01' }), /稼働開始日/);
+
+  setAircraftTypeSeats(data, 'ATR72', 70);
+  assert.throws(() => setAircraftTypeSeats(data, 'ATR72', 0), /座席数/);
+
+  assert.equal(onlyA.aircraftId, 'ac1');
+  addEvent(data, { title: '整備', aircraftId: 'ac1', start: '2026-11-01', end: '2026-11-02', blocksAircraft: true, note: '', color: null }, () => 'ev1');
+  assert.throws(() => deleteAircraft(data, 'ac1'), /イベント/);
+  deleteEvent(data, 'ev1');
+  assert.equal(deleteAircraft(data, 'ac1'), 2); // 便は未割り当てになる
+  assert.equal(data.flights.every((f) => f.aircraftId === null), true);
 });

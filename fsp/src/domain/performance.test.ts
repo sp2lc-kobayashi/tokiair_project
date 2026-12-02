@@ -21,7 +21,7 @@ function largeData(): ScheduleData {
   const newId = () => `id${++n}`;
   const data = emptyScheduleData();
   data.airports = ['KIJ', 'OKD', 'NGO', 'UKB', 'HSG'].map((code) => ({ code, name: code }));
-  data.aircraft = ['JA01QQ', 'JA02QQ', 'JA03QQ', 'JA04QQ'].map((r, i) => ({ id: `ac${i}`, registration: r, type: 'ATR72', shortName: '' }));
+  data.aircraft = ['JA01QQ', 'JA02QQ', 'JA03QQ', 'JA04QQ'].map((r, i) => ({ id: `ac${i}`, registration: r, type: 'ATR72', shortName: '', serviceStart: '' }));
   for (let year = 2026; year <= 2035; year++)
     for (const kind of ['S', 'W'] as const) {
       const season = ensureSeason(data, kind, year);

@@ -1,3 +1,4 @@
+import { fillNewerFields } from '../domain/normalize.ts';
 import { emptyScheduleData } from '../domain/types.ts';
 import type { ScheduleData } from '../domain/types.ts';
 import type { ScheduleRepository } from './scheduleRepository.ts';
@@ -11,11 +12,15 @@ export interface KeyValueStorage {
 
 /** 新データのキーの接頭辞。旧アプリの'toki-'とは別の名前空間で、旧データには触れない。 */
 export const KEY_PREFIX = 'fsp2:';
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
+/** 読み込める古い版。v2 には aircraftTypes・flightDefaults が無い(読み込み時に初期値を補う)。 */
+const READABLE_VERSIONS = [2, SCHEMA_VERSION];
 
 const COLLECTIONS = [
   'airports',
   'aircraft',
+  'aircraftTypes',
+  'flightDefaults',
   'flights',
   'seasons',
   'dayCodes',
@@ -42,19 +47,26 @@ export class LocalStorageScheduleRepository implements ScheduleRepository {
     return this.storage.getItem(`${KEY_PREFIX}meta`) !== null;
   }
 
-  async load(): Promise<ScheduleData | null> {
+  /** 保存されているデータの版。未保存なら null。 */
+  schemaVersion(): number | null {
     const metaRaw = this.storage.getItem(`${KEY_PREFIX}meta`);
-    if (metaRaw === null) return null;
-    const meta = JSON.parse(metaRaw) as Meta;
-    if (meta.schemaVersion !== SCHEMA_VERSION)
-      throw new Error(`未対応のデータ形式です(version ${meta.schemaVersion})。`);
+    return metaRaw === null ? null : (JSON.parse(metaRaw) as Meta).schemaVersion;
+  }
+
+  async load(): Promise<ScheduleData | null> {
+    const version = this.schemaVersion();
+    if (version === null) return null;
+    if (!READABLE_VERSIONS.includes(version)) throw new Error(`未対応のデータ形式です(version ${version})。`);
     const data = emptyScheduleData();
     for (const name of COLLECTIONS) {
       const raw = this.storage.getItem(`${KEY_PREFIX}${name}`);
-      if (raw === null) throw new Error(`保存データ(${name})が見つかりません。`);
+      if (raw === null) {
+        if (version < SCHEMA_VERSION && (name === 'aircraftTypes' || name === 'flightDefaults')) continue;
+        throw new Error(`保存データ(${name})が見つかりません。`);
+      }
       (data[name] as unknown) = JSON.parse(raw);
     }
-    return data;
+    return fillNewerFields(data);
   }
 
   async save(data: ScheduleData): Promise<void> {

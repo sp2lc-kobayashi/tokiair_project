@@ -5,12 +5,15 @@
  *   { "format": "fsp-backup", "schemaVersion": 2, "createdAt": "ISO日時", "data": ScheduleData }
  * data は保存先(localStorage)に書くものと同じ。復元時は、中身を検証してから全データを置き換える。
  */
+import { fillNewerFields } from './normalize.ts';
 import { emptyScheduleData } from './types.ts';
 import type { ScheduleData } from './types.ts';
 
 export const BACKUP_FORMAT = 'fsp-backup';
 /** repository の SCHEMA_VERSION と同じ値にしておく(データの形が変わったら両方上げる)。 */
-export const BACKUP_SCHEMA_VERSION = 2;
+export const BACKUP_SCHEMA_VERSION = 3;
+/** 読み込める古い版。v2 には aircraftTypes・flightDefaults が無い(読み込み時に初期値を補う)。 */
+const READABLE_VERSIONS = [2, BACKUP_SCHEMA_VERSION];
 
 export interface BackupFile {
   format: typeof BACKUP_FORMAT;
@@ -42,6 +45,8 @@ export interface BackupSummary {
 const LABELS: Record<keyof ScheduleData, string> = {
   airports: '空港',
   aircraft: '機材',
+  aircraftTypes: '型式の座席数',
+  flightDefaults: '便名の既定値',
   flights: '便',
   seasons: 'シーズン',
   dayCodes: 'ダイヤコード',
@@ -70,13 +75,14 @@ export function parseBackup(text: string): { data: ScheduleData; createdAt: stri
     throw new Error('JSONとして読み込めません。バックアップのファイルではないようです。');
   }
   if (!isObject(file) || file.format !== BACKUP_FORMAT) throw new Error('このアプリのバックアップファイルではありません。');
-  if (file.schemaVersion !== BACKUP_SCHEMA_VERSION)
-    throw new Error(`未対応のバックアップ形式です(version ${String(file.schemaVersion)}。対応しているのは version ${BACKUP_SCHEMA_VERSION})。`);
+  if (typeof file.schemaVersion !== 'number' || !READABLE_VERSIONS.includes(file.schemaVersion))
+    throw new Error(`未対応のバックアップ形式です(version ${String(file.schemaVersion)}。対応しているのは version ${READABLE_VERSIONS.join('・')})。`);
   if (!isObject(file.data)) throw new Error('バックアップに data がありません。');
 
   const data = emptyScheduleData();
   for (const name of Object.keys(LABELS) as Array<keyof ScheduleData>) {
     const value = file.data[name];
+    if (!Array.isArray(value) && file.schemaVersion === 2 && (name === 'aircraftTypes' || name === 'flightDefaults')) continue;
     if (!Array.isArray(value)) throw new Error(`バックアップの内容が壊れています(${LABELS[name]}がありません)。`);
     (data[name] as unknown) = value;
   }
@@ -108,5 +114,6 @@ export function parseBackup(text: string): { data: ScheduleData; createdAt: stri
   if (data.calendar.some((c) => !dayCodeIds.has(c.dayCodeId)))
     throw new Error('カレンダーの指定が、存在しないダイヤコードを参照しています。');
 
+  fillNewerFields(data);
   return { data, createdAt: typeof file.createdAt === 'string' ? file.createdAt : '' };
 }

@@ -61,7 +61,7 @@ const seats = computed(() => {
   let total = 0;
   let unknown = 0;
   for (const f of flights.value) {
-    const value = seatsOf(data.aircraft.find((a) => a.id === f.aircraftId));
+    const value = seatsOf(data.aircraft.find((a) => a.id === f.aircraftId), data.aircraftTypes);
     if (value === null) unknown++;
     else total += value;
   }

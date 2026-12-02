@@ -5,6 +5,7 @@ import { emptyScheduleData } from './types.ts';
 
 function sample() {
   const data = emptyScheduleData();
+  data.aircraftTypes = [{ type: 'ATR72', seats: 70 }];
   data.seasons = [{ key: 'W2026', kind: 'W', year: 2026, start: '2026-10-25', end: '2027-03-27' }];
   data.flights = [{ id: 'f1', flightNumber: 'BV401', from: 'KIJ', to: 'OKD', dep: '10:00', arr: '11:35', aircraftId: null, kind: 'regular', color: null, colorManual: false }];
   data.dayCodes = [{ id: 'd1', seasonKey: 'W2026', code: 'A', flightIds: ['f1'], settings: { turnMinutes: 30, constraints: [], aircraftBases: [] } }];
@@ -19,6 +20,16 @@ test('作ったバックアップを、そのまま読み戻せる', () => {
   const restored = parseBackup(text);
   assert.deepEqual(restored.data, data);
   assert.equal(restored.createdAt, '2026-12-02T00:00:00.000Z');
+});
+
+test('古い版(v2)のバックアップは、新しい項目を補って読み込める', () => {
+  const file = JSON.parse(JSON.stringify(createBackup(sample())));
+  file.schemaVersion = 2;
+  delete file.data.aircraftTypes;
+  delete file.data.flightDefaults;
+  const { data } = parseBackup(JSON.stringify(file));
+  assert.deepEqual(data.aircraftTypes.map((t) => t.type), ['ATR72', 'ATR42']);
+  assert.deepEqual(data.flightDefaults, []);
 });
 
 test('壊れたバックアップは、理由を付けて拒否する', () => {

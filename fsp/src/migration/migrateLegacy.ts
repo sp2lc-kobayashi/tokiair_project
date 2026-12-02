@@ -222,6 +222,7 @@ export function migrateLegacy(
         registration,
         type: typeof machine.type === 'string' ? machine.type : '',
         shortName: '',
+        serviceStart: '',
       };
       aircraftByRegistration.set(key, aircraft);
     } else if (!aircraft.type && typeof machine.type === 'string') aircraft.type = machine.type;
