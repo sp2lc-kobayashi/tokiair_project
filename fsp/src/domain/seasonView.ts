@@ -80,7 +80,7 @@ export function seasonCalendar(data: ScheduleData, season: Season): CalendarDay[
           else dayTotals.seats += seats;
         }
         entry = {
-          issues: checkDay(flights, dayCode, date, { airports: data.airports, aircraft: data.aircraft, events: blocking }),
+          issues: checkDay(flights, dayCode, date, { airports: data.airports, aircraft: data.aircraft, events: blocking, minTurnMinutes: data.turnSettings.minMinutes }),
           totals: dayTotals,
           charters: flights.filter((f) => f.kind === 'charter'),
         };

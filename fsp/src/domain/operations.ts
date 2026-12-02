@@ -71,7 +71,7 @@ export function createDayCode(
     seasonKey: seasonKeyValue,
     code: normalizeCode(data, seasonKeyValue, code),
     flightIds: [],
-    settings: { turnMinutes: 30, constraints: [], aircraftBases: [] },
+    settings: { turnMinutes: data.turnSettings.defaultMinutes, constraints: [], aircraftBases: [] },
   };
   data.dayCodes.push(dayCode);
   return dayCode;
@@ -138,6 +138,7 @@ export function duplicateDayCode(
     flightIds,
     settings: clone(source.settings),
   };
+  dayCode.settings.turnMinutes = Math.max(dayCode.settings.turnMinutes, data.turnSettings.minMinutes);
   data.dayCodes.push(dayCode);
   return dayCode;
 }
@@ -443,4 +444,45 @@ export function setAircraftTypeSeats(data: ScheduleData, type: string, seats: nu
   const entry = data.aircraftTypes.find((t) => t.type === type);
   if (entry) entry.seats = seats;
   else data.aircraftTypes.push({ type, seats });
+}
+
+// ---- 折り返し時間 ----
+
+const validTurn = (minutes: number) => Number.isInteger(minutes) && minutes >= 0 && minutes <= 240;
+
+/** 最短の折り返し時間と、新しいダイヤコードの初期値を設定する。初期値は最短以上にする。 */
+export function setTurnSettings(data: ScheduleData, minMinutes: number, defaultMinutes: number): void {
+  if (!validTurn(minMinutes) || !validTurn(defaultMinutes)) throw new Error('折り返し時間は0〜240分の整数で設定してください。');
+  if (defaultMinutes < minMinutes) throw new Error(`新しいダイヤコードの折り返し時間は、最短(${minMinutes}分)以上にしてください。`);
+  data.turnSettings = { minMinutes, defaultMinutes };
+}
+
+/** ダイヤコードの折り返し時間を設定する。最短未満にはできない。 */
+export function setDayCodeTurn(data: ScheduleData, id: Id, minutes: number): void {
+  if (!validTurn(minutes)) throw new Error('折り返し時間は0〜240分の整数で入力してください。');
+  if (minutes < data.turnSettings.minMinutes)
+    throw new Error(`折り返し時間は、最短(${data.turnSettings.minMinutes}分)以上にしてください。最短は設定画面で変更できます。`);
+  find(data.dayCodes, id, 'ダイヤコード').settings.turnMinutes = minutes;
+}
+
+// ---- 空港の登録(日本の空港一覧から) ----
+
+/** 空港を登録済みにする。名称は一覧の表示名(利用者が付けたもの)。コードは一覧の空港コード。 */
+export function registerAirport(data: ScheduleData, code: string, name: string): void {
+  const trimmed = name.trim();
+  if (!trimmed || trimmed.length > 60) throw new Error('表示名は1〜60文字で入力してください。');
+  const existing = data.airports.find((a) => a.code === code);
+  if (existing) existing.name = trimmed;
+  else data.airports.push({ code, name: trimmed });
+}
+
+/** 登録を外す。便・便名の既定値・運用制約で使っている空港は外せない。 */
+export function unregisterAirport(data: ScheduleData, code: string): void {
+  const used =
+    data.flights.filter((f) => f.from === code || f.to === code).length +
+    data.flightDefaults.filter((d) => d.from === code || d.to === code).length +
+    data.dayCodes.filter((c) => c.settings.constraints.some((x) => x.airport === code)).length;
+  if (used) throw new Error('この空港は便・便名登録・運用制約で使われているため、登録を外せません。');
+  if (data.airports.length <= 2) throw new Error('空港は2つ以上残してください。');
+  data.airports = data.airports.filter((a) => a.code !== code);
 }

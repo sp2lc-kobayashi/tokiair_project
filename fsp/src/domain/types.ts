@@ -49,6 +49,17 @@ export interface AircraftType {
   seats: number;
 }
 
+/**
+ * 折り返し時間の設定(全ダイヤコード共通)。
+ * minMinutes: 最短。これ未満の折り返しをするダイヤは組めない(エラーになる)。
+ * defaultMinutes: 新しいダイヤコードを作るときの折り返し時間の初期値(最短以上)。
+ * 各ダイヤコードの折り返し時間(DayCodeSettings.turnMinutes)は、最短以上の値にする。
+ */
+export interface TurnSettings {
+  minMinutes: number;
+  defaultMinutes: number;
+}
+
 /** 便名の既定値。便名を入れると、路線・ブロックタイム・バーの色の初期値になる。シーズンをまたいで共有する。 */
 export interface FlightDefault {
   /** 'BV401'。 */
@@ -170,6 +181,7 @@ export interface ScheduleData {
   aircraft: Aircraft[];
   aircraftTypes: AircraftType[];
   flightDefaults: FlightDefault[];
+  turnSettings: TurnSettings;
   flights: Flight[];
   seasons: Season[];
   dayCodes: DayCode[];
@@ -184,6 +196,7 @@ export const emptyScheduleData = (): ScheduleData => ({
   aircraft: [],
   aircraftTypes: [],
   flightDefaults: [],
+  turnSettings: { minMinutes: 30, defaultMinutes: 30 },
   flights: [],
   seasons: [],
   dayCodes: [],

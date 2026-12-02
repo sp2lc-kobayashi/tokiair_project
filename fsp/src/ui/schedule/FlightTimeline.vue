@@ -59,7 +59,7 @@ const lanes = computed(() =>
                 next,
                 gap,
                 hidden: Math.max(start, end) < START || Math.min(start, end) > 1320,
-                invalid: gap < props.dayCode.settings.turnMinutes || prev.to !== next.from,
+                invalid: gap < Math.max(props.dayCode.settings.turnMinutes, data.turnSettings.minMinutes) || prev.to !== next.from,
                 center: Math.max(1, Math.min(99, (((end + start) / 2 - START) / SPAN) * 100)),
                 top: 40 + (layers.get(next.id) ?? 0) * LAYER,
               };

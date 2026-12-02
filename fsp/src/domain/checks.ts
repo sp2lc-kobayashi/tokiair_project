@@ -17,6 +17,8 @@ export interface CheckContext {
   airports: Airport[];
   aircraft: Aircraft[];
   events: FleetEvent[];
+  /** 最短の折り返し時間(分)。ダイヤコードの設定がこれより短くても、最短で判定する。 */
+  minTurnMinutes?: number;
 }
 
 const actionLabel = { dep: '出発', arr: '到着' } as const;
@@ -36,6 +38,7 @@ export function checkDay(
   const aircraftName = (id: Id) =>
     context.aircraft.find((a) => a.id === id)?.registration ?? '不明な機材';
   const { turnMinutes, constraints } = dayCode.settings;
+  const minTurn = context.minTurnMinutes ?? 0;
 
   // 空港・委託先などの時間制約
   for (const c of constraints)
@@ -115,6 +118,12 @@ export function checkDay(
         add(
           'error',
           `${name}：${a.flightNumber} 到着地 ${airportName(a.to)} から ${b.flightNumber} 出発地 ${airportName(b.from)} へつながりません。`,
+          [a.id, b.id]
+        );
+      else if (gap >= 0 && gap < minTurn)
+        add(
+          'error',
+          `${name}：${a.flightNumber} → ${b.flightNumber} の折り返しは ${gap} 分（最短 ${minTurn} 分未満）。`,
           [a.id, b.id]
         );
       else if (gap >= 0 && gap < turnMinutes)

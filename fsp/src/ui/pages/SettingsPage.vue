@@ -5,12 +5,16 @@
   機材は「検討機数」の選択ではなく、追加・削除のボタンで増減する。
 -->
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { useAction, useApp } from '../../app/appContext.ts';
+import { catalogPlaceName, JAPAN_AIRPORT_CATALOG } from '../../domain/airportCatalog.ts';
 import { BAR_PALETTE } from '../../domain/display.ts';
 import {
   addAircraft,
   deleteAircraft,
+  registerAirport,
+  setTurnSettings,
+  unregisterAirport,
   deleteFlightDefault,
   saveAirport,
   saveFlightDefault,
@@ -65,6 +69,32 @@ function editAirport(code: string) {
   airport.name = airportName(code);
 }
 
+// ---- 日本の空港一覧 ----
+const search = ref('');
+const selectedCode = ref('KIJ');
+const registered = (code: string) => data.airports.some((a) => a.code === code);
+const displayNameOf = (a: (typeof JAPAN_AIRPORT_CATALOG)[number]) =>
+  data.airports.find((x) => x.code === a.code)?.name ?? catalogPlaceName(a);
+const catalogItems = computed(() => {
+  const q = search.value.trim().toLowerCase();
+  return JAPAN_AIRPORT_CATALOG.filter((a) => `${a.name} ${displayNameOf(a)} ${a.iata} ${a.location}`.toLowerCase().includes(q));
+});
+const selectedAirport = computed(() => JAPAN_AIRPORT_CATALOG.find((a) => a.code === selectedCode.value));
+const displayName = ref('');
+watch(
+  () => [selectedCode.value, selectedAirport.value && displayNameOf(selectedAirport.value)],
+  () => (displayName.value = selectedAirport.value ? displayNameOf(selectedAirport.value) : ''),
+  { immediate: true }
+);
+function registerSelected() {
+  const a = selectedAirport.value;
+  if (a && run.ok((d) => registerAirport(d, a.code, displayName.value))) notify(`${a.name}を登録しました。`);
+}
+function unregisterSelected() {
+  const a = selectedAirport.value;
+  if (a && run.ok((d) => unregisterAirport(d, a.code))) notify('登録を外しました。');
+}
+
 // ---- 便名登録 ----
 const draft = reactive({ number: '', from: 'KIJ', to: 'NGO', block: '1+20', color: routeColor('KIJ', 'NGO') });
 const defaults = computed(() =>
@@ -72,6 +102,11 @@ const defaults = computed(() =>
 );
 function onRouteChange() {
   draft.color = routeColor(draft.from, draft.to);
+}
+/** 出発空港と到着空港を入れ替える。バー色は、入れ替えた路線の初期値にする。 */
+function swapRoute() {
+  [draft.from, draft.to] = [draft.to, draft.from];
+  onRouteChange();
 }
 function saveDefault() {
   const saved = run((d) => saveFlightDefault(d, { ...draft }));
@@ -82,6 +117,21 @@ function editDefault(flightNumber: string) {
   if (!d) return;
   Object.assign(draft, { number: d.flightNumber.slice(2), from: d.from, to: d.to, block: formatBlock(d.blockMinutes), color: d.color });
 }
+
+// ---- 折り返し時間 ----
+const turn = reactive({ min: data.turnSettings.minMinutes, def: data.turnSettings.defaultMinutes });
+watch(
+  () => [data.turnSettings.minMinutes, data.turnSettings.defaultMinutes],
+  ([min, def]) => Object.assign(turn, { min, def })
+);
+function saveTurn() {
+  if (Number(turn.def) < Number(turn.min)) turn.def = turn.min; // 最短を上げたら、初期値も最短まで上げる
+  if (!run.ok((d) => setTurnSettings(d, Number(turn.min), Number(turn.def))))
+    Object.assign(turn, { min: data.turnSettings.minMinutes, def: data.turnSettings.defaultMinutes });
+}
+
+// ---- 言語 ----
+const language = ref('ja');
 
 // ---- 機材 ----
 const newAircraft = ref('');
@@ -124,6 +174,47 @@ function setSeats(type: string, event: Event) {
         <summary>空港の登録</summary>
         <section class="panel">
           <h2>空港の登録</h2>
+          <div class="japan-airport-catalog">
+            <div class="actions">
+              <input id="japan-airport-search" v-model="search" placeholder="空港名・空港コード・都道府県で検索" aria-label="日本の空港を検索" />
+              <span id="japan-airport-count">{{ catalogItems.length }} / {{ JAPAN_AIRPORT_CATALOG.length }}空港</span>
+            </div>
+            <div class="japan-airport-layout">
+              <div id="japan-airport-list" class="japan-airport-list">
+                <button
+                  v-for="a in catalogItems"
+                  :key="a.code"
+                  class="japan-airport-row"
+                  :class="{ selected: selectedCode === a.code }"
+                  @click="selectedCode = a.code"
+                >
+                  <b>{{ a.iata || '—' }}</b><span>{{ displayNameOf(a) }}</span><small>{{ registered(a.code) ? '登録済' : '' }}</small>
+                </button>
+              </div>
+              <div id="japan-airport-detail">
+                <template v-if="selectedAirport">
+                  <h3>{{ selectedAirport.name }} <small>{{ selectedAirport.iata || 'IATAコードなし' }}</small></h3>
+                  <div class="actions">
+                    <label>リストの表示名 <input v-model="displayName" maxlength="60" /></label>
+                  </div>
+                  <dl>
+                    <dt>所在地</dt><dd>{{ selectedAirport.location }}</dd>
+                    <dt>運用時間・利用時間</dt><dd class="airport-hours">{{ selectedAirport.hours }}</dd>
+                    <dt>滑走路長・幅</dt><dd>{{ selectedAirport.runway }}</dd>
+                    <template v-if="selectedAirport.notes"><dt>備考</dt><dd>{{ selectedAirport.notes }}</dd></template>
+                  </dl>
+                  <div class="airport-registration-state">
+                    <span>登録状態：{{ registered(selectedAirport.code) ? '登録済み' : '未登録' }}</span>
+                  </div>
+                  <p class="airport-source"><a :href="selectedAirport.source" target="_blank" rel="noopener">出典資料を見る</a> ／ 確認日 {{ selectedAirport.checked }}</p>
+                  <div class="actions">
+                    <button class="primary" @click="registerSelected">{{ registered(selectedAirport.code) ? '表示名を保存' : '選択した空港を登録' }}</button>
+                    <button :disabled="!registered(selectedAirport.code)" @click="unregisterSelected">登録を外す</button>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
           <form class="actions airport-register-form" @submit.prevent="saveAirportForm">
             <label>空港コード <input v-model="airport.code" maxlength="3" placeholder="例：SDJ" style="text-transform: uppercase; width: 80px" /></label>
             <label>空港名 <input v-model="airport.name" maxlength="60" placeholder="例：仙台" /></label>
@@ -152,6 +243,7 @@ function setSeats(type: string, event: Event) {
               <select v-model="draft.from" @change="onRouteChange">
                 <option v-for="a in data.airports" :key="a.code" :value="a.code">{{ a.name }}</option>
               </select></label>
+            <button type="button" class="route-swap-button route-swap-form" aria-label="出発空港と到着空港を入れ替え" title="出発空港と到着空港を入れ替え" @click="swapRoute">⇄</button>
             <label>到着空港
               <select v-model="draft.to" @change="onRouteChange">
                 <option v-for="a in data.airports" :key="a.code" :value="a.code">{{ a.name }}</option>
@@ -199,6 +291,17 @@ function setSeats(type: string, event: Event) {
         </section>
       </details>
 
+      <details class="settings-fold" :open="isOpen('turn-time')" @toggle="toggleFold('turn-time', $event)">
+        <summary>折り返し時間</summary>
+        <div class="settings turn-settings">
+          <form class="actions" @submit.prevent="saveTurn">
+            <label>最短の折り返し時間 <input v-model.number="turn.min" type="number" min="0" max="240" style="width: 70px" @change="saveTurn" /> 分</label>
+            <label>新しいダイヤコードの初期値 <input v-model.number="turn.def" type="number" min="0" max="240" style="width: 70px" @change="saveTurn" /> 分</label>
+          </form>
+          <p class="muted">最短より短い折り返しをするダイヤはエラーになります。ダイヤコードごとの折り返し時間は、最短以上の値で、各ダイヤコードの設定で変えられます。</p>
+        </div>
+      </details>
+
       <details class="settings-fold" :open="isOpen('machines')" @toggle="toggleFold('machines', $event)">
         <summary>機材</summary>
         <div class="settings">
@@ -230,6 +333,16 @@ function setSeats(type: string, event: Event) {
           <label v-for="t in TYPES" :key="t">{{ t }} 座席数 <input type="number" min="1" max="100" :value="seatsOf(t)" @change="setSeats(t, $event)" /></label>
         </section>
       </details>
+
+      <section id="language-settings" class="panel">
+        <h2>Language / 言語</h2>
+        <label style="display: flex; align-items: center; gap: 12px; margin-top: 14px">Language
+          <select id="interface-language" v-model="language">
+            <option value="ja">日本語</option>
+          </select>
+        </label>
+        <p id="language-description" class="muted">現在、表示できる言語は日本語のみです。</p>
+      </section>
     </div>
   </main>
 </template>

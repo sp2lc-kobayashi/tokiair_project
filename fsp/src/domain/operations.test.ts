@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   addAircraft,
+  registerAirport,
+  setDayCodeTurn,
+  setTurnSettings,
+  unregisterAirport,
   addEvent,
   addFlight,
   deleteAircraft,
@@ -22,6 +26,7 @@ import {
   setCalendarEntry,
   updateFlight,
 } from './operations.ts';
+import { checkDay } from './checks.ts';
 import { dayCodesContainingFlight, flightsOnDate, resolveDay } from './resolve.ts';
 import { emptyScheduleData } from './types.ts';
 import type { ScheduleData } from './types.ts';
@@ -173,4 +178,32 @@ test('設定の操作: 空港・便名の既定値・機材・座席数', () => 
   deleteEvent(data, 'ev1');
   assert.equal(deleteAircraft(data, 'ac1'), 2); // 便は未割り当てになる
   assert.equal(data.flights.every((f) => f.aircraftId === null), true);
+});
+
+test('折り返し時間: 最短未満はエラー、ダイヤコードの設定も最短未満にできない', () => {
+  const { data, a } = setup();
+  assert.equal(a.settings.turnMinutes, 30); // setup の既定(新規ダイヤコードの初期値)
+  setTurnSettings(data, 40, 45);
+  assert.equal(createDayCode(data, 'W2026', 'C', () => 'c1').settings.turnMinutes, 45);
+  assert.throws(() => setTurnSettings(data, 50, 45), /最短/);
+  assert.throws(() => setDayCodeTurn(data, a.id, 39), /最短/);
+  setDayCodeTurn(data, a.id, 41);
+
+  // KIJ→OKD 10:00-11:35 のあと、OKD→KIJ 12:00 発(折り返し25分)
+  const flights = data.flights.filter((f) => f.aircraftId === 'ac1');
+  const context = { airports: data.airports, aircraft: data.aircraft, events: [], minTurnMinutes: 40 };
+  const gap = checkDay(flights, a, '2026-10-26', context).filter((i) => i.message.includes('折り返し'));
+  assert.equal(gap.length, 1);
+  assert.match(gap[0].message, /最短 40 分未満/);
+  // ダイヤコードの設定(41)が最短(40)より長い場合は、設定の値で判定する
+  const loose = checkDay(flights.map((f) => (f.dep === '12:00' ? { ...f, dep: '12:00' } : f)), a, '2026-10-26', { ...context, minTurnMinutes: 20 });
+  assert.match(loose.find((i) => i.message.includes('折り返し'))!.message, /設定 41 分未満/);
+});
+
+test('空港の登録を外す: 使っている空港は外せない', () => {
+  const { data } = setup();
+  registerAirport(data, 'HND', '東京');
+  assert.throws(() => unregisterAirport(data, 'KIJ'), /使われている/);
+  unregisterAirport(data, 'HND');
+  assert.equal(data.airports.some((x) => x.code === 'HND'), false);
 });

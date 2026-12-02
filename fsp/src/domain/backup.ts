@@ -11,9 +11,13 @@ import type { ScheduleData } from './types.ts';
 
 export const BACKUP_FORMAT = 'fsp-backup';
 /** repository の SCHEMA_VERSION と同じ値にしておく(データの形が変わったら両方上げる)。 */
-export const BACKUP_SCHEMA_VERSION = 3;
-/** 読み込める古い版。v2 には aircraftTypes・flightDefaults が無い(読み込み時に初期値を補う)。 */
-const READABLE_VERSIONS = [2, BACKUP_SCHEMA_VERSION];
+export const BACKUP_SCHEMA_VERSION = 4;
+/** 読み込める古い版。後から加えた項目が無い版は、読み込み時に初期値を補う。 */
+const READABLE_VERSIONS = [2, 3, BACKUP_SCHEMA_VERSION];
+/** 件数で数える項目(turnSettings は設定値なので含めない)。 */
+type ListKey = Exclude<keyof ScheduleData, 'turnSettings'>;
+/** 後から加えた項目と、それを加えた版。 */
+const ADDED_IN: Partial<Record<ListKey, number>> = { aircraftTypes: 3, flightDefaults: 3 };
 
 export interface BackupFile {
   format: typeof BACKUP_FORMAT;
@@ -42,7 +46,7 @@ export interface BackupSummary {
   counts: Array<{ label: string; count: number }>;
 }
 
-const LABELS: Record<keyof ScheduleData, string> = {
+const LABELS: Record<ListKey, string> = {
   airports: '空港',
   aircraft: '機材',
   aircraftTypes: '型式の座席数',
@@ -58,7 +62,7 @@ const LABELS: Record<keyof ScheduleData, string> = {
 
 export const summarize = (data: ScheduleData, createdAt = ''): BackupSummary => ({
   createdAt,
-  counts: (Object.keys(LABELS) as Array<keyof ScheduleData>).map((k) => ({ label: LABELS[k], count: data[k].length })),
+  counts: (Object.keys(LABELS) as ListKey[]).map((k) => ({ label: LABELS[k], count: data[k].length })),
 });
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -80,9 +84,9 @@ export function parseBackup(text: string): { data: ScheduleData; createdAt: stri
   if (!isObject(file.data)) throw new Error('バックアップに data がありません。');
 
   const data = emptyScheduleData();
-  for (const name of Object.keys(LABELS) as Array<keyof ScheduleData>) {
+  for (const name of Object.keys(LABELS) as ListKey[]) {
     const value = file.data[name];
-    if (!Array.isArray(value) && file.schemaVersion === 2 && (name === 'aircraftTypes' || name === 'flightDefaults')) continue;
+    if (!Array.isArray(value) && (file.schemaVersion as number) < (ADDED_IN[name] ?? 0)) continue;
     if (!Array.isArray(value)) throw new Error(`バックアップの内容が壊れています(${LABELS[name]}がありません)。`);
     (data[name] as unknown) = value;
   }
@@ -114,6 +118,7 @@ export function parseBackup(text: string): { data: ScheduleData; createdAt: stri
   if (data.calendar.some((c) => !dayCodeIds.has(c.dayCodeId)))
     throw new Error('カレンダーの指定が、存在しないダイヤコードを参照しています。');
 
+  if (isObject(file.data.turnSettings)) data.turnSettings = file.data.turnSettings as unknown as ScheduleData['turnSettings'];
   fillNewerFields(data);
   return { data, createdAt: typeof file.createdAt === 'string' ? file.createdAt : '' };
 }

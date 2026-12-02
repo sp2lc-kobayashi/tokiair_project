@@ -12,15 +12,18 @@ export interface KeyValueStorage {
 
 /** 新データのキーの接頭辞。旧アプリの'toki-'とは別の名前空間で、旧データには触れない。 */
 export const KEY_PREFIX = 'fsp2:';
-export const SCHEMA_VERSION = 3;
-/** 読み込める古い版。v2 には aircraftTypes・flightDefaults が無い(読み込み時に初期値を補う)。 */
-const READABLE_VERSIONS = [2, SCHEMA_VERSION];
+export const SCHEMA_VERSION = 4;
+/** 読み込める古い版。後から加えた項目(下の ADDED_IN)が無い版は、読み込み時に初期値を補う。 */
+const READABLE_VERSIONS = [2, 3, SCHEMA_VERSION];
+/** 後から加えた項目と、それを加えた版。 */
+const ADDED_IN: Partial<Record<string, number>> = { aircraftTypes: 3, flightDefaults: 3, turnSettings: 4 };
 
 const COLLECTIONS = [
   'airports',
   'aircraft',
   'aircraftTypes',
   'flightDefaults',
+  'turnSettings',
   'flights',
   'seasons',
   'dayCodes',
@@ -61,7 +64,7 @@ export class LocalStorageScheduleRepository implements ScheduleRepository {
     for (const name of COLLECTIONS) {
       const raw = this.storage.getItem(`${KEY_PREFIX}${name}`);
       if (raw === null) {
-        if (version < SCHEMA_VERSION && (name === 'aircraftTypes' || name === 'flightDefaults')) continue;
+        if (version < (ADDED_IN[name] ?? 0)) continue;
         throw new Error(`保存データ(${name})が見つかりません。`);
       }
       (data[name] as unknown) = JSON.parse(raw);

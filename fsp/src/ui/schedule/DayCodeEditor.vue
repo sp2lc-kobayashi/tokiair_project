@@ -3,10 +3,11 @@
   ここでの変更は、このコードで運航する全ての日に反映されるため、その日数を先頭に示す。
 -->
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useAction, useApp } from '../../app/appContext.ts';
 import { checkDay } from '../../domain/checks.ts';
 import { seatsOf } from '../../domain/display.ts';
+import { setDayCodeTurn } from '../../domain/operations.ts';
 import { flightsOfDayCode } from '../../domain/resolve.ts';
 import { formatBlock, toMinutes } from '../../domain/time.ts';
 import type { DayCode } from '../../domain/types.ts';
@@ -32,6 +33,7 @@ const issues = computed(() =>
     airports: data.airports,
     aircraft: data.aircraft,
     events: dayEvents.value,
+    minTurnMinutes: data.turnSettings.minMinutes,
   })
 );
 const warnings = computed(() => issues.value.filter((i) => i.severity === 'error').length);
@@ -68,13 +70,10 @@ const seats = computed(() => {
   return { total, unknown };
 });
 
+const turnInput = ref<HTMLInputElement>();
 function setTurn(value: string) {
-  const minutes = Number(value);
-  run((d) => {
-    if (!Number.isInteger(minutes) || minutes < 0 || minutes > 240)
-      throw new Error('折り返し時間は0〜240分で入力してください。');
-    d.dayCodes.find((c) => c.id === props.dayCode.id)!.settings.turnMinutes = minutes;
-  });
+  if (!run.ok((d) => setDayCodeTurn(d, props.dayCode.id, Number(value))) && turnInput.value)
+    turnInput.value.value = String(props.dayCode.settings.turnMinutes);
 }
 </script>
 
@@ -124,7 +123,7 @@ function setTurn(value: string) {
     <div class="panel-title"><h2>このダイヤコードの設定</h2></div>
     <div class="actions">
       <label>折り返し時間（分）
-        <input id="turn" type="number" min="0" max="240" :value="dayCode.settings.turnMinutes" @change="setTurn(($event.target as HTMLInputElement).value)" />
+        <input id="turn" ref="turnInput" type="number" :min="data.turnSettings.minMinutes" max="240" :value="dayCode.settings.turnMinutes" @change="setTurn(($event.target as HTMLInputElement).value)" />
       </label>
       <span class="muted">運用制約 {{ dayCode.settings.constraints.length }}件(制約の編集は、設定画面の移行時に追加します)</span>
     </div>

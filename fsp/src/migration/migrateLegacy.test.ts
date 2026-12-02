@@ -191,7 +191,7 @@ test('壊れた旧データでも例外にせず、警告として報告する',
   assert.equal(report.warnings.length, 1);
 });
 
-test('旧データの設定(便名の既定値・稼働開始日・座席数)を取り込み、v2の保存データも新しい版へ上げる', async () => {
+test('旧データの設定(便名の既定値・稼働開始日・座席数)を取り込み、v2の保存データも新しい版(v4)へ上げる', async () => {
   const { storage } = buildLegacyStorage();
   storage.setItem('toki-flight-defaults-v1', JSON.stringify({ BV401: { from: 'KIJ', to: 'OKD', block: 80, color: '#5373af' }, BV999: { from: 'XXX', to: 'KIJ', block: 80 } }));
   storage.setItem('toki-machine-service-start-v1', JSON.stringify({ JA01QQ: '2026-12-01' }));
@@ -202,11 +202,11 @@ test('旧データの設定(便名の既定値・稼働開始日・座席数)を
   assert.equal(data.aircraft.find((a) => a.registration === 'JA01QQ')?.serviceStart, '2026-12-01');
   assert.deepEqual(data.aircraftTypes, [{ type: 'ATR72', seats: 70 }, { type: 'ATR42', seats: 46 }]);
 
-  // v2 で保存されたデータ(新しい項目なし)を開き直すと、新しい項目を補って v3 で保存し直す。
+  // v2 で保存されたデータ(新しい項目なし)を開き直すと、新しい項目を補って 新しい版で保存し直す。
   for (const key of ['aircraftTypes', 'flightDefaults']) storage.removeItem(`fsp2:${key}`);
   storage.setItem('fsp2:meta', JSON.stringify({ schemaVersion: 2, savedAt: '' }));
   const reopened = await openScheduleRepository(storage, nextId);
-  assert.equal(reopened.repository.schemaVersion(), 3);
+  assert.equal(reopened.repository.schemaVersion(), 4);
   const upgraded = (await reopened.repository.load())!;
   assert.equal(upgraded.flightDefaults.length, 1);
   assert.equal(upgraded.aircraftTypes[0].seats, 70);
