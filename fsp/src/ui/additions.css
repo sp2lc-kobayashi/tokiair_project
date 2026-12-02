@@ -263,6 +263,35 @@ header.editing-header .season-empty {
 .schedule-tab-strip > button[role='tab'].tab-has-issues:not(.tab-selected) {
   color: #b03040;
 }
+/* 共通の「操作ボタン」スタイル(62-final-overrides: !important)に勝つため、ID付きで上書きする。 */
+#schedule-tab-strip > button[role='tab'] {
+  background: #eef2f7 !important;
+  color: #56657c !important;
+  border: 1px solid #d3dbe6 !important;
+  border-radius: 9px 9px 0 0 !important;
+  box-shadow: none !important;
+  padding: 9px 20px !important;
+  margin-bottom: -1px;
+}
+#schedule-tab-strip > button[role='tab']:hover:not(.tab-selected) {
+  background: #e4eaf2 !important;
+  border-color: #d3dbe6 !important;
+  box-shadow: none !important;
+}
+#schedule-tab-strip > button[role='tab']:active {
+  translate: 0 0;
+  box-shadow: none !important;
+}
+#schedule-tab-strip > button[role='tab'].tab-selected {
+  background: #fff !important;
+  color: #172337 !important;
+  border-top: 3px solid #172337 !important;
+  border-bottom-color: #fff !important;
+  padding-top: 7px !important;
+}
+#schedule-tab-strip > button[role='tab'].tab-has-issues:not(.tab-selected) {
+  color: #b03040 !important;
+}
 .schedule-tab-strip .tab-note {
   flex: 1 0 auto;
   align-self: center;

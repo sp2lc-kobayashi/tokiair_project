@@ -31,7 +31,7 @@ function select(next: Tab) {
 
 <template>
   <section class="panel schedule-lists">
-    <div class="schedule-tab-strip" role="tablist" aria-label="一覧">
+    <div id="schedule-tab-strip" class="schedule-tab-strip" role="tablist" aria-label="一覧">
       <button
         v-for="t in tabs"
         :id="`tab-${t.id}`"
