@@ -52,6 +52,20 @@ test('折り返し: 最短未満と、ダイヤコードの設定未満を区別
   assert.deepEqual(run([a, turnAfter(30)]), []);
 });
 
+test('前日の最終便の到着地と、当日の最初の便の出発地が違う(同じ機材どうしで比べる)', () => {
+  const today = [flight('c', 'KIJ', 'OKD', '08:00', '09:35')];
+  const yesterday = [flight('a', 'KIJ', 'OKD', '08:00', '09:35'), flight('b', 'OKD', 'NGO', '18:00', '19:35')];
+  const ctx = { ...context, airports: [...context.airports, { code: 'NGO', name: '名古屋' }] };
+  const issues = run(today, dayCode(), { ...ctx, previousDayFlights: yesterday });
+  assert.equal(issues.length, 1);
+  assert.match(issues[0].message, /前日の最終便 B の到着地 名古屋 から、C の出発地 新潟/);
+  assert.deepEqual(issues[0].flightIds, ['c']);
+  // 前日の最終便の到着地が合っていれば出ない。前日の運航がない/別の機材なら調べない。
+  assert.deepEqual(run(today, dayCode(), { ...ctx, previousDayFlights: [flight('z', 'OKD', 'KIJ', '18:00', '19:35')] }), []);
+  assert.deepEqual(run(today, dayCode(), { ...ctx, previousDayFlights: [flight('z', 'OKD', 'NGO', '18:00', '19:35', 'other')] }), []);
+  assert.deepEqual(run(today, dayCode(), ctx), []);
+});
+
 test('機材が使えない期間のイベント', () => {
   const event: FleetEvent = { id: 'e1', title: '整備', aircraftId: 'ac1', start: '2026-10-30', end: '2026-11-02', blocksAircraft: true, note: '', color: null };
   assert.match(messages(run([flight('a', 'KIJ', 'OKD', '10:00', '11:35')], dayCode(), { ...context, events: [event] }))[0], /JA01QQ：整備.*1便が割り当て/);

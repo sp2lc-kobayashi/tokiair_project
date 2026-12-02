@@ -72,17 +72,17 @@ function toggle(id: string) {
           <input type="date" data-field="end" :value="rule.end" :min="season?.start" :max="season?.end" aria-label="終了日"
             @change="update(rule, { end: ($event.target as HTMLInputElement).value }, $event.target as HTMLInputElement)" />
         </td>
-        <td>
+        <td class="weekdays">
           <label v-for="day in WEEK" :key="day" class="weekday-check">
             <input type="checkbox" :checked="rule.weekdays.includes(day)" @change="update(rule, { weekdays: toggleDay(rule.weekdays, day) })" />
             {{ weekdayLabel(day) }}</label>
         </td>
-        <td>
+        <td class="dayCode-cell">
           <select :value="rule.dayCodeId" aria-label="ダイヤコード" @change="update(rule, { dayCodeId: ($event.target as HTMLSelectElement).value })">
             <option v-for="code in dayCodes" :key="code.id" :value="code.id">{{ code.code }}</option>
           </select>
         </td>
-        <td class="actions">
+        <td class="actions rule-actions">
           <button @click="toggle(rule.id)">カレンダーを見る</button>
           <button @click="run((d) => deleteWeekRule(d, rule.id))">削除</button>
         </td>

@@ -5,9 +5,20 @@
 import { computed, inject, provide, toRaw } from 'vue';
 import type { InjectionKey } from 'vue';
 import { useApp } from '../../app/appContext.ts';
+import type { Issue } from '../../domain/checks.ts';
 import { resolveDay } from '../../domain/resolve.ts';
 import { seasonCalendar, seasonTotals } from '../../domain/seasonView.ts';
 import type { DateString } from '../../domain/types.ts';
+
+export interface IssueGroup {
+  key: string;
+  severity: Issue['severity'];
+  message: string;
+  dates: DateString[];
+}
+
+/** 同じ内容の課題を同じ行にまとめるための鍵。 */
+export const issueGroupKey = (issue: Issue): string => `${issue.severity}|${issue.message}`;
 
 function createScheduleView() {
   const { store, ui } = useApp();
@@ -55,6 +66,7 @@ function createScheduleView() {
               day.date <= r.end &&
               r.weekdays.includes(day.weekday)
           )) ||
+        (h.kind === 'issue' && day.issues.some((i) => issueGroupKey(i) === h.key)) ||
         (h.kind === 'event' && day.events.some((e) => e.id === h.id)) ||
         (h.kind === 'charter' && day.charters.length > 0 && (!h.date || h.date === day.date));
       if (hit) dates.add(day.date);
@@ -62,7 +74,22 @@ function createScheduleView() {
     return dates;
   });
 
-  return { data, season, dayCodes, weekRules, seasonEvents, calendar, totals, resolution, usage, highlightedDates };
+  /** シーズン内の課題を、同じ内容ごとにまとめたもの(重大なものから、日付の早い順)。 */
+  const issueGroups = computed(() => {
+    const groups = new Map<string, IssueGroup>();
+    for (const day of calendar.value)
+      for (const issue of day.issues) {
+        const key = issueGroupKey(issue);
+        const group = groups.get(key) ?? { key, severity: issue.severity, message: issue.message, dates: [] };
+        group.dates.push(day.date);
+        groups.set(key, group);
+      }
+    return [...groups.values()].sort(
+      (a, b) => Number(b.severity === 'error') - Number(a.severity === 'error') || a.dates[0].localeCompare(b.dates[0])
+    );
+  });
+
+  return { data, season, dayCodes, weekRules, seasonEvents, calendar, totals, resolution, usage, highlightedDates, issueGroups };
 }
 
 type ScheduleView = ReturnType<typeof createScheduleView>;

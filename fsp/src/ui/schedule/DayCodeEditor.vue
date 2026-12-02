@@ -8,7 +8,8 @@ import { useAction, useApp } from '../../app/appContext.ts';
 import { checkDay } from '../../domain/checks.ts';
 import { seatsOf } from '../../domain/display.ts';
 import { setDayCodeTurn } from '../../domain/operations.ts';
-import { flightsOfDayCode } from '../../domain/resolve.ts';
+import { addDays } from '../../domain/dates.ts';
+import { flightsOfDayCode, resolveDay } from '../../domain/resolve.ts';
 import { formatBlock, toMinutes } from '../../domain/time.ts';
 import type { DayCode } from '../../domain/types.ts';
 import FlightTable from './FlightTable.vue';
@@ -18,7 +19,7 @@ import { useSchedule } from './useSchedule.ts';
 const props = defineProps<{ dayCode: DayCode }>();
 const { ui } = useApp();
 const run = useAction();
-const { data, usage, resolution } = useSchedule();
+const { data, season, usage, resolution } = useSchedule();
 
 const flights = computed(() => flightsOfDayCode(data, props.dayCode));
 /** このコードが選んだ日の運航か(そうでなければ、一覧から選んで編集している)。 */
@@ -28,12 +29,20 @@ const dayEvents = computed(() =>
   isDayCode.value ? data.events.filter((e) => e.start <= ui.date && ui.date <= e.end) : []
 );
 
+/** 前日の運航の便(選んだ日のダイヤコードを編集しているときだけ。シーズンの初日は前のシーズンを見ない)。 */
+const previousDayFlights = computed(() => {
+  if (!isDayCode.value || !season.value || ui.date <= season.value.start) return undefined;
+  const previous = resolveDay(data, addDays(ui.date, -1));
+  return previous ? flightsOfDayCode(data, previous.dayCode) : undefined;
+});
+
 const issues = computed(() =>
   checkDay(flights.value, props.dayCode, ui.date, {
     airports: data.airports,
     aircraft: data.aircraft,
     events: dayEvents.value,
     minTurnMinutes: data.turnSettings.minMinutes,
+    previousDayFlights: previousDayFlights.value,
   })
 );
 const warnings = computed(() => issues.value.filter((i) => i.severity === 'error').length);

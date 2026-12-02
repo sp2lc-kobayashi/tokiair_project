@@ -15,6 +15,8 @@ export type Highlight =
   | { kind: 'weekRule'; id: Id }
   | { kind: 'event'; id: Id }
   | { kind: 'charter'; date?: string }
+  /** エラー一覧の1行(同じ内容の課題)。key は issueGroupKey の値。 */
+  | { kind: 'issue'; key: string }
   | null;
 
 export function createUiState() {

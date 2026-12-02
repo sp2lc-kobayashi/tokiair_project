@@ -22,6 +22,8 @@ export interface CheckContext {
   events: FleetEvent[];
   /** 最短の折り返し時間(分)。ダイヤコードの設定がこれより短くても、最短で判定する。 */
   minTurnMinutes?: number;
+  /** 前日に運航する便(前日が運航なし、または季節の初日なら省略)。前日の最終便と当日の最初の便のつながりを調べる。 */
+  previousDayFlights?: Flight[];
 }
 
 /** 課題の種類ごとの関数が受け取る入力。 */
@@ -205,6 +207,31 @@ const turnBelowDayCodeSetting: Check = ({ byAircraft, dayCode, context, aircraft
     );
 };
 
+/**
+ * 【エラー】前日の最後の便の到着地と、当日の最初の便の出発地が違う(機材が夜の間に移動できない)。
+ * 同じ機材どうしで比べる。前日に運航のない機材や、前日が運航なしの日は調べない。
+ */
+const overnightDisconnected: Check = ({ byAircraft, context, aircraftName, airportName }) => {
+  const previous = context.previousDayFlights;
+  if (!previous?.length) return [];
+  const issues: Issue[] = [];
+  for (const [aircraftId, sorted] of byAircraft) {
+    const last = previous
+      .filter((f) => f.aircraftId === aircraftId)
+      .sort((a, b) => toMinutes(a.dep) - toMinutes(b.dep))
+      .at(-1);
+    const first = sorted[0];
+    if (last && last.to !== first.from)
+      issues.push(
+        error(
+          `${aircraftName(aircraftId)}：前日の最終便 ${last.flightNumber} の到着地 ${airportName(last.to)} から、${first.flightNumber} の出発地 ${airportName(first.from)} へつながりません。`,
+          [first.id]
+        )
+      );
+  }
+  return issues;
+};
+
 /** 課題の種類の一覧。課題はこの順に並ぶ。 */
 export const CHECKS: ReadonlyArray<Check> = [
   outsideConstraintHours,
@@ -218,6 +245,7 @@ export const CHECKS: ReadonlyArray<Check> = [
   routeDisconnected,
   turnBelowMinimum,
   turnBelowDayCodeSetting,
+  overnightDisconnected,
 ];
 
 export function checkDay(flights: Flight[], dayCode: DayCode, date: DateString, context: CheckContext): Issue[] {
