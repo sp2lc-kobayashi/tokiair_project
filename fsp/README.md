@@ -1,6 +1,9 @@
 # FLIGHT SCHEDULE PLANNER
 
-TOKI AIRのダイヤ検討ツール。元の単一HTML(`FLIGHTPLANNER.html`)を、Vite + Vue 3 + TypeScriptのプロジェクトへ分割したもの。
+TOKI AIRのダイヤ検討ツール。Vite + Vue 3 + TypeScript。
+
+新しい設計(データモデル・画面構成・実装の構成)は [docs/design.md](docs/design.md) を参照。
+旧画面(元の `FLIGHTPLANNER.html` を分割したもの)は、移行が終わるまで URL に `?legacy` を付けると開ける。
 
 ## コマンド
 
@@ -9,6 +12,7 @@ npm install
 npm run dev        # 開発サーバー(legacy配下を編集すると自動で再読み込みされる)
 npm run build      # 型チェックのあと、dist/index.html(単一ファイル)を出力する
 npm run typecheck  # 型チェックのみ
+npm test           # テスト(旧データの変換、操作の規則、大きなデータでの処理時間)
 npm run format     # src配下のTS・CSSを整形する
 ```
 

@@ -38,6 +38,7 @@ export const LEGACY_KEYS = {
   state: 'toki-dec2026-v1',
   airports: 'toki-airports-v1',
   airportNames: 'toki-airport-display-names-v1',
+  events: 'toki-fleet-events-v1',
 } as const;
 
 export interface MigrationReport {
@@ -209,11 +210,6 @@ export function migrateLegacy(
   for (const [code, name] of Object.entries(displayNames))
     if (typeof name === 'string' && name.trim() && airports.has(code)) airports.set(code, name);
 
-  if (!plans.length) {
-    data.airports = [...airports].map(([code, name]) => ({ code, name }));
-    return { data, report: { foundLegacyData: false, warnings, mismatchedDays: 0 } };
-  }
-
   // 機材: 登録記号で名寄せする。旧データは plan ごとに機材のコピーを持ち、id('M1')も plan ごとに別物だった。
   const aircraftByRegistration = new Map<string, Aircraft>();
   const aircraftFor = (machine: Loose): Aircraft => {
@@ -231,6 +227,39 @@ export function migrateLegacy(
     } else if (!aircraft.type && typeof machine.type === 'string') aircraft.type = machine.type;
     return aircraft;
   };
+
+  // 機材イベント。旧データは機材を登録記号で指していた。
+  const legacyEvents = readJson(storage, LEGACY_KEYS.events, warnings);
+  const migrateEvents = () => {
+    if (!Array.isArray(legacyEvents)) return;
+    for (const e of legacyEvents) {
+      if (!e || !isValidDate(e.start) || !isValidDate(e.end) || typeof e.aircraft !== 'string') {
+        warnings.push('形式の正しくないイベントを1件、変換しませんでした。');
+        continue;
+      }
+      data.events.push({
+        id: newId(),
+        title: String(e.title ?? '').trim() || 'イベント',
+        aircraftId: aircraftFor({ name: e.aircraft }).id,
+        start: e.start,
+        end: e.end,
+        category: typeof e.type === 'string' ? e.type : 'other',
+        blocksAircraft: !!e.blocks,
+        note: typeof e.note === 'string' ? e.note : '',
+        color: COLOR.test(e.color ?? '') ? e.color : null,
+      });
+    }
+  };
+
+  if (!plans.length) {
+    migrateEvents();
+    data.airports = [...airports].map(([code, name]) => ({ code, name }));
+    data.aircraft = [...aircraftByRegistration.values()];
+    return {
+      data,
+      report: { foundLegacyData: data.events.length > 0, warnings, mismatchedDays: 0 },
+    };
+  }
 
   const seasons = new Map<string, ReturnType<typeof createSeason>>();
   const dayCodeByPlan = new Map<string, DayCode>();
@@ -407,6 +436,7 @@ export function migrateLegacy(
   }
   if (skippedCharters) warnings.push(`ダイヤの便に含まれるチャーター${skippedCharters}件は、チャーターの移行時に引き継ぎます。`);
 
+  migrateEvents();
   data.airports = [...airports].map(([code, name]) => ({ code, name }));
   data.aircraft = [...aircraftByRegistration.values()];
   data.seasons = [...seasons.values()].sort((a, b) => a.start.localeCompare(b.start));

@@ -1,9 +1,8 @@
-import { createApp } from 'vue';
-import App from './App.vue';
-import './styles/index.css';
-import { startLegacyApp } from './startup/startLegacyApp';
+/**
+ * 入口。通常は新しいアプリを起動する。
+ * 移行が終わるまでの間、URLに `?legacy` を付けると旧画面を開ける(旧画面は旧データ `toki-*` を使う)。
+ */
+const legacy = new URLSearchParams(location.search).has('legacy');
 
-// 静的なマークアップを先に描画し、その上でlegacyスクリプトを起動する。
-// 以降の画面更新は、legacyスクリプトがDOMを直接操作して行う。
-createApp(App).mount('#app');
-void startLegacyApp();
+if (legacy) void import('./legacyEntry').then(({ startLegacy }) => startLegacy());
+else void import('./app/startApp').then(({ startApp }) => startApp());

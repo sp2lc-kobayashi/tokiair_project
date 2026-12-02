@@ -1,0 +1,219 @@
+/* 旧画面にない要素だけのスタイル。旧画面のスタイル(styles/index.css)の後に読み込む。
+   色・角丸・文字の大きさは旧画面の値に合わせる。旧画面の要素の見た目は、ここで変えない。 */
+
+/* ---- ヘッダー: 年・シーズンの選択と、共有した版 ---- */
+header.editing-header .header-season-year {
+  margin: 0 6px 0 10px;
+  padding: 4px 8px;
+}
+header.editing-header .header-season-buttons {
+  display: inline-flex;
+  gap: 6px;
+  margin: 0 6px 0 0;
+}
+/* 旧画面のシーズンボタンは暗いサイドバー用なので、明るいヘッダー用に色だけ合わせる。 */
+header.editing-header .header-season-buttons button {
+  padding: 4px 10px;
+  color: #253044;
+  background: #fff;
+  border: 1px solid #dce1e9;
+  opacity: 1;
+}
+header.editing-header .header-season-buttons button strong,
+header.editing-header .header-season-buttons button strong span,
+header.editing-header .header-season-buttons button small {
+  color: inherit;
+}
+header.editing-header .header-season-buttons small {
+  display: block;
+  color: #68778b;
+}
+header.editing-header .header-season-buttons button.selected-season {
+  border-color: #172337;
+  background: #eef3fb;
+  box-shadow: inset 0 -2px #c81827;
+}
+header.editing-header .version-changed {
+  color: #8a5a00;
+  background: #fff4d6;
+}
+header.editing-header .season-empty {
+  flex: 0 0 100%;
+}
+
+/* ---- カレンダー: カレンダーで指定した日の印と、一覧で選んだ対象の強調 ---- */
+.calendar-legend {
+  display: flex;
+  gap: 16px;
+  margin: 0 0 8px;
+  font-size: 11px;
+  color: #65748a;
+}
+.calendar-legend .cal-letter,
+.day-panel .cal-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 3px;
+  color: #fff;
+  font-weight: 700;
+}
+/* カレンダーで指定した日: 文字の周りに白と紺の二重の枠を付けて、週ダイヤの日と見分ける。 */
+.cal-letter.cal-letter-pinned {
+  box-shadow:
+    0 0 0 1.5px #fff,
+    0 0 0 3px #172337;
+}
+#main-operation-calendar .cal-applied-name .cal-letter {
+  max-width: none;
+  padding: 0 2px;
+}
+#main-operation-calendar .cal-day.calendar-highlighted:not(.selected) {
+  background: #fff1c7;
+  box-shadow: inset 0 0 0 2px #e0a72a;
+}
+
+/* ---- 一覧 ---- */
+.schedule-lists .panel-title {
+  align-items: center;
+}
+.schedule-list-tabs button.tab-selected {
+  background: #172337;
+  border-color: #172337;
+  color: #fff;
+}
+.code-card-list {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+/* 旧画面のサイドバーのダイヤコードのカード(色の付いた文字)を、明るい背景用に合わせる。 */
+.code-card-list .plan-card {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: center;
+  width: auto;
+  min-width: 150px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: #253044;
+  background: #fff;
+  border: 1px solid #dce1e9;
+}
+.code-card-list .plan-card strong {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
+  border-radius: 5px;
+  color: #fff;
+  background: var(--plan-color);
+  font-size: 15px;
+}
+.code-card-list .plan-card > span {
+  font-size: 11px;
+  color: #68778b;
+}
+.code-card-list .plan-card.active {
+  border-color: #172337;
+  box-shadow: inset 3px 0 #c81827;
+  background: #eef3fb;
+}
+.list-form {
+  margin-top: 14px;
+}
+.list-selected-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed #e0e5ed;
+}
+.row-highlighted td {
+  background: #fff1c7;
+}
+.event-card-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.event-card-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sidebar-event-card.active {
+  box-shadow: inset 0 0 0 2px #e0a72a;
+}
+
+/* ---- 選んだ日 ---- */
+.day-panel .day-resolution {
+  margin: 8px 0 12px;
+}
+.day-panel .day-resolution h2 {
+  margin: 0;
+}
+.day-panel .day-code-letter {
+  min-width: 28px;
+  height: 24px;
+  font-size: 15px;
+}
+
+/* ---- ダイヤコードの編集 ---- */
+.code-impact {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 18px 0;
+  font-size: 12px;
+  color: #8a5a00;
+  background: #fff4d6;
+  border-color: #f1dca4;
+}
+.code-impact.code-impact-unplaced {
+  color: #65748a;
+  background: #edf1f6;
+  border-color: #e0e6ef;
+}
+#flights tr.flight-row-selected td {
+  background: #eef3fb;
+}
+#flights tr.flight-row-bad td:first-child {
+  box-shadow: inset 3px 0 0 #c81827;
+}
+#flights .shared-codes {
+  white-space: nowrap;
+}
+#flights .shared-code-tag {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 10px;
+  color: #8a5a00;
+  background: #fff4d6;
+}
+main .flight.flight-charter {
+  background-image: repeating-linear-gradient(45deg, transparent 0 6px, rgba(255, 255, 255, 0.22) 6px 12px);
+}
+.attach-flight {
+  margin-top: 12px;
+}
+.code-settings {
+  margin-top: 18px;
+}
+
+/* ---- 旧データの変換結果 ---- */
+.migration-report {
+  margin-bottom: 18px;
+  font-size: 12px;
+}
+.migration-report ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}

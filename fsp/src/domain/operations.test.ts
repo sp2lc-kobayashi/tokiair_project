@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import {
+  addFlight,
+  addWeekRule,
+  createDayCode,
+  deleteDayCode,
+  detachFlight,
+  duplicateDayCode,
+  ensureSeason,
+  isolateDay,
+  setCalendarEntry,
+  updateFlight,
+} from './operations.ts';
+import { dayCodesContainingFlight, flightsOnDate, resolveDay } from './resolve.ts';
+import { emptyScheduleData } from './types.ts';
+import type { ScheduleData } from './types.ts';
+
+let n = 0;
+const newId = () => `id${++n}`;
+
+/** W2026に、金土日月→A・火水木→B の週ダイヤと、便を持つデータ。 */
+function setup() {
+  const data: ScheduleData = emptyScheduleData();
+  data.airports = [
+    { code: 'KIJ', name: '新潟' },
+    { code: 'OKD', name: '札幌' },
+  ];
+  data.aircraft = [{ id: 'ac1', registration: 'JA01QQ', type: 'ATR72', shortName: '' }];
+  ensureSeason(data, 'W', 2026);
+  const a = createDayCode(data, 'W2026', 'A', newId);
+  const b = createDayCode(data, 'W2026', 'B', newId);
+  const input = { from: 'KIJ', to: 'OKD', dep: '10:00', arr: '11:35', aircraftId: 'ac1', kind: 'regular' as const };
+  const shared = addFlight(data, a.id, { ...input, flightNumber: 'bv101' }, newId, [b.id]);
+  const onlyA = addFlight(data, a.id, { ...input, flightNumber: 'BV102', from: 'OKD', to: 'KIJ', dep: '12:00', arr: '13:40' }, newId);
+  addWeekRule(data, { seasonKey: 'W2026', start: '2026-10-25', end: '2026-12-30', weekdays: [5, 6, 0, 1], dayCodeId: a.id }, newId);
+  addWeekRule(data, { seasonKey: 'W2026', start: '2026-10-25', end: '2026-12-30', weekdays: [2, 3, 4], dayCodeId: b.id }, newId);
+  return { data, a, b, shared, onlyA };
+}
+
+test('共有した便の変更は、載せている全てのコードに反映される', () => {
+  const { data, a, b, shared } = setup();
+  assert.equal(shared.flightNumber, 'BV101');
+  assert.deepEqual(dayCodesContainingFlight(data, shared.id).map((d) => d.code), ['A', 'B']);
+  updateFlight(data, shared.id, { dep: '10:30', arr: '12:05' });
+  assert.equal(flightsOnDate(data, '2026-10-26')[0].dep, '10:30'); // 月曜(A)
+  assert.equal(flightsOnDate(data, '2026-10-27')[0].dep, '10:30'); // 火曜(B)
+  assert.equal(resolveDay(data, '2026-10-26')?.dayCode.id, a.id);
+  assert.equal(resolveDay(data, '2026-10-27')?.dayCode.id, b.id);
+});
+
+test('この日だけ別のコードにする: 共有なら元の変更が届き、複製なら届かない', () => {
+  const { data, shared } = setup();
+  const sharedDay = isolateDay(data, '2026-11-02', 'A/1102', 'share', newId);
+  const copiedDay = isolateDay(data, '2026-11-09', 'A/1109', 'copy', newId);
+  assert.equal(resolveDay(data, '2026-11-02')?.source, 'calendar');
+  assert.equal(resolveDay(data, '2026-11-02')?.dayCode.id, sharedDay.id);
+  updateFlight(data, shared.id, { dep: '09:00', arr: '10:35' });
+  assert.equal(flightsOnDate(data, '2026-11-02')[0].dep, '09:00');
+  assert.equal(flightsOnDate(data, '2026-11-09')[0].dep, '10:00');
+  assert.equal(copiedDay.flightIds.includes(shared.id), false);
+  // 指定を外すと週ダイヤに戻る。
+  setCalendarEntry(data, '2026-11-02', null);
+  assert.equal(resolveDay(data, '2026-11-02')?.source, 'weekRule');
+});
+
+test('便を外すと、どのコードにも載らない便は削除される', () => {
+  const { data, a, b, shared, onlyA } = setup();
+  detachFlight(data, a.id, shared.id);
+  assert.ok(data.flights.some((f) => f.id === shared.id), 'Bに残っている');
+  detachFlight(data, b.id, shared.id);
+  assert.ok(!data.flights.some((f) => f.id === shared.id));
+  detachFlight(data, a.id, onlyA.id);
+  assert.equal(data.flights.length, 0);
+});
+
+test('コードを削除すると、週ダイヤ・カレンダーの指定と、残らない便も消える', () => {
+  const { data, a } = setup();
+  setCalendarEntry(data, '2026-11-03', a.id);
+  deleteDayCode(data, a.id);
+  assert.equal(data.weekRules.length, 1);
+  assert.equal(data.calendar.length, 0);
+  assert.equal(data.flights.length, 1);
+  assert.equal(resolveDay(data, '2026-10-26'), null);
+});
+
+test('規則に反する操作は例外になり、利用者向けのメッセージを返す', () => {
+  const { data, a } = setup();
+  assert.throws(() => createDayCode(data, 'W2026', ' A ', newId), /すでに「A」/);
+  assert.throws(
+    () => addWeekRule(data, { seasonKey: 'W2026', start: '2026-10-01', end: '2026-10-30', weekdays: [1], dayCodeId: a.id }, newId),
+    /シーズン内/
+  );
+  assert.throws(() => setCalendarEntry(data, '2027-04-01', a.id), /別のシーズン/);
+  assert.throws(() => updateFlight(data, data.flights[0].id, { from: 'XXX' }), /未登録/);
+});
+
+test('別のシーズンへは、同じ名前で便を複製する', () => {
+  const { data, a } = setup();
+  ensureSeason(data, 'S', 2027);
+  const copy = duplicateDayCode(data, a.id, 'A', 'share', newId, 'S2027');
+  assert.equal(copy.seasonKey, 'S2027');
+  assert.equal(copy.code, 'A');
+  assert.equal(copy.flightIds.some((id) => a.flightIds.includes(id)), false, 'シーズンをまたいで便は共有しない');
+});

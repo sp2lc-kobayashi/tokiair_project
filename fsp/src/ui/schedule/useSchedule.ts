@@ -1,0 +1,100 @@
+/**
+ * ダイヤ作成画面の部品が共通で使う、選択中のシーズン・日付・ダイヤコードと、カレンダーの計算結果。
+ * 計算は computed にまとめ、データが変わったときだけ再計算する。
+ */
+import { computed, inject, provide, toRaw } from 'vue';
+import type { InjectionKey } from 'vue';
+import { useApp } from '../../app/appContext.ts';
+import { resolveDay } from '../../domain/resolve.ts';
+import { seasonCalendar, seasonTotals } from '../../domain/seasonView.ts';
+import type { DateString } from '../../domain/types.ts';
+
+function createScheduleView() {
+  const { store, ui } = useApp();
+  const data = store.data;
+
+  const season = computed(() => data.seasons.find((s) => s.key === ui.seasonKey) ?? null);
+  const dayCodes = computed(() => data.dayCodes.filter((d) => d.seasonKey === ui.seasonKey));
+  const weekRules = computed(() => data.weekRules.filter((r) => r.seasonKey === ui.seasonKey));
+  const seasonEvents = computed(() => {
+    const s = season.value;
+    return s ? data.events.filter((e) => e.end >= s.start && e.start <= s.end) : [];
+  });
+  // カレンダーはシーズンの全日付を計算するので、変更の追跡を通さず生データで計算し、
+  // データが変わったこと(store.version)だけを再計算の合図にする。
+  const calendar = computed(() => {
+    void store.version.value;
+    return season.value ? seasonCalendar(store.raw(), toRaw(season.value)) : [];
+  });
+  const totals = computed(() => seasonTotals(calendar.value));
+  const resolution = computed(() => (ui.date ? resolveDay(data, ui.date) : null));
+
+  /** ダイヤコードごとの運航日数(シーズン内)。 */
+  const usage = computed(() => {
+    const counts = new Map<string, number>();
+    for (const day of calendar.value)
+      if (day.resolution)
+        counts.set(day.resolution.dayCode.id, (counts.get(day.resolution.dayCode.id) ?? 0) + 1);
+    return counts;
+  });
+
+  /** 一覧で選んだ対象に当たる日。 */
+  const highlightedDates = computed(() => {
+    const h = ui.highlight;
+    const dates = new Set<DateString>();
+    if (!h) return dates;
+    for (const day of calendar.value) {
+      const hit =
+        (h.kind === 'dayCode' && day.resolution?.dayCode.id === h.id) ||
+        (h.kind === 'weekRule' &&
+          day.resolution?.source === 'weekRule' &&
+          data.weekRules.some(
+            (r) =>
+              r.id === h.id &&
+              day.date >= r.start &&
+              day.date <= r.end &&
+              r.weekdays.includes(day.weekday)
+          )) ||
+        (h.kind === 'event' && day.events.some((e) => e.id === h.id)) ||
+        (h.kind === 'charter' && day.charters.length > 0);
+      if (hit) dates.add(day.date);
+    }
+    return dates;
+  });
+
+  return { data, season, dayCodes, weekRules, seasonEvents, calendar, totals, resolution, usage, highlightedDates };
+}
+
+type ScheduleView = ReturnType<typeof createScheduleView>;
+const scheduleViewKey: InjectionKey<ScheduleView> = Symbol('scheduleView');
+
+/** ダイヤ作成画面で一度だけ呼び、計算結果を画面内の部品で共有する。 */
+export function provideSchedule(): ScheduleView {
+  const view = createScheduleView();
+  provide(scheduleViewKey, view);
+  return view;
+}
+
+/** provideSchedule() で用意した計算結果を受け取る。 */
+export function useSchedule(): ScheduleView {
+  const view = inject(scheduleViewKey);
+  if (!view) throw new Error('provideSchedule() が呼ばれていません。');
+  return view;
+}
+
+const WEEKDAY_LABELS = ['日', '月', '火', '水', '木', '金', '土'];
+export const weekdayLabel = (weekday: number): string => WEEKDAY_LABELS[weekday];
+
+/** '2026-11-24' → '11/24(火)' */
+export function formatDay(date: DateString): string {
+  const [, m, d] = date.split('-').map(Number);
+  const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return `${m}/${d}(${WEEKDAY_LABELS[weekday]})`;
+}
+
+/** 曜日の並び(月曜始まり)を「金土日月」のように。 */
+export const formatWeekdays = (weekdays: number[]): string =>
+  [...weekdays]
+    .sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7))
+    .map(weekdayLabel)
+    .join('');
