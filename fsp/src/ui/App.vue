@@ -9,6 +9,7 @@ import type { PageId } from '../app/appContext.ts';
 import type { MigrationReport } from '../migration/migrateLegacy.ts';
 import brandLogo from '../assets/brand-logo.png';
 import SchedulePage from './pages/SchedulePage.vue';
+import BackupPage from './pages/BackupPage.vue';
 import PendingPage from './pages/PendingPage.vue';
 
 const props = defineProps<{ migration: MigrationReport | null }>();
@@ -20,7 +21,8 @@ const pages: Array<{ id: PageId; label: string; description: string }> = [
   { id: 'review', label: '確認', description: '統合スケジュール・各種データ' },
   { id: 'export', label: '出力', description: 'Excel・SSIM・届出' },
   { id: 'versions', label: '共有した版', description: '版の記録と差分' },
-  { id: 'settings', label: '設定', description: '空港・機材・言語・バックアップ' },
+  { id: 'settings', label: '設定', description: '空港・機材・言語' },
+  { id: 'backup', label: 'バックアップ', description: 'ダウンロードと復元' },
 ];
 
 const showMigration = ref(!!props.migration?.foundLegacyData);
@@ -79,6 +81,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
       </section>
     </template>
   </SchedulePage>
+  <BackupPage v-else-if="ui.page === 'backup'" />
   <PendingPage v-else :page="ui.page" />
 
   <div v-if="toastMessage" id="toast" role="status" style="display: block">{{ toastMessage }}</div>

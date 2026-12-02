@@ -344,3 +344,10 @@ export function updateEvent(data: ScheduleData, id: Id, patch: Partial<Omit<Flee
 export function deleteEvent(data: ScheduleData, id: Id): void {
   data.events = data.events.filter((e) => e.id !== id);
 }
+
+// ---- バックアップからの復元 ----
+
+/** 全データを、バックアップの内容に置き換える。 */
+export function replaceAllData(data: ScheduleData, next: ScheduleData): void {
+  for (const key of Object.keys(next) as Array<keyof ScheduleData>) (data[key] as unknown) = next[key];
+}

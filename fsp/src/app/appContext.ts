@@ -7,7 +7,7 @@ import type { InjectionKey, Ref } from 'vue';
 import type { Id, ScheduleData } from '../domain/types.ts';
 import type { ScheduleStore } from './scheduleStore.ts';
 
-export type PageId = 'schedule' | 'aog' | 'review' | 'export' | 'versions' | 'settings';
+export type PageId = 'schedule' | 'aog' | 'review' | 'export' | 'versions' | 'settings' | 'backup';
 
 /** 一覧で選び、カレンダーで該当日を強調する対象。 */
 export type Highlight =
