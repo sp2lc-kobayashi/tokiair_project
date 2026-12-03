@@ -25,7 +25,12 @@ function createScheduleView() {
   const data = store.data;
 
   const season = computed(() => data.seasons.find((s) => s.key === ui.seasonKey) ?? null);
-  const dayCodes = computed(() => data.dayCodes.filter((d) => d.seasonKey === ui.seasonKey));
+  // 一覧・プルダウンでは名前順(A, B, C… / A2 は A10 より前)に並べる。保存データの順は変えない。
+  const dayCodes = computed(() =>
+    data.dayCodes
+      .filter((d) => d.seasonKey === ui.seasonKey)
+      .sort((a, b) => a.code.localeCompare(b.code, 'ja', { numeric: true }))
+  );
   const weekRules = computed(() => data.weekRules.filter((r) => r.seasonKey === ui.seasonKey));
   const seasonEvents = computed(() => {
     const s = season.value;
