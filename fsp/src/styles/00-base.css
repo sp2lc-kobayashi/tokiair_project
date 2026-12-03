@@ -1610,7 +1610,6 @@ button.palette-delete-action {
   border-left: 0;
   border-right: 0;
   border-radius: 0;
-  background: #fff6e9;
 }
 #main-operation-calendar .cal-day.event-calendar-day.event-range-start {
   border-left: 2px solid var(--event-color);
@@ -1655,6 +1654,7 @@ button.palette-delete-action {
   justify-content: center;
   width: 15px;
   height: 15px;
+  margin: -2px 0; /* 丸を付けても日付の行の高さ(11px)を変えない */
   border-radius: 50%;
   background: #263f60;
   color: white;
@@ -1917,15 +1917,15 @@ button.palette-delete-action {
   flex-flow: row nowrap;
   width: 100%;
   max-width: none;
-  gap: 12px;
+  gap: 10px;
   overflow-x: auto;
   overflow-y: hidden;
   align-items: flex-start;
   padding-bottom: 10px;
 }
 #main-operation-calendar .calendar-month-card {
-  flex: 0 0 235px;
-  width: 235px;
+  flex: 1 1 235px;
+  width: auto;
   min-width: 235px;
 }
 

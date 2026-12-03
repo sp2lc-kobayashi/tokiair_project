@@ -672,13 +672,10 @@ main .flight.flight-charter {
   margin-left: 6px;
 }
 
-/* ---- チャーター便の日: 旧画面の薄紫の背景と枠は付けず、✈の印だけにする ---- */
+/* ---- チャーター便の日: 背景を薄いピンクにする(旧画面の薄紫の枠は付けない) ---- */
 #main-operation-calendar .cal-day.charter-calendar-day {
-  background: #fff !important;
+  background: #fde7ee !important;
   box-shadow: none;
-}
-#main-operation-calendar .cal-day.charter-calendar-day.selected {
-  background: #e9f5f4 !important;
 }
 #main-operation-calendar .cal-day.charter-calendar-day.calendar-highlighted:not(.selected) {
   background: #fff1c7 !important;
