@@ -1034,3 +1034,13 @@ header.review-header {
   z-index: 3;
   box-shadow: 0 2px 8px #0003;
 }
+
+/* 選んだ日の枠そのものが拡大して見えるよう、背景と枠線をはっきりさせる(拡大は上の scale) */
+#main-operation-calendar .cal-day.selected:not(.charter-calendar-day) {
+  background: #fff !important;
+}
+#main-operation-calendar .cal-day.selected {
+  box-shadow:
+    0 0 0 1px #8497b0,
+    0 3px 10px #0004;
+}
