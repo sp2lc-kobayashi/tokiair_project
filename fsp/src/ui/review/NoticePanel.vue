@@ -58,11 +58,12 @@ const currentTo = ref('');
 const changedFrom = ref('');
 const changedTo = ref('');
 
+/** 変更前と変更後は、同じ期間で比べる。期間の既定値は、変更後のシーズンの初日〜最終日(変更前の期間も同じにする)。 */
 function applySpan(side: 'current' | 'changed') {
-  const value = side === 'current' ? currentSource.value : changedSource.value;
-  const span = value ? sourceSpan(store.data, parseSource(value)) : { from: '', to: '' };
-  if (side === 'current') [currentFrom.value, currentTo.value] = [span.from, span.to];
-  else [changedFrom.value, changedTo.value] = [span.from, span.to];
+  if (side === 'current') return;
+  const span = changedSource.value ? sourceSpan(store.data, parseSource(changedSource.value)) : { from: '', to: '' };
+  [currentFrom.value, currentTo.value] = [span.from, span.to];
+  [changedFrom.value, changedTo.value] = [span.from, span.to];
 }
 applySpan('current');
 applySpan('changed');

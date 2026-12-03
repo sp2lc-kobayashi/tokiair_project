@@ -68,6 +68,7 @@ const ANNEX_CSS = `
 .cal td.out{background:#f4f4f4}
 .cal td .n{font-size:7.5pt;display:block;line-height:1.1}
 .cal td .chip{margin-top:.8mm;min-width:5.5mm;height:5.5mm;line-height:5.5mm;font-size:8pt}
+.cal td .chip.long{padding:0 .8mm;font-size:6.5pt}
 .cal td .h{font-size:5.5pt;color:#c0392b;display:block;line-height:1;white-space:nowrap;overflow:hidden}
 .codeblock{break-inside:avoid;page-break-inside:avoid;margin:0 0 6mm;font-family:"Yu Gothic","Hiragino Sans","Noto Sans JP",sans-serif}
 .codeblock .hd{margin-bottom:1.5mm}
@@ -78,15 +79,17 @@ const ANNEX_CSS = `
 .codeblock table{font-family:inherit}
 .codeblock td.l{text-align:left}
 .tag{font-size:7.5pt;padding:0 1.6mm;border-radius:1mm;white-space:nowrap}
-.tag.new{background:#dff1e4;color:#1d6b34}.tag.chg{background:#fff1c9;color:#7a5200}.tag.same{color:#777}
-.gone{font-size:8pt;margin-top:1.2mm;color:#7a1f1f}
+.tag.new{background:#dff1e4;color:#1d6b34}.tag.chg{background:#fff1c9;color:#7a5200}.tag.same{color:#777}.tag.gone{background:#f6dcdc;color:#7a1f1f}
+.codeblock .hd .tag{font-size:8pt}
 `;
+
+const STATUS = { new: '新設・', abolished: '廃止・', both: '' } as const;
 
 function annexHtml(am: AnnexModel, settings: NoticeSettings): string {
   const { list, months, rangeFrom, rangeTo } = am;
   if (!list.length) return '';
   const legend = list
-    .map((c) => `<span class="lg"><span class="chip" style="background:${annexColor(c.name)}">${esc(c.name)}</span>${c.days.length}日・${c.perDay}便/日</span>`)
+    .map((c) => `<span class="lg"><span class="chip" style="background:${annexColor(c.name)}">${esc(c.name)}</span>${STATUS[c.status]}${c.days.length}日・${c.perDay}便/日</span>`)
     .join('');
   const monthHtml = months
     .map((mo) => {
@@ -96,7 +99,7 @@ function annexHtml(am: AnnexModel, settings: NoticeSettings): string {
         cells +=
           (x.wd === 0 && x.d > 1 ? '</tr><tr>' : '') +
           `<td class="${x.wd === 0 || x.hol ? 'su' : x.wd === 6 ? 'sa' : ''}${x.inRange ? '' : ' out'}"><span class="n" style="${x.hol && x.wd !== 0 ? 'color:#c0392b' : ''}">${x.d}</span>` +
-          (x.code ? `<span class="chip" style="background:${annexColor(x.code)}">${esc(x.code)}</span>` : '') +
+          (x.code ? `<span class="chip${x.code.length > 1 ? ' long' : ''}" style="background:${annexColor(x.colorCode)}">${esc(x.code)}</span>` : '') +
           '</td>';
       }
       const rest = (mo.pad + mo.last) % 7;
@@ -110,7 +113,7 @@ function annexHtml(am: AnnexModel, settings: NoticeSettings): string {
     .join('');
   const cal =
     `<div class="annex"><h2>別紙１　運航カレンダー（${esc(rangeFrom.replace(/-/g, '/'))} ～ ${esc(rangeTo.replace(/-/g, '/'))}）</h2>` +
-    `<p class="note">各日に適用するダイヤコードを示します。ダイヤコードごとの発着時刻は別紙２のとおりです。</p><div class="legend">${legend}</div><div class="months">${monthHtml}</div></div>`;
+    `<p class="note">各日に適用するダイヤコードを示します。現行と変更後でコードが違う日は「現行→変更後」で示します。ダイヤコードごとの発着時刻は別紙２のとおりです。</p><div class="legend">${legend}</div><div class="months">${monthHtml}</div></div>`;
   const blocks = list
     .map((c) => {
       const rows = c.rows
@@ -119,16 +122,17 @@ function annexHtml(am: AnnexModel, settings: NoticeSettings): string {
             r.kind === 'same'
               ? '<span class="tag same">変更なし</span>'
               : r.kind === 'chg'
-                ? `<span class="tag chg">時刻変更（現行 ${shortTime(r.oldDep)}発）</span>`
-                : '<span class="tag new">新設</span>';
+                ? `<span class="tag chg">変更（${esc(r.note)}）</span>`
+                : r.kind === 'gone'
+                  ? '<span class="tag gone">廃止</span>'
+                  : '<span class="tag new">新設</span>';
           return `<tr><td>${esc(r.f.id)}</td><td class="l">${esc(r.section)}</td><td>${shortTime(r.f.dep)}</td><td>${shortTime(r.f.arr)}</td><td class="l">${tag}</td></tr>`;
         })
         .join('');
       return (
-        `<div class="codeblock"><div class="hd"><span class="chip" style="background:${annexColor(c.name)}">${esc(c.name)}</span><b>ダイヤコード ${esc(c.name)}</b><span>${c.rows.length}便/日</span></div>` +
-        `<p class="meta">適用曜日：${esc(c.wds.map((w) => WDN[w]).join(''))}　／　適用日：${esc(c.dates)}（${c.days.length}日）　／　現行は${WDN[c.cmpWd]}曜日の運航計画と比較</p>` +
+        `<div class="codeblock"><div class="hd"><span class="chip" style="background:${annexColor(c.name)}">${esc(c.name)}</span><b>ダイヤコード ${esc(c.name)}</b><span>${c.perDay}便/日</span>${c.status === 'both' ? '' : `<span class="tag ${c.status === 'new' ? 'new' : 'gone'}">${c.status === 'new' ? '新設' : '廃止'}</span>`}</div>` +
+        `<p class="meta">適用曜日：${esc(c.wds.map((w) => WDN[w]).join(''))}　／　${c.status === 'abolished' ? '現行の適用日' : '適用日'}：${esc(c.dates)}（${c.days.length}日）</p>` +
         `<table><thead><tr><th style="width:14%">便名</th><th>区間</th><th style="width:13%">発</th><th style="width:13%">着</th><th style="width:30%">現行からの変更</th></tr></thead><tbody>${rows}</tbody></table>` +
-        (c.gone.length ? `<div class="gone">現行にあり、このダイヤコードで運休：${esc(c.gone.join('、'))}</div>` : '') +
         '</div>'
       );
     })

@@ -9,6 +9,9 @@ import {
   annexColor,
   effectiveLines,
   issueText,
+  lineLabel,
+  period,
+  routeKey,
   shortTime,
   table1Data,
 } from '../domain/reports/notice.ts';
@@ -83,6 +86,65 @@ function TBL(widths: number[], rows: string[], o: TblOpts = {}): string {
   );
 }
 
+/** （２）を従来の表(期間別)で書く。画面(noticeHtml.ts の tableHtml)と同じ内容。 */
+function tableMode(model: NoticeResult['model'], type: string): string[] {
+  const out: string[] = [];
+  const w = [900, 800, 800, 800, 1803, 900, 800, 800, 800, 1803];
+  const WT = w.reduce((a, b) => a + b, 0);
+  const tx = (t: string, i: number, o: { b?: boolean; fill?: string } = {}) =>
+    C(P(R(t, { sz: 17, b: o.b }), { jc: i % 5 === 4 ? 'left' : 'center' }), { w: w[i], fill: o.fill });
+  const cells = (v: string[], off: number, fill?: string): string[] => v.map((t, i) => tx(t, off + i, { fill }));
+  const fl = (f: { id: string; dep: string; arr: string } | null, id: string, label: string, off: number, fill?: string): string[] =>
+    cells(f ? [f.id, type, shortTime(f.dep), shortTime(f.arr), label] : [id, type, '-', '-', '-'], off, fill);
+  const idx = (r: { a: string; b: string }) => model.routes.findIndex((x) => routeKey(x) === routeKey(r));
+  for (const sec of model.sections) {
+    out.push(P(R(period(sec.start, sec.end), { b: true, sz: 19 }), { keep: true, ind: 210, before: 100, after: 30 }));
+    const rows: string[] = [
+      TR([C(P(R('運航路線（使用空港名で記載）', { b: true, sz: 17 }), { jc: 'center' }), { w: WT, span: 10, fill: 'F0F0F0' })], { head: true, split: false }),
+      TR(
+        [
+          C(P(R('現行', { b: true, sz: 17 }), { jc: 'center' }), { w: w.slice(0, 5).reduce((a, b) => a + b, 0), span: 5, fill: 'F0F0F0' }),
+          C(P(R('変更後', { b: true, sz: 17 }), { jc: 'center' }), { w: w.slice(5).reduce((a, b) => a + b, 0), span: 5, fill: 'F0F0F0' }),
+        ],
+        { head: true, split: false }
+      ),
+      TR(
+        ['便名', '型式', '発時刻', '着時刻', '備考', '便名', '型式', '発時刻', '着時刻', '備考'].map((t, i) => tx(t, i, { b: true, fill: 'F0F0F0' })),
+        { head: true, split: false }
+      ),
+    ];
+    let n = 0;
+    const groups = [...sec.rows.values()].sort((x, y) => idx(y.route) - idx(x.route) || (x.dir < y.dir ? -1 : 1));
+    for (const g of groups) {
+      if (!g.list.length) continue;
+      const r = model.routes[idx(g.route)];
+      const from = g.dir === 'fwd' ? r.na : r.nb;
+      const to = g.dir === 'fwd' ? r.nb : r.na;
+      rows.push(TR([C(P(R(`${from} ⇒ ${to}`, { b: true, sz: 17 }), { keep: true }), { w: WT, span: 10, fill: 'F7F7F7' })], { split: false }));
+      for (const row of g.list) {
+        n++;
+        const fill = row.same ? undefined : 'FFF6DA';
+        let left: string[];
+        let right: string[];
+        if (row.c && row.n) {
+          left = fl(row.c, row.id, lineLabel(row.c), 0, fill);
+          right = row.same ? cells([row.n.id, type, '変更なし', '変更なし', '変更なし'], 5, fill) : fl(row.n, row.id, lineLabel(row.n), 5, fill);
+        } else if (row.c) {
+          left = fl(row.c, row.id, lineLabel(row.c), 0, fill);
+          right = cells([row.id, type, '運休', '-', '-'], 5, fill);
+        } else {
+          left = fl(null, row.id, '', 0, fill);
+          right = fl(row.n, row.id, lineLabel(row.n!), 5, fill);
+        }
+        rows.push(TR([...left, ...right], { split: false }));
+      }
+    }
+    if (!n) rows.push(TR([C(P(R('該当なし', { sz: 17 }), { jc: 'center' }), { w: WT, span: 10 })]));
+    out.push(TBL(w, rows, { border: '777777', jc: 'center' }), P('', { line: 60 }));
+  }
+  return out;
+}
+
 function documentXml(settings: NoticeSettings, result: NoticeResult): string {
   const s = settings;
   const CW = 10206;
@@ -128,24 +190,26 @@ function documentXml(settings: NoticeSettings, result: NoticeResult): string {
   if (!t1.length) rows.push(TR([C(P(R('該当なし', { sz: 19 }), { jc: 'center' }), { w: CW, span: 4 })]));
   out.push(TBL(w1, rows, { border: '777777', jc: 'center' }));
   out.push(P(R('（２）発着日時及び使用航空機の型式'), { keep: true, ind: 210, before: 120, after: 30 }));
-  out.push(body(ANNEX_REF));
+  const useAnnex = s.mode === 'annex' && !!am && am.list.length > 0;
+  if (useAnnex) out.push(body(ANNEX_REF));
+  else out.push(...tableMode(model, s.acType || ''));
   out.push(P(R('３．実施予定日', { b: true }), { keep: true, before: 120, after: 30 }));
   for (const e of effectiveLines(model, s)) out.push(body(e));
   out.push(P(R('４．備考', { b: true }), { keep: true, before: 100, after: 30 }));
   for (const t of String(s.remark || '').split(/\r?\n/)) out.push(body(t));
   out.push(P(R('以上'), { jc: 'right', before: 120 }));
-  if (am && am.list.length) {
+  if (useAnnex && am) {
     const F = GOT;
     const H1 = (t: string) => P(R(t, { b: true, sz: 26, font: F, color: '1F3A5F' }), { pb: true, keep: true, bdrB: '1F3A5F', after: 80 });
     // ---- 別紙１ ----
     out.push(H1(`別紙１　運航カレンダー（${am.rangeFrom.replace(/-/g, '/')} ～ ${am.rangeTo.replace(/-/g, '/')}）`));
-    out.push(P(R('各日に適用するダイヤコードを示します。ダイヤコードごとの発着時刻は別紙２のとおりです。', { sz: 17, font: F, color: '555555' }), { after: 60 }));
+    out.push(P(R('各日に適用するダイヤコードを示します。現行と変更後でコードが違う日は「現行→変更後」で示します。ダイヤコードごとの発着時刻は別紙２のとおりです。', { sz: 17, font: F, color: '555555' }), { after: 60 }));
     out.push(
       P(
         am.list
           .map((c) => {
             const h = hexOf(annexColor(c.name));
-            return R(` ${c.name} `, { b: true, sz: 17, font: F, color: inkOn(h), fill: h }) + R(` ${c.days.length}日・${c.perDay}便/日    `, { sz: 16, font: F, color: '444444' });
+            return R(` ${c.name} `, { b: true, sz: 17, font: F, color: inkOn(h), fill: h }) + R(` ${c.status === 'new' ? '新設・' : c.status === 'abolished' ? '廃止・' : ''}${c.days.length}日・${c.perDay}便/日    `, { sz: 16, font: F, color: '444444' });
           })
           .join(''),
         { after: 100 }
@@ -174,8 +238,8 @@ function documentXml(settings: NoticeSettings, result: NoticeResult): string {
               const col = !d.inRange ? 'BBBBBB' : red ? 'C0392B' : d.wd === 6 ? '2F6DB5' : '222222';
               let chip: string;
               if (d.code) {
-                const h = hexOf(annexColor(d.code));
-                chip = P(R(` ${d.code} `, { b: true, sz: 14, font: F, color: inkOn(h), fill: h }), { jc: 'center' });
+                const h = hexOf(annexColor(d.colorCode));
+                chip = P(R(` ${d.code} `, { b: true, sz: d.code.length > 1 ? 11 : 14, font: F, color: inkOn(h), fill: h }), { jc: 'center' });
               } else chip = P('', { line: 140 });
               return C(P(R(String(d.d), { sz: 15, font: F, color: col })) + chip, { w: cw[i], fill: d.inRange ? undefined : 'FAFAFA', mar: 10, marX: 40, va: 'top' });
             }),
@@ -194,11 +258,11 @@ function documentXml(settings: NoticeSettings, result: NoticeResult): string {
     out.push(H1('別紙２　ダイヤコード別運航表'));
     out.push(P(R(`各ダイヤコードの1日の運航計画です。型式は ${s.acType || '—'}。`, { sz: 17, font: F, color: '555555' }), { after: 100 }));
     const w2 = [1400, 3300, 1300, 1300, 2906];
-    const TAG = { same: { f: 'FFFFFF', c: '777777', t: '変更なし' }, chg: { f: 'FFF1C9', c: '7A5200', t: '' }, new: { f: 'DFF1E4', c: '1D6B34', t: '新設' } };
+    const TAG = { same: { f: 'FFFFFF', c: '777777', t: '変更なし' }, chg: { f: 'FFF1C9', c: '7A5200', t: '' }, new: { f: 'DFF1E4', c: '1D6B34', t: '新設' }, gone: { f: 'F6DCDC', c: '7A1F1F', t: '廃止' } };
     for (const c of am.list) {
       const h = hexOf(annexColor(c.name));
-      out.push(P(R(` ${c.name} `, { b: true, sz: 22, font: F, color: inkOn(h), fill: h }) + R(`  ダイヤコード ${c.name}`, { b: true, sz: 22, font: F }) + R(`    ${c.rows.length}便/日`, { sz: 18, font: F, color: '555555' }), { keep: true, before: 200, after: 40 }));
-      out.push(P(R(`適用曜日：${c.wds.map((w) => WDN[w]).join('')}　／　適用日：${c.dates}（${c.days.length}日）　／　現行は${WDN[c.cmpWd]}曜日の運航計画と比較`, { sz: 15, font: F, color: '666666' }), { keep: true, after: 60 }));
+      out.push(P(R(` ${c.name} `, { b: true, sz: 22, font: F, color: inkOn(h), fill: h }) + R(`  ダイヤコード ${c.name}`, { b: true, sz: 22, font: F }) + R(`    ${c.perDay}便/日${c.status === 'new' ? '　新設' : c.status === 'abolished' ? '　廃止' : ''}`, { sz: 18, font: F, color: '555555' }), { keep: true, before: 200, after: 40 }));
+      out.push(P(R(`適用曜日：${c.wds.map((w) => WDN[w]).join('')}　／　${c.status === 'abolished' ? '現行の適用日' : '適用日'}：${c.dates}（${c.days.length}日）`, { sz: 15, font: F, color: '666666' }), { keep: true, after: 60 }));
       const rr = [
         TR(
           ['便名', '区間', '発', '着', '現行からの変更'].map((t, i) => C(P(R(t, { b: true, sz: 16, font: F }), { jc: i === 1 || i === 4 ? 'left' : 'center', keep: true }), { w: w2[i], fill: 'EEEEEE' })),
@@ -208,11 +272,11 @@ function documentXml(settings: NoticeSettings, result: NoticeResult): string {
       c.rows.forEach((r, ix) => {
         const f = r.f;
         const tg = TAG[r.kind];
-        const k = !(ix === c.rows.length - 1 && !c.gone.length);
+        const k = ix !== c.rows.length - 1;
         const col = r.kind === 'same' ? '777777' : '222222';
         const tagRun =
           r.kind === 'chg'
-            ? R(` 時刻変更（現行 ${shortTime(r.oldDep)}発） `, { sz: 15, font: F, color: tg.c, fill: tg.f, b: true })
+            ? R(` 変更（${r.note}） `, { sz: 15, font: F, color: tg.c, fill: tg.f, b: true })
             : R(` ${tg.t} `, { sz: 15, font: F, color: tg.c, fill: r.kind === 'same' ? undefined : tg.f, b: r.kind !== 'same' });
         rr.push(
           TR(
@@ -228,7 +292,6 @@ function documentXml(settings: NoticeSettings, result: NoticeResult): string {
         );
       });
       out.push(TBL(w2, rr, { border: 'BBBBBB', jc: 'center' }));
-      if (c.gone.length) out.push(P(R(`現行にあり、このダイヤコードで運休：${c.gone.join('、')}`, { sz: 15, font: F, color: '7A1F1F' }), { before: 40 }));
     }
   }
   const sect =

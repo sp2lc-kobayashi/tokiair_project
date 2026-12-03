@@ -119,6 +119,38 @@ test('この日だけ別コード(複製)にした日は、例外日(除外)と�
   assert.match(noticeHtml({ ...defaultNoticeSettings(), mode: 'table' }, result), /11\/4 除外/);
 });
 
+test('届出書の別紙: ダイヤコードごとに新設・廃止・変更を判定し、カレンダーは旧→新で示す', () => {
+  const { data, a, f1 } = setup();
+  const b = createDayCode(data, 'W2026', 'B', newId);
+  addFlight(data, b.id, { kind: 'regular', aircraftId: 'ac1', flightNumber: 'BV201', from: 'KIJ', to: 'OKD', dep: '09:00', arr: '10:35' }, newId);
+  data.weekRules = [];
+  addWeekRule(data, { seasonKey: 'W2026', start: '2026-10-25', end: '2026-11-14', weekdays: [0, 1, 2, 3, 4, 5, 6], dayCodeId: a.id }, newId);
+  addWeekRule(data, { seasonKey: 'W2026', start: '2026-11-15', end: '2026-12-30', weekdays: [0, 1, 2, 3, 4, 5, 6], dayCodeId: b.id }, newId);
+  const current = structuredClone(data);
+  // 変更後: A の BV101 を 10:30 に、BV102 を廃止して BV103 を新設。B は廃止、C を新設。
+  updateFlight(data, f1.id, { dep: '10:30', arr: '12:05' });
+  data.flights = data.flights.filter((f) => f.flightNumber !== 'BV102');
+  a.flightIds = a.flightIds.filter((id) => data.flights.some((f) => f.id === id));
+  addFlight(data, a.id, { kind: 'regular', aircraftId: 'ac1', flightNumber: 'BV103', from: 'OKD', to: 'KIJ', dep: '15:00', arr: '16:35' }, newId);
+  const c = createDayCode(data, 'W2026', 'C', newId);
+  addFlight(data, c.id, { kind: 'regular', aircraftId: 'ac1', flightNumber: 'BV301', from: 'KIJ', to: 'OKD', dep: '08:00', arr: '09:35' }, newId);
+  data.weekRules = [];
+  addWeekRule(data, { seasonKey: 'W2026', start: '2026-10-25', end: '2026-11-14', weekdays: [0, 1, 2, 3, 4, 5, 6], dayCodeId: a.id }, newId);
+  addWeekRule(data, { seasonKey: 'W2026', start: '2026-11-15', end: '2026-12-30', weekdays: [0, 1, 2, 3, 4, 5, 6], dayCodeId: c.id }, newId);
+  const annex = notice(current, data).annex!;
+  const sum = annex.list.map((x) => [x.name, x.status, x.rows.map((r) => `${r.f.id}:${r.kind}`).join(',')]);
+  assert.deepEqual(sum, [
+    ['A', 'both', 'BV101:chg,BV102:gone,BV103:new'],
+    ['B', 'abolished', 'BV201:gone'],
+    ['C', 'new', 'BV301:new'],
+  ]);
+  const a0 = annex.list[0].rows;
+  assert.equal(a0.find((r) => r.f.id === 'BV101')!.note, '現行 10:00発 11:35着');
+  const days = annex.months.flatMap((m) => m.days);
+  assert.equal(days.find((d) => d.iso === '2026-11-01')!.code, 'A');
+  assert.equal(days.find((d) => d.iso === '2026-11-20')!.code, 'B→C');
+});
+
 test('日付のまとめ表示', () => {
   assert.equal(compressDates(['2026-10-25', '2026-10-26', '2026-10-28']), '10/25〜10/26, 10/28');
 });

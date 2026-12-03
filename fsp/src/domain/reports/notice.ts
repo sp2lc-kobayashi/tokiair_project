@@ -318,15 +318,14 @@ export interface NoticeModel {
 export const routeKey = (r: { a: string; b: string }): string => `${r.a}>${r.b}`;
 
 export function compare(
-  base: BuiltLines,
-  segments: Array<{ start: DateString; end: DateString; built: BuiltLines }>,
+  segments: Array<{ start: DateString; end: DateString; built: BuiltLines; base: BuiltLines }>,
   settings: Pick<NoticeSettings, 'names' | 'routeOrder'>,
   airportNames: Record<string, string> = {}
 ): NoticeModel {
   const nameMap = parseNames(settings.names);
   const nm = (c: string): string => nameMap[c] || airportNames[c] || c;
   const warnings: string[] = [];
-  const allLines = [...base.lines, ...segments.flatMap((s) => s.built.lines)];
+  const allLines = segments.flatMap((s) => [...s.base.lines, ...s.built.lines]);
   const cnt: Record<string, number> = {};
   for (const l of allLines) {
     cnt[l.from] = (cnt[l.from] || 0) + 1;
@@ -351,6 +350,7 @@ export function compare(
   let changed = 0;
   const sections: NoticeSection[] = segments.map((seg) => {
     const rows = new Map<string, NoticeRowGroup>();
+    const base = seg.base;
     const ids = [...new Set([...base.lines, ...seg.built.lines].map((l) => l.id))];
     const push = (c: NoticeLine | null, n: NoticeLine | null, same: boolean) => {
       const r = routeOf((c ?? n)!);
@@ -490,28 +490,42 @@ export const ANNEX_REF =
   '運航日・発着時刻・使用航空機の型式は、別紙１（運航カレンダー）及び別紙２（ダイヤコード別運航表）のとおり。';
 
 // ---------- 別紙(カレンダー／ダイヤコード別運航表) ----------
+/** 便の比較結果。same: 変更なし / chg: 変更 / new: 新設 / gone: 廃止。 */
+export type AnnexKind = 'same' | 'chg' | 'new' | 'gone';
 export interface AnnexCode {
   name: string;
+  /** new: 変更後にだけある(新設) / abolished: 現行にだけある(廃止) / both: 新旧どちらにもある。 */
+  status: 'new' | 'abolished' | 'both';
+  /** 適用日。廃止のコードは現行の適用日。 */
   days: DateString[];
+  /** 1日の便数。廃止のコードは現行の便数。 */
   perDay: number;
   wds: number[];
-  /** 現行と比べる曜日。 */
-  cmpWd: number;
+  dates: string;
   rows: Array<{
     f: NoticeFlight;
     section: string;
-    kind: 'same' | 'chg' | 'new';
-    oldDep: string;
+    kind: AnnexKind;
+    /** 変更の内容('現行 7:35発')。kind が chg のときだけ。 */
+    note: string;
   }>;
-  gone: string[];
-  dates: string;
 }
 export interface AnnexMonth {
   y: number;
   m: number;
   pad: number;
   last: number;
-  days: Array<{ d: number; iso: DateString; wd: number; code: string; hol: boolean; inRange: boolean }>;
+  days: Array<{
+    d: number;
+    iso: DateString;
+    wd: number;
+    /** カレンダーに出すコード。新旧が同じなら 'A'、違えば 'A→B'(旧→新)。 */
+    code: string;
+    /** 色を決めるコード(新があれば新、なければ旧)。 */
+    colorCode: string;
+    hol: boolean;
+    inRange: boolean;
+  }>;
 }
 export interface AnnexModel {
   list: AnnexCode[];
@@ -521,53 +535,77 @@ export interface AnnexModel {
 }
 export const annexColor = (code: string): string => dayCodeColor(code);
 
-export function annexModel(days: NoticeDay[], base: BuiltLines, nm: (c: string) => string, rangeFrom: DateString, rangeTo: DateString): AnnexModel {
-  const codes = new Map<string, { name: string; days: DateString[]; sigs: Map<string, { n: number; fs: NoticeFlight[] }>; wd: Map<number, number> }>();
+interface CodeUse {
+  days: DateString[];
+  flights: NoticeFlight[];
+  wd: Map<number, number>;
+}
+const codeUses = (days: NoticeDay[]): Map<string, CodeUse> => {
+  const out = new Map<string, CodeUse>();
   for (const d of days) {
     const k = d.code || '—';
-    if (!codes.has(k)) codes.set(k, { name: k, days: [], sigs: new Map(), wd: new Map() });
-    const c = codes.get(k)!;
-    c.days.push(d.day);
-    const sg = sig(d.flights);
-    const e = c.sigs.get(sg) ?? { n: 0, fs: d.flights };
-    e.n++;
-    c.sigs.set(sg, e);
+    const u: CodeUse = out.get(k) ?? { days: [], flights: d.flights, wd: new Map() };
+    u.days.push(d.day);
     const wd = weekdayOf(d.day);
-    c.wd.set(wd, (c.wd.get(wd) || 0) + 1);
+    u.wd.set(wd, (u.wd.get(wd) || 0) + 1);
+    out.set(k, u);
   }
-  const byDay = new Map(days.map((d) => [d.day, d.code || '—']));
-  const list: AnnexCode[] = [...codes.values()]
-    .sort((a, b) => a.name.localeCompare(b.name, 'ja', { numeric: true }))
-    .map((c) => {
-      const rep = [...c.sigs.values()].sort((a, b) => b.n - a.n)[0].fs;
-      const cmpWd = [...c.wd.entries()].sort((a, b) => b[1] - a[1])[0][0];
-      const baseDay = base.lines.filter((l) => l.wds.has(cmpWd));
-      return {
-        name: c.name,
-        days: c.days,
-        perDay: rep.length,
-        wds: [...c.wd.keys()].sort((a, b) => WD_ORDER.indexOf(a) - WD_ORDER.indexOf(b)),
-        cmpWd,
-        rows: rep
-          .slice()
-          .sort((a, b) => (a.dep < b.dep ? -1 : a.dep > b.dep ? 1 : 0))
-          .map((f) => {
-            const same = baseDay.find((l) => l.id === f.id && l.dep === f.dep && l.arr === f.arr && l.from === f.from && l.to === f.to);
-            const old = baseDay.find((l) => l.id === f.id);
-            return {
-              f,
-              section: `${nm(f.from)} → ${nm(f.to)}`,
-              kind: same ? 'same' : old ? 'chg' : 'new',
-              oldDep: old ? old.dep : '',
-            };
-          }),
-        gone: baseDay
-          .filter((l) => !rep.some((f) => f.id === l.id))
-          .sort((a, b) => (a.dep < b.dep ? -1 : 1))
-          .map((l) => `${l.id}（${nm(l.from)}→${nm(l.to)} ${shortTime(l.dep)}）`),
-        dates: formatDates(c.days),
-      };
-    });
+  return out;
+};
+
+/**
+ * 別紙。ダイヤコードごとに現行と変更後を比べる。
+ * - 変更後にだけあるコードは「新設」、現行にだけあるコードは「廃止」。
+ * - 両方にあるコードは、便名で突き合わせる。両方にあれば(違いがあれば)「変更」、変更後だけは「新設」、現行だけは「廃止」。
+ * - カレンダーは、新旧で同じコードの日はそのコード、違う日は「旧→新」。
+ */
+export function annexModel(days: NoticeDay[], curDays: NoticeDay[], nm: (c: string) => string, rangeFrom: DateString, rangeTo: DateString): AnnexModel {
+  const now = codeUses(days);
+  const old = codeUses(curDays);
+  const sec = (f: NoticeFlight): string => `${nm(f.from)} → ${nm(f.to)}`;
+  const byDep = <T extends { f: NoticeFlight }>(rows: T[]): T[] => rows.slice().sort((x, y) => (x.f.dep < y.f.dep ? -1 : x.f.dep > y.f.dep ? 1 : 0));
+  const names = [...new Set([...now.keys(), ...old.keys()])].sort((a, b) => a.localeCompare(b, 'ja', { numeric: true }));
+  const list: AnnexCode[] = names.map((name) => {
+    const n = now.get(name);
+    const o = old.get(name);
+    const use = (n ?? o)!;
+    const wds = [...use.wd.keys()].sort((a, b) => WD_ORDER.indexOf(a) - WD_ORDER.indexOf(b));
+    let rows: AnnexCode['rows'];
+    if (n && !o) rows = n.flights.map((f) => ({ f, section: sec(f), kind: 'new' as const, note: '' }));
+    else if (o && !n) rows = o.flights.map((f) => ({ f, section: sec(f), kind: 'gone' as const, note: '' }));
+    else {
+      rows = [];
+      for (const f of n!.flights) {
+        const prev = o!.flights.find((x) => x.id === f.id);
+        if (!prev) rows.push({ f, section: sec(f), kind: 'new', note: '' });
+        else if (ident(prev) === ident(f)) rows.push({ f, section: sec(f), kind: 'same', note: '' });
+        else {
+          const parts = [prev.dep !== f.dep ? `${shortTime(prev.dep)}発` : '', prev.arr !== f.arr ? `${shortTime(prev.arr)}着` : '', prev.from !== f.from || prev.to !== f.to ? `${nm(prev.from)}→${nm(prev.to)}` : ''].filter(Boolean);
+          rows.push({ f, section: sec(f), kind: 'chg', note: `現行 ${parts.join(' ')}` });
+        }
+      }
+      for (const f of o!.flights) if (!n!.flights.some((x) => x.id === f.id)) rows.push({ f, section: sec(f), kind: 'gone', note: '' });
+    }
+    return {
+      name,
+      status: n && o ? 'both' : n ? 'new' : 'abolished',
+      days: use.days,
+      perDay: use.flights.length,
+      wds,
+      dates: formatDates(use.days),
+      rows: byDep(rows),
+    };
+  });
+  const newByDay = new Map(days.map((d) => [d.day, d.code || '—']));
+  const oldByDay = new Map(curDays.map((d) => [d.day, d.code || '—']));
+  const label = (iso: DateString): { code: string; colorCode: string } => {
+    const a = oldByDay.get(iso);
+    const b = newByDay.get(iso);
+    if (a && b) return { code: a === b ? b : `${a}→${b}`, colorCode: b };
+    if (b) return { code: `なし→${b}`, colorCode: b };
+    if (a) return { code: `${a}→なし`, colorCode: a };
+    return { code: '', colorCode: '' };
+  };
   const months: AnnexMonth[] = [];
   let y = Number(rangeFrom.slice(0, 4));
   let m = Number(rangeFrom.slice(5, 7));
@@ -579,7 +617,7 @@ export function annexModel(days: NoticeDay[], base: BuiltLines, nm: (c: string) 
     const ds: AnnexMonth['days'] = [];
     for (let d = 1; d <= last; d++) {
       const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-      ds.push({ d, iso, wd: (pad + d - 1) % 7, code: byDay.get(iso) ?? '', hol: !!holidayName(iso), inRange: iso >= rangeFrom && iso <= rangeTo });
+      ds.push({ d, iso, wd: (pad + d - 1) % 7, ...label(iso), hol: !!holidayName(iso), inRange: iso >= rangeFrom && iso <= rangeTo });
     }
     months.push({ y, m, pad, last, days: ds });
     m++;
@@ -613,19 +651,27 @@ export function buildNotice(
   const empty = '：この範囲に適用済みの運航日がありません。ダイヤの期間設定か、日付の範囲を確認してください。';
   if (!curDays.length) warnings.push(`現行（${ranges.current.from}〜${ranges.current.to}）${empty}`);
   if (!newDays.length) warnings.push(`変更後（${ranges.changed.from}〜${ranges.changed.to}）${empty}`);
-  const base = buildLines(curDays, false);
-  if (curDays.length && base.missing.length)
-    warnings.push(`現行：${base.missing.map((w) => WDN[w]).join('')}曜日に適用日がなく、運航なしとして扱っています。`);
-  const segments = segmentDays(newDays).map((sg) => ({ ...sg, built: buildLines(sg.days, true) }));
+  // 現行は、変更後の各区間と同じ日付の運航だけを取り出して比べる(期間の途中で現行が変わっていても、同じ時期どうしで比べる)。
+  const segments = segmentDays(newDays).map((sg) => ({
+    ...sg,
+    built: buildLines(sg.days, true),
+    base: buildLines(curDays.filter((d) => d.day >= sg.start && d.day <= sg.end), false),
+  }));
+  for (const sg of segments) {
+    const miss = sg.base.missing.filter((w) => !sg.built.missing.includes(w));
+    if (curDays.length && miss.length)
+      warnings.push(`${monthDay(sg.start)}〜${monthDay(sg.end)}：現行は${miss.map((w) => WDN[w]).join('')}曜日に運航がなく、運航なしとして扱っています。`);
+  }
   for (const sg of segments)
     if (sg.built.missing.length)
       warnings.push(`${monthDay(sg.start)}〜${monthDay(sg.end)}：${sg.built.missing.map((w) => WDN[w]).join('')}曜日は運航日がなく、運航なしとして扱っています。`);
   const airportNames = Object.fromEntries(changed.airports.concat(current.airports).map((a) => [a.code, a.name]));
-  const model = compare(base, segments, settings, airportNames);
+  const model = compare(segments, settings, airportNames);
   warnings.push(...new Set(model.warnings));
   if (ranges.current.from === ranges.changed.from && ranges.current.to === ranges.changed.to && JSON.stringify(curDays) === JSON.stringify(newDays))
     warnings.unshift('現行と変更後が同じ内容です。');
   else if (!model.changed && model.rowCount) warnings.push('現行と変更後に差異がありません（すべて「変更なし」になります）。');
-  const annex = newDays.length ? annexModel(newDays, base, model.nm, newDays[0].day, newDays.at(-1)!.day) : null;
+  const allDays = [...curDays, ...newDays].map((d) => d.day).sort();
+  const annex = allDays.length ? annexModel(newDays, curDays, model.nm, allDays[0], allDays.at(-1)!) : null;
   return { model, annex, segments: segments.map(({ start, end }) => ({ start, end })), warnings };
 }
