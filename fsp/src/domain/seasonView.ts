@@ -4,7 +4,7 @@
  */
 import { checkDay } from './checks.ts';
 import type { Issue } from './checks.ts';
-import { addDays, eachDate, weekdayOf } from './dates.ts';
+import { eachDate, weekdayOf } from './dates.ts';
 import { seatsOf } from './display.ts';
 import { holidayName } from './holidays.ts';
 import { flightsOfDayCode, resolveDay } from './resolve.ts';
@@ -56,10 +56,23 @@ export function seasonCalendar(data: ScheduleData, season: Season): CalendarDay[
   const cache = new Map<string, { issues: Issue[]; totals: DayTotals; charters: Flight[] }>();
   const aircraftById = new Map(data.aircraft.map((a) => [a.id, a]));
 
+  // 機材ごとの「直近に運航した日の最終便」。運航のない日をはさんでも引き継ぐ(中部で1日泊まる運行など)。
+  // シーズンの初日は、前のシーズンのダイヤを見ないので空から始める。
+  const lastFlightOf = new Map<string, Flight>();
+
   return eachDate(season.start, season.end).map((date) => {
     const resolution = resolveDay(data, date);
-    // 前日の運航(シーズンの初日は、前のシーズンのダイヤを見ない)。
-    const previousCode = date > season.start ? resolveDay(data, addDays(date, -1))?.dayCode : undefined;
+    const previousFlights = [...lastFlightOf.values()];
+    const previousKey = previousFlights.map((f) => `${f.aircraftId}:${f.id}`).sort().join(',');
+    if (resolution) {
+      const lastOfDay = new Map<string, Flight>();
+      for (const f of flightsOfDayCode(data, resolution.dayCode)) {
+        if (!f.aircraftId) continue;
+        const last = lastOfDay.get(f.aircraftId);
+        if (!last || toMinutes(f.dep) >= toMinutes(last.dep)) lastOfDay.set(f.aircraftId, f);
+      }
+      for (const [id, f] of lastOfDay) lastFlightOf.set(id, f);
+    }
     const events = data.events.filter((e) => e.start <= date && date <= e.end);
     let issues: Issue[] = [];
     let totals = emptyTotals();
@@ -67,7 +80,7 @@ export function seasonCalendar(data: ScheduleData, season: Season): CalendarDay[
     if (resolution) {
       const { dayCode } = resolution;
       const blocking = events.filter((e) => e.blocksAircraft);
-      const key = `${dayCode.id}|${previousCode?.id ?? ''}|${blocking.map((e) => e.id).join(',')}`;
+      const key = `${dayCode.id}|${previousKey}|${blocking.map((e) => e.id).join(',')}`;
       let entry = cache.get(key);
       if (!entry) {
         const flights = flightsOfDayCode(data, dayCode);
@@ -82,7 +95,7 @@ export function seasonCalendar(data: ScheduleData, season: Season): CalendarDay[
           else dayTotals.seats += seats;
         }
         entry = {
-          issues: checkDay(flights, dayCode, date, { airports: data.airports, aircraft: data.aircraft, events: blocking, minTurnMinutes: data.turnSettings.minMinutes, previousDayFlights: previousCode ? flightsOfDayCode(data, previousCode) : undefined }),
+          issues: checkDay(flights, dayCode, date, { airports: data.airports, aircraft: data.aircraft, events: blocking, minTurnMinutes: data.turnSettings.minMinutes, previousDayFlights: previousFlights }),
           totals: dayTotals,
           charters: flights.filter((f) => f.kind === 'charter'),
         };
