@@ -33,6 +33,15 @@ test('到着が出発以前 / 出発・到着空港が同じ', () => {
   assert.match(messages(run([flight('a', 'KIJ', 'KIJ', '10:00', '11:00')]))[0], /出発・到着空港が同じ/);
 });
 
+test('同じダイヤコードに同じ便名が複数あるとエラー(違うダイヤコードどうしなら問題ない)', () => {
+  const dup = { ...flight('b', 'OKD', 'KIJ', '12:30', '14:00'), flightNumber: 'A' };
+  const issues = run([flight('a', 'KIJ', 'OKD', '10:00', '11:35'), dup]);
+  assert.deepEqual(messages(issues), ['error:A：同じダイヤコードに同じ便名が2便あります。便名は重複しないようにしてください。']);
+  assert.deepEqual(issues[0].flightIds, ['a', 'b']);
+  // 1日に運航するのは1つのダイヤコードの便だけなので、別のダイヤコードの同じ便名は互いに見られない
+  assert.deepEqual(run([flight('a', 'KIJ', 'OKD', '10:00', '11:35')]), []);
+});
+
 test('同じ機材の運航時間の重複', () => {
   const issues = run([flight('a', 'KIJ', 'OKD', '10:00', '11:35'), flight('b', 'KIJ', 'OKD', '11:00', '12:35')]);
   assert.ok(messages(issues).some((m) => m.includes('A と B の運航時間が重複')));

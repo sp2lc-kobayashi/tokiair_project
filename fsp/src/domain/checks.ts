@@ -139,6 +139,21 @@ const arrivalNotAfterDeparture: Check = ({ flights }) =>
 const sameAirport: Check = ({ flights }) =>
   flights.filter((f) => f.from === f.to).map((f) => error(`${f.flightNumber}：出発・到着空港が同じです。`, [f.id]));
 
+/**
+ * 【エラー】同じダイヤコードの中に、同じ便名の便が複数ある(便名は、ダイヤコードの中で一意にする)。
+ * 違うダイヤコードに同じ便名があるのは問題ない。ここでは、1つのダイヤコードの便だけを見る。
+ */
+const duplicateFlightNumber: Check = ({ flights }) => {
+  const byNumber = new Map<string, Flight[]>();
+  for (const f of flights) {
+    const key = f.flightNumber.trim();
+    if (key) byNumber.set(key, [...(byNumber.get(key) ?? []), f]);
+  }
+  return [...byNumber]
+    .filter(([, list]) => list.length > 1)
+    .map(([number, list]) => error(`${number}：同じダイヤコードに同じ便名が${list.length}便あります。便名は重複しないようにしてください。`, list.map((f) => f.id)));
+};
+
 // ---- 同じ機材の、前後の便の関係 ----
 
 /** 【エラー】同じ機材に割り当てた便の運航時間(出発〜到着)が重なっている。 */
@@ -241,6 +256,7 @@ export const CHECKS: ReadonlyArray<Check> = [
   aircraftUnassigned,
   arrivalNotAfterDeparture,
   sameAirport,
+  duplicateFlightNumber,
   aircraftOverlap,
   routeDisconnected,
   turnBelowMinimum,
