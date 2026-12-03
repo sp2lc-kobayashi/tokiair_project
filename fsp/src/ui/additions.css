@@ -19,33 +19,19 @@
 }
 
 #plan-sidebar .sidebar-nav .nav-item {
-
   display: flex;
-
   flex-direction: column;
-
   align-items: flex-start;
-
   gap: 2px;
-
   width: 100%;
-
   min-height: 0;
-
   padding: 9px 12px;
-
   border: 0 !important;
-
   border-radius: 8px;
-
   background: transparent !important;
-
   color: #dfe6f2 !important;
-
   text-align: left;
-
   box-shadow: none !important;
-
 }
 
 #plan-sidebar .sidebar-nav .nav-item:hover {
@@ -85,21 +71,14 @@
 /* ---- ヘッダー: 年・シーズンの選択と、共有した版 ---- */
 
 header.editing-header .header-season-year {
-
   margin: 0 6px 0 10px;
-
   padding: 4px 8px;
-
 }
 
 header.editing-header .header-season-buttons {
-
   display: inline-flex;
-
   gap: 6px;
-
   margin: 0 6px 0 0;
-
 }
 
 /* 旧画面のシーズンボタンは暗いサイドバー用なので、明るいヘッダー用に色だけ合わせる。 */
@@ -990,4 +969,68 @@ header.review-header {
   background: #e2edf8;
   color: #234f7a;
   cursor: default;
+}
+
+/* ---- 運航カレンダーの大きさ(手で調整する値はここだけ) ---- */
+#main-operation-calendar {
+  --cal-select-scale: 1.15; /* 選択した日の拡大率(1.1〜1.2) */
+  --cal-title-size: 14px; /* YYYY年MM月 */
+  --cal-title-unit-size: 11px; /* 「年」「月」 */
+  --cal-total-size: 12px; /* ○便／○○席 */
+  --cal-head-size: 11px; /* 曜日 */
+  --cal-date-size: 12px; /* 日付の数字 */
+  --cal-holiday-size: 8px; /* 祝日名 */
+  --cal-letter-size: 10px; /* ダイヤの記号(A,B…) */
+  --cal-charter-mark-size: 10px; /* チャーターの✈ */
+  --cal-issue-size: 9px; /* !件数 */
+}
+#main-operation-calendar .calendar-month-card h3 {
+  font-size: var(--cal-title-size);
+  line-height: 18px;
+}
+#main-operation-calendar .calendar-month-card h3 span {
+  font-size: var(--cal-title-unit-size);
+}
+#main-operation-calendar .calendar-month-card h3 .calendar-month-count,
+#main-operation-calendar .calendar-month-card h3 .calendar-month-seats {
+  font-size: var(--cal-total-size);
+}
+#main-operation-calendar .cal-head {
+  font-size: var(--cal-head-size);
+  line-height: 14px;
+}
+#main-operation-calendar .cal-day b {
+  font-size: var(--cal-date-size);
+  line-height: 13px;
+}
+#main-operation-calendar .cal-day .cal-holiday {
+  font-size: var(--cal-holiday-size);
+  line-height: 10px;
+  min-height: 10px;
+  margin-bottom: 13px;
+}
+#main-operation-calendar .cal-applied-name .cal-letter {
+  font-size: var(--cal-letter-size);
+  height: 12px;
+  line-height: 12px;
+}
+#main-operation-calendar .calendar-charter-mark {
+  font-size: var(--cal-charter-mark-size);
+  line-height: 12px;
+}
+#main-operation-calendar .calendar-issue-dot {
+  font-size: var(--cal-issue-size);
+}
+#main-operation-calendar .cal-day.selected b {
+  font-size: var(--cal-date-size);
+  width: 17px;
+  height: 17px;
+  line-height: 17px;
+  margin: -2px 0; /* 13px(行の高さ)に合わせ、丸を付けても高さを変えない */
+}
+/* 選んだ日を周りの日の上に少し大きく重ねる */
+#main-operation-calendar .cal-day.selected {
+  transform: scale(var(--cal-select-scale));
+  z-index: 3;
+  box-shadow: 0 2px 8px #0003;
 }
