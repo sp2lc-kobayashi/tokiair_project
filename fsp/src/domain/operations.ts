@@ -7,7 +7,7 @@ import { eachDate, isValidDate, weekdayOf } from './dates.ts';
 import { resolveDay } from './resolve.ts';
 import { createSeason, seasonKey } from './season.ts';
 import { TIME_PATTERN } from './time.ts';
-import { arrivalTime, parseBlock } from './time.ts';
+import { arrivalTime, parseBlock, toClock, toMinutes } from './time.ts';
 import type {
   Aircraft,
   DateString,
@@ -199,6 +199,37 @@ export function updateFlight(data: ScheduleData, flightId: Id, patch: Partial<Om
     next.flightNumber = patch.flightNumber.normalize('NFKC').trim().toUpperCase();
   validateFlight(data, next);
   Object.assign(flight, next);
+}
+
+export interface FlightMove {
+  /** 出発・到着をずらす分数(ブロックタイムは保つ)。 */
+  minutes?: number;
+  /** すべての便をこの機材にする(null は未割り当て)。 */
+  aircraftId?: Id | null;
+  /** 各便を、機材の並び(最後は未割り当て)の中で、この行数だけ上下に移す。 */
+  aircraftStep?: number;
+}
+
+/** 複数の便をまとめて動かす。1便でも動かせなければ例外を投げ、どの便も変更しない。 */
+export function moveFlights(data: ScheduleData, flightIds: Id[], move: FlightMove): void {
+  const rows: (Id | null)[] = [...data.aircraft.map((a) => a.id), null];
+  const changes = flightIds.map((id) => {
+    const flight = find(data.flights, id, '便');
+    const dep = toMinutes(flight.dep) + (move.minutes ?? 0);
+    const arr = toMinutes(flight.arr) + (move.minutes ?? 0);
+    if (dep < 0 || arr >= 1440) throw new Error('すべての便が同日内に収まる時刻にしてください。');
+    let aircraftId = move.aircraftId === undefined ? flight.aircraftId : move.aircraftId;
+    if (move.aircraftStep) {
+      const index = rows.indexOf(aircraftId ?? null) + move.aircraftStep;
+      if (index < 0 || index >= rows.length)
+        throw new Error('選択したすべての便を移動できる機材の行がありません。');
+      aircraftId = rows[index];
+    }
+    const next = { ...flight, dep: toClock(dep), arr: toClock(arr), aircraftId };
+    validateFlight(data, next);
+    return { flight, next };
+  });
+  for (const { flight, next } of changes) Object.assign(flight, next);
 }
 
 /**

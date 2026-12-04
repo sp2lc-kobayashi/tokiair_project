@@ -8,7 +8,7 @@ import type { Id, ScheduleData } from '../domain/types.ts';
 import type { ScheduleStore } from './scheduleStore.ts';
 import type { ReviewPageId } from '../ui/review/registry.ts';
 
-export type PageId = 'schedule' | 'aog' | 'review' | 'versions' | 'settings' | 'backup';
+export type PageId = 'schedule' | 'aog' | 'review' | 'versions' | 'settings' | 'help' | 'backup';
 
 /** 一覧で選び、カレンダーで該当日を強調する対象。 */
 export type Highlight =

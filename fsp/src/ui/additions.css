@@ -1044,3 +1044,64 @@ header.review-header {
     0 0 0 1px #8497b0,
     0 3px 10px #0004;
 }
+
+/* 矢印キーを受けるためにタイムラインへフォーカスを移すので、枠線は出さない(選んだ便はバーの枠で分かる)。 */
+#timeline:focus {
+  outline: none;
+}
+
+/* ---- 使い方 ---- */
+.help-page > .panel {
+  margin-bottom: 18px;
+  scroll-margin-top: 12px;
+}
+.help-page h3 {
+  margin: 18px 0 6px;
+  font-size: 13px;
+}
+.help-toc {
+  flex-wrap: wrap;
+}
+.help-steps,
+.help-tips {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.help-steps {
+  padding-left: 22px;
+}
+.help-steps li + li {
+  margin-top: 8px;
+}
+.help-steps strong,
+.help-tips strong {
+  display: block;
+}
+.help-tips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+.help-tips li {
+  padding: 10px 12px;
+  border: 1px solid #dce1e9;
+  border-radius: 8px;
+}
+.help-table {
+  width: 100%;
+  table-layout: fixed;
+}
+.help-table th,
+.help-table td {
+  white-space: normal;
+  text-align: left;
+  vertical-align: top;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.help-table th {
+  width: 28%;
+}

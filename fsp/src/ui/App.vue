@@ -14,6 +14,7 @@ import BackupPage from './pages/BackupPage.vue';
 import PendingPage from './pages/PendingPage.vue';
 import VersionsPage from './pages/VersionsPage.vue';
 import ReviewPage from './pages/ReviewPage.vue';
+import HelpPage from './pages/HelpPage.vue';
 
 const props = defineProps<{ migration: MigrationReport | null }>();
 const { ui, store, toastMessage } = useApp();
@@ -24,6 +25,7 @@ const pages: Array<{ id: PageId; label: string; description: string }> = [
   { id: 'versions', label: '版管理', description: '版の作成・一覧・差分' },
   { id: 'review', label: '確認・出力', description: '統合スケジュール・各種データ・届出・Excel' },
   { id: 'settings', label: '設定', description: '空港・便名・機材・座席数' },
+  { id: 'help', label: '使い方', description: '手順と便利な操作' },
   { id: 'backup', label: 'バックアップ', description: 'ダウンロードと復元' },
 ];
 
@@ -85,6 +87,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
   </SchedulePage>
   <SettingsPage v-else-if="ui.page === 'settings'" />
   <BackupPage v-else-if="ui.page === 'backup'" />
+  <HelpPage v-else-if="ui.page === 'help'" />
   <ReviewPage v-else-if="ui.page === 'review'" />
   <VersionsPage v-else-if="ui.page === 'versions'" />
   <PendingPage v-else :page="ui.page" />

@@ -24,6 +24,7 @@ import {
   duplicateDayCode,
   ensureSeason,
   isolateDay,
+  moveFlights,
   setCalendarEntry,
   updateFlight,
 } from './operations.ts';
@@ -223,4 +224,22 @@ test('便名を変えると、便名登録の内容(路線・ブロックタイ�
   updateFlight(data, onlyA.id, { dep: '20:00', arr: '21:00' });
   assert.throws(() => renameFlight(data, onlyA.id, 'BV9'), /翌日/);
   assert.equal(data.flights.find((x) => x.id === onlyA.id)!.flightNumber, 'CHT20261124A');
+});
+
+test('複数の便をまとめて動かすと、ブロックタイムを保って時刻と機材が変わる', () => {
+  const { data, shared, onlyA } = setup();
+  moveFlights(data, [shared.id, onlyA.id], { minutes: 15 });
+  assert.deepEqual([shared.dep, shared.arr, onlyA.dep, onlyA.arr], ['10:15', '11:50', '12:15', '13:55']);
+  moveFlights(data, [shared.id, onlyA.id], { aircraftStep: 1 });
+  assert.deepEqual([shared.aircraftId, onlyA.aircraftId], [null, null]);
+  moveFlights(data, [shared.id, onlyA.id], { aircraftId: 'ac1' });
+  assert.deepEqual([shared.aircraftId, onlyA.aircraftId], ['ac1', 'ac1']);
+});
+
+test('1便でも動かせなければ、どの便も変更しない', () => {
+  const { data, shared, onlyA } = setup();
+  const before = JSON.stringify(data.flights);
+  assert.throws(() => moveFlights(data, [shared.id, onlyA.id], { minutes: 11 * 60 }), /同日内/);
+  assert.throws(() => moveFlights(data, [shared.id, onlyA.id], { aircraftStep: -1 }), /機材の行/);
+  assert.equal(JSON.stringify(data.flights), before);
 });
