@@ -1,0 +1,30 @@
+/* 適用期間の調整スタイル。
+   元の<style>ブロック #031
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+.period-issues .accepted-issue {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #edf6f0;
+  border-left-color: #398555;
+  color: #496555;
+}
+.accepted-issue-badge {
+  font-size: 10px;
+  font-weight: 700;
+  color: #287443;
+  white-space: nowrap;
+}
+.accepted-issue > span:nth-child(2) {
+  flex: 1;
+}
+.accepted-issue button {
+  font-size: 10px;
+  padding: 3px 7px;
+  min-height: 24px;
+  white-space: nowrap;
+  color: #526b5d;
+  border-color: #b8cfbf;
+  background: #fff;
+}

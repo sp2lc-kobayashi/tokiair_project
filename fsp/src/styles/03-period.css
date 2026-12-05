@@ -1,0 +1,10 @@
+/* 適用期間の調整スタイル。
+   元の<style>ブロック #004
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+.period-issues .issue {
+  margin: 5px 0 0;
+}
+.period-issues .good {
+  display: none;
+}

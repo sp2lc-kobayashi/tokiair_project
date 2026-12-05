@@ -1,0 +1,124 @@
+/* ヘッダーの調整スタイル。
+   元の<style>ブロック #011〜#016
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+header.editing-header > .header-date-controls {
+  grid-template-columns: 27px 124px 27px 48px 170px;
+  flex: 0 0 420px;
+  width: 420px;
+  min-width: 420px;
+  max-width: 420px;
+  gap: 6px;
+}
+header .header-date-controls #date {
+  width: 124px;
+  font-size: 12px;
+}
+header .header-date-controls #prev,
+header .header-date-controls #next {
+  width: 27px;
+}
+header .header-date-controls #weekday {
+  width: 48px;
+  font-size: 11px;
+}
+header .header-date-controls .season-totals {
+  grid-column: 5;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 9px;
+  border-left: 1px solid #d8dfeb;
+  font-size: 10px;
+  color: #6c7b91;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+.season-totals b {
+  color: #243b59;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  margin-left: 5px;
+}
+header.editing-header #active-plan-name {
+  font-size: 13px !important;
+}
+header .header-plan-code {
+  font-size: 14px !important;
+}
+
+header.editing-header #editing-range {
+  font-size: 11px !important;
+  line-height: 1.4;
+  padding: 3px 7px !important;
+  border-radius: 4px;
+  letter-spacing: 0;
+  min-height: 0;
+}
+
+header.editing-header .header-plan-code {
+  font-size: 19px !important;
+  line-height: 1.2;
+  min-width: 38px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  box-shadow: 0 2px 5px #243b591a;
+}
+@media (max-width: 550px) {
+  header.editing-header .header-plan-code {
+    font-size: 17px !important;
+    padding: 5px 10px;
+  }
+}
+
+header.editing-header > .header-date-controls {
+  grid-template-columns: 170px 29px 139px 29px 58px;
+  flex: 0 0 449px;
+  width: 449px;
+  min-width: 449px;
+  max-width: 449px;
+}
+header .header-date-controls .season-totals {
+  grid-column: 1;
+  grid-row: 1;
+  border-left: 0;
+  border-right: 1px solid #d8dfeb;
+  padding-left: 0;
+  padding-right: 10px;
+  margin-right: 4px;
+}
+header .header-date-controls #prev {
+  grid-column: 2;
+  width: 29px;
+}
+header .header-date-controls #date {
+  grid-column: 3;
+  width: 139px;
+  font-size: 14px;
+}
+header .header-date-controls #next {
+  grid-column: 4;
+  width: 29px;
+}
+header .header-date-controls #weekday {
+  grid-column: 5;
+  width: 58px;
+  font-size: 12px;
+}
+
+header .season-totals .season-issue-total.issues-clear,
+header .season-totals .season-issue-total.issues-clear b {
+  color: #23834a;
+}
+header .season-totals .season-issue-total.issues-present,
+header .season-totals .season-issue-total.issues-present b {
+  color: #c81827;
+}
+
+header .season-totals .season-issue-total.issues-clear,
+header .season-totals .season-issue-total.issues-present {
+  color: #6c7b91;
+}

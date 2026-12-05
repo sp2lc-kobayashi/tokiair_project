@@ -1,0 +1,24 @@
+/* 個別部品(統計・ダイアログ・ページ配置)の調整スタイル。
+   元の<style>ブロック #060
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+.aircraft-change-range {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 5px 0;
+  font-size: 11px;
+}
+.aircraft-change-range input {
+  font-size: 12px;
+  padding: 4px;
+  width: 130px;
+}
+.aircraft-change-range button,
+#aircraft-change-add-range {
+  font-size: 11px;
+  padding: 4px 7px;
+}
+#aircraft-change-ranges {
+  margin-bottom: 6px;
+}

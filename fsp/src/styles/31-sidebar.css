@@ -1,0 +1,48 @@
+/* サイドバーの調整スタイル。
+   元の<style>ブロック #051〜#052
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#plan-sidebar .sidebar-planning-menu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 12px;
+}
+#plan-sidebar .sidebar-planning-menu button {
+  margin: 0 !important;
+  min-height: 36px;
+  width: 100%;
+  padding: 7px 3px;
+  font-size: 12px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+#plan-sidebar .sidebar-planning-menu #integrated-open {
+  background: #e7eef8;
+  color: #203d65;
+  border: 1px solid #b7c8df;
+}
+#plan-sidebar .sidebar-planning-menu #events-open {
+  background: #e9f3ee;
+  color: #245d44;
+  border: 1px solid #b6d5c3;
+}
+
+#plan-sidebar .sidebar-planning-menu .sidebar-settings-footer {
+  position: static;
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+#plan-sidebar .sidebar-planning-menu .sidebar-settings-footer #settings-open {
+  margin: 0;
+  width: 100%;
+  min-height: 32px;
+  padding: 5px 8px;
+  color: #203d65;
+  background: #fff;
+  border: 1px solid #b7c8df;
+  font-size: 12px;
+  border-radius: 6px;
+}

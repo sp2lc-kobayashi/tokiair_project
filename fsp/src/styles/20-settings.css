@@ -1,0 +1,179 @@
+/* 設定ページの調整スタイル。
+   元の<style>ブロック #033〜#035
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#settings-page .settings-fold {
+  margin: 10px 0;
+  border: 1px solid #d9e1ec;
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+#settings-page .settings-fold > summary {
+  cursor: pointer;
+  padding: 11px 14px;
+  font-size: 13px;
+  font-weight: 650;
+  color: #29415e;
+  background: #f1f5fa;
+  user-select: none;
+}
+#settings-page .settings-fold > summary:hover {
+  background: #e7eef7;
+}
+#settings-page .settings-fold > .panel {
+  border: 0;
+  margin: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+#settings-page .settings-fold > .new-flight-airport-settings,
+#settings-page .settings-fold > .constraint-section,
+#settings-page .settings-fold > .settings {
+  margin: 0;
+  padding: 12px 14px;
+  border: 0;
+}
+#settings-page .settings-fold > .new-flight-airport-settings > h3,
+#settings-page .settings-fold > .panel > .panel-title h2,
+#settings-page .settings-fold > .panel > h2 {
+  display: none;
+}
+#settings-page .settings-fold > .constraint-section > .panel-title h3 {
+  visibility: hidden;
+}
+
+.new-flight-airport-settings[hidden] {
+  display: none !important;
+}
+.airport-choice-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.airport-choice-columns h3 {
+  font-size: 13px;
+}
+.airport-choice-list {
+  margin-top: 10px;
+}
+.airport-choice-list > div {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 6px;
+  border-bottom: 1px solid #e4e9f1;
+  font-size: 12px;
+}
+.airport-choice-list button {
+  margin-left: auto;
+  padding: 1px 7px;
+  min-height: 23px;
+}
+@media (max-width: 650px) {
+  .airport-choice-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.japan-airport-catalog {
+  margin: 12px 0 20px;
+}
+.japan-airport-catalog > .actions {
+  margin-bottom: 10px;
+}
+.japan-airport-catalog #japan-airport-search {
+  width: min(380px, 100%);
+}
+#japan-airport-count {
+  font-size: 11px;
+  color: #708098;
+}
+.japan-airport-layout {
+  display: grid;
+  grid-template-columns: minmax(230px, 1fr) minmax(300px, 1.5fr);
+  gap: 15px;
+}
+.japan-airport-list {
+  max-height: 330px;
+  overflow: auto;
+  border: 1px solid #dde4ed;
+  border-radius: 6px;
+}
+.japan-airport-row {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #edf0f5;
+  border-radius: 0;
+  padding: 8px;
+  text-align: left;
+  font-size: 12px;
+  background: #fff;
+  color: #2b405c;
+}
+.japan-airport-row b {
+  width: 33px;
+  font-size: 11px;
+  color: #45658c;
+}
+.japan-airport-row small {
+  margin-left: auto;
+  font-size: 9px;
+  color: #358052;
+}
+.japan-airport-row.selected {
+  background: #eaf1fb;
+  box-shadow: inset 3px 0 #3e6ca4;
+}
+#japan-airport-detail {
+  padding: 12px 16px;
+  background: #f7f9fc;
+  border: 1px solid #dce4ef;
+  border-radius: 6px;
+}
+#japan-airport-detail h3 {
+  font-size: 16px;
+  margin: 0 0 12px;
+}
+#japan-airport-detail h3 small {
+  font-size: 11px;
+  color: #6b7f9a;
+}
+#japan-airport-detail dl {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+#japan-airport-detail dt {
+  font-size: 10px;
+  color: #7b889b;
+  margin-top: 8px;
+}
+#japan-airport-detail dd {
+  margin: 0;
+  color: #2e425e;
+  white-space: pre-line;
+}
+#japan-airport-detail .airport-hours {
+  font-weight: 650;
+}
+#japan-airport-detail .airport-source {
+  font-size: 10px;
+  color: #7a889b;
+  margin: 14px 0;
+}
+#japan-airport-detail .airport-source a {
+  color: #356ba6;
+}
+#japan-airport-detail .actions {
+  gap: 7px;
+  flex-wrap: wrap;
+}
+@media (max-width: 800px) {
+  .japan-airport-layout {
+    grid-template-columns: 1fr;
+  }
+}

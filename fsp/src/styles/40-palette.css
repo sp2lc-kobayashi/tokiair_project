@@ -1,0 +1,75 @@
+/* ダイヤパレットの調整スタイル。
+   元の<style>ブロック #063〜#066
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#palette-page .panel-title:has(.palette-history) {
+  justify-content: flex-start;
+  gap: 12px;
+}
+#palette-page .palette-history {
+  display: inline-flex;
+  gap: 5px;
+}
+#palette-page .palette-history button {
+  min-width: 32px;
+  height: 30px;
+  font-size: 20px;
+  padding: 0 5px;
+}
+#palette-summary {
+  margin-left: auto;
+  font-size: 12px;
+}
+
+body.palette-mode #planner-content,
+body.palette-mode #issues,
+body.palette-mode header.editing-header {
+  display: none !important;
+}
+body.palette-mode #palette-page {
+  display: block;
+}
+
+#palette-memo {
+  width: min(420px, 45vw);
+  min-width: 180px;
+  height: 32px;
+  padding: 5px 10px;
+  font-size: 13px;
+  border: 1px solid #c8d5e6;
+  background: #fff;
+  color: #20334f;
+  border-radius: 5px;
+}
+#palette-memo::placeholder {
+  color: #8997ab;
+}
+
+.saved-palette-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+.saved-palette-row > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.saved-palette-row strong {
+  font-size: 13px;
+}
+.saved-palette-row span {
+  font-size: 11px;
+  color: #6a7b91;
+}
+.saved-palette-memo {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#palette-save-status {
+  font-size: 11px;
+}

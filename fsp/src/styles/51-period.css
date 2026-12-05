@@ -1,0 +1,103 @@
+/* 適用期間の調整スタイル。
+   元の<style>ブロック #088〜#089
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+.range-weekday-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 10px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.range-weekday-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.range-weekday-controls input {
+  width: 13px !important;
+  height: 13px !important;
+  min-height: 0 !important;
+  margin: 0;
+  padding: 0 !important;
+}
+.extra-period-range {
+  flex-wrap: wrap;
+}
+
+/* Share the same six columns across every application-range row. */
+main .period-panel .primary-period-range,
+main .period-panel .extra-period-range {
+  display: grid !important;
+  grid-template-columns: 66px 117px 10px 117px 36px minmax(300px, 1fr);
+  align-items: center;
+  gap: 4px 6px;
+  width: 100%;
+  box-sizing: border-box;
+}
+main .period-panel .primary-range-date {
+  display: block;
+  margin: 0;
+  width: 117px;
+}
+main .period-panel .primary-range-date input,
+main .period-panel .extra-period-range > input[type='date'] {
+  box-sizing: border-box;
+  width: 117px;
+  height: 26px;
+  min-height: 26px;
+  margin: 0;
+  padding: 3px 5px;
+}
+main .period-panel .period-range-separator,
+main .period-panel .extra-period-range > span:nth-child(3) {
+  text-align: center;
+}
+main .period-panel #period-remove-first,
+main .period-panel .extra-period-range > button {
+  box-sizing: border-box;
+  width: 36px;
+  height: 25px;
+  min-height: 25px;
+  padding: 3px 0;
+  margin: 0;
+  font-size: 10px;
+}
+main .period-panel .period-inline-controls,
+main .period-panel .range-weekday-controls {
+  grid-column: 6;
+  margin: 0 !important;
+  gap: 6px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+main .period-panel .period-inline-controls > span:first-child,
+main .period-panel .range-weekday-controls > span:first-child {
+  display: inline-block;
+  width: 48px;
+  flex: 0 0 48px;
+  white-space: nowrap;
+}
+main .period-panel #period-weekdays {
+  gap: 6px;
+}
+main .period-panel #period-weekdays label,
+main .period-panel .range-weekday-controls label {
+  box-sizing: border-box;
+  width: 27px;
+  flex: 0 0 27px;
+  gap: 2px;
+  margin: 0 !important;
+}
+@media (max-width: 1000px) {
+  main .period-panel .primary-period-range,
+  main .period-panel .extra-period-range {
+    grid-template-columns: 66px 117px 10px 117px 36px;
+  }
+  main .period-panel .period-inline-controls,
+  main .period-panel .range-weekday-controls {
+    grid-column: 1/-1;
+    margin-left: 0 !important;
+  }
+}

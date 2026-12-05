@@ -1,0 +1,22 @@
+/* 統合スケジュールの調整スタイル。
+   元の<style>ブロック #050
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+.integrated-table td.int-fleet-selected {
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+  background: #dbeafe !important;
+}
+.integrated-table td[data-fleet-day] {
+  user-select: none;
+}
+#integrated-fleet-selection-box {
+  position: fixed;
+  z-index: 10020;
+  pointer-events: none;
+  border: 1px solid #2563eb;
+  background: #2563eb22;
+}
+#integrated-fleet-selection-box[hidden] {
+  display: none;
+}

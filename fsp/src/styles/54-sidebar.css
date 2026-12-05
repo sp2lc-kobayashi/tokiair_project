@@ -1,0 +1,53 @@
+/* サイドバーの調整スタイル。
+   元の<style>ブロック #093
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#plan-sidebar .season-picker {
+  margin-top: 14px;
+  padding-bottom: 12px;
+}
+#plan-sidebar .season-heading {
+  margin-bottom: 6px;
+}
+#plan-sidebar .season-heading h2 {
+  margin: 0;
+  font-size: 11px;
+}
+#plan-sidebar .season-heading select {
+  min-height: 30px;
+  height: 30px;
+  padding: 4px 8px;
+  font-size: 11px;
+}
+#plan-sidebar .season-step-label {
+  font-size: 11px;
+  margin: 9px 0 6px;
+}
+#plan-sidebar .season-buttons {
+  gap: 6px;
+}
+#plan-sidebar .season-buttons button {
+  padding: 8px 10px;
+  min-height: 0;
+}
+#plan-sidebar .season-buttons small {
+  margin-top: 4px;
+  font-size: 9px;
+}
+#plan-sidebar .sidebar-planning-menu {
+  margin-top: 9px;
+  gap: 5px;
+}
+#plan-sidebar .sidebar-planning-menu button {
+  min-height: 32px;
+  padding: 5px 3px;
+  font-size: 11px;
+}
+#plan-sidebar .sidebar-planning-menu .sidebar-settings-footer #settings-open {
+  min-height: 29px;
+  font-size: 11px;
+}
+#plan-sidebar #season-note {
+  margin-top: 8px;
+  margin-bottom: 0;
+}

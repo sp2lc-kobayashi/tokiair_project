@@ -1,0 +1,23 @@
+/* 設定ページの調整スタイル。
+   元の<style>ブロック #023
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+.new-flight-airport-settings {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 8px 0 15px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e7ef;
+}
+.new-flight-airport-settings h3 {
+  font-size: 12px;
+  margin: 0;
+}
+.new-flight-airport-settings label {
+  font-size: 12px;
+}
+.new-flight-airport-settings select {
+  margin-left: 5px;
+}

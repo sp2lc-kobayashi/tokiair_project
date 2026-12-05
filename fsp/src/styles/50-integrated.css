@@ -1,0 +1,91 @@
+/* 統合スケジュールの調整スタイル。
+   元の<style>ブロック #083〜#087
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#integrated-preview-open-regular {
+  margin-left: auto;
+  font-size: 11px;
+  padding: 4px 9px;
+  color: #2c4e77;
+  background: #eef4fb;
+  border: 1px solid #b9cce3;
+  white-space: nowrap;
+}
+#integrated-preview-close {
+  margin-left: 0;
+}
+
+.integrated-table thead th.int-month-header {
+  overflow: visible;
+  text-align: left;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+.integrated-table .int-month-label {
+  display: block;
+  position: sticky;
+  left: 426px;
+  width: max-content;
+  max-width: 100%;
+  margin-left: 6px;
+  margin-right: 6px;
+  padding: 0 4px;
+  background: #e9eff7;
+  color: #2a405f;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  z-index: 5;
+  box-sizing: border-box;
+}
+
+.integrated-table td[data-charter-preview-day] {
+  cursor: pointer;
+}
+.integrated-table td[data-charter-preview-day]:hover,
+.integrated-table td[data-charter-preview-day]:focus {
+  outline: 2px solid #8058a5;
+  outline-offset: -2px;
+}
+
+.integrated-table td.int-charter-name {
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  height: 22px;
+  line-height: 18px;
+  font-size: 10px;
+}
+
+/* Compact fixed labels, with shared widths for columns and sticky month captions. */
+.integrated-table {
+  --int-group-width: 100px;
+  --int-item-width: 100px;
+  --int-detail-width: 130px;
+}
+.integrated-table .int-group {
+  width: var(--int-group-width) !important;
+  min-width: var(--int-group-width) !important;
+  max-width: var(--int-group-width) !important;
+  left: 0;
+}
+.integrated-table .int-item {
+  width: var(--int-item-width) !important;
+  min-width: var(--int-item-width) !important;
+  max-width: var(--int-item-width) !important;
+  left: var(--int-group-width);
+}
+.integrated-table .int-detail {
+  width: var(--int-detail-width) !important;
+  min-width: var(--int-detail-width) !important;
+  max-width: var(--int-detail-width) !important;
+  left: calc(var(--int-group-width) + var(--int-item-width));
+}
+.integrated-table .int-label {
+  padding-left: 4px;
+  padding-right: 4px;
+  overflow-wrap: anywhere;
+}
+.integrated-table .int-month-label {
+  left: calc(var(--int-group-width) + var(--int-item-width) + var(--int-detail-width) + 5px);
+}

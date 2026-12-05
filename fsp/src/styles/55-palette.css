@@ -1,0 +1,67 @@
+/* ダイヤパレットの調整スタイル。
+   元の<style>ブロック #094
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#palette-timeline .lane {
+  grid-template-columns: 185px 1fr;
+  min-height: 100px;
+}
+#palette-timeline .axis {
+  grid-template-columns: 185px 1fr;
+}
+#palette-timeline .lane-label {
+  padding: 7px 8px;
+  gap: 4px;
+  justify-content: flex-start;
+}
+.palette-inline-name,
+.palette-inline-type,
+.palette-inline-airports {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.palette-inline-name input {
+  flex: 1;
+  min-width: 0;
+  width: 125px;
+  font-weight: 650;
+}
+.palette-inline-name button {
+  width: 22px;
+  min-height: 23px;
+  height: 23px;
+  padding: 0;
+  font-size: 16px;
+}
+.palette-inline-type input {
+  width: 112px;
+  min-width: 0;
+}
+.palette-inline-type span {
+  font-size: 10px;
+  color: #7b8aa0;
+  margin-left: auto;
+  white-space: nowrap;
+}
+#palette-timeline .lane-label input,
+#palette-timeline .lane-label select {
+  height: 24px;
+  min-height: 24px;
+  padding: 2px 4px;
+  font-size: 10px;
+  border: 1px solid #d6dfeb;
+  border-radius: 4px;
+  background: #fff;
+  box-sizing: border-box;
+}
+.palette-inline-airports select {
+  width: 75px;
+  min-width: 0;
+  flex: 1;
+}
+.palette-inline-airports > span {
+  font-size: 10px;
+  color: #8a9bb1;
+}

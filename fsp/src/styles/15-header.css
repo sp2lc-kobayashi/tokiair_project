@@ -1,0 +1,39 @@
+/* ヘッダーの調整スタイル。
+   元の<style>ブロック #028
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+.plan-lock-toggle {
+  font-size: 11px;
+  padding: 4px 8px;
+  min-height: 28px;
+  white-space: nowrap;
+}
+.plan-lock-toggle[aria-pressed='true'] {
+  background: #fff4d6;
+  border-color: #c59732;
+  color: #806014;
+}
+header #active-plan-name.locked-code .header-plan-code {
+  outline: 3px solid #d6ab45;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px #fff3d2;
+}
+#plan-sidebar #plan-list .plan-card.plan-locked {
+  border: 2px solid #d6ab45;
+  box-shadow: 0 0 0 1px #ffe8a8;
+  position: relative;
+}
+#plan-sidebar #plan-list .plan-card.plan-locked.active {
+  outline-color: #d6ab45;
+}
+#plan-sidebar #plan-list .plan-lock-mark {
+  position: absolute;
+  right: -3px;
+  top: -5px;
+  font-size: 9px;
+  font-style: normal;
+  background: #fff5d9;
+  border-radius: 4px;
+  line-height: 12px;
+  z-index: 1;
+}

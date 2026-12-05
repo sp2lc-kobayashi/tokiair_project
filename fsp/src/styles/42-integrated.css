@@ -1,0 +1,154 @@
+/* 統合スケジュールの調整スタイル。
+   元の<style>ブロック #068〜#071
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#integrated-page > .panel-title {
+  justify-content: flex-start;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+#integrated-page .integrated-period-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+#integrated-page .integrated-period-heading select {
+  height: 28px;
+  min-height: 28px;
+  font-size: 11px;
+  padding: 3px 6px;
+}
+#integrated-page > .panel-title > .actions {
+  margin-left: auto;
+}
+#integrated-page .integrated-controls {
+  display: none;
+}
+#integrated-summary {
+  position: static;
+  margin: 0 0 6px;
+  text-align: right;
+  font-size: 11px;
+}
+
+#integrated-page {
+  height: calc(100dvh - 55px);
+  min-height: 420px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+#integrated-page > .panel-title,
+#integrated-summary {
+  flex-shrink: 0;
+}
+#integrated-page > #integrated-grid {
+  flex: 7 1 0;
+  min-height: 0;
+  max-height: none;
+  overflow: auto;
+}
+#integrated-page > #integrated-day-preview {
+  flex: 3 1 0;
+  min-height: 0;
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border-top: 3px solid #b7c8df;
+}
+#integrated-page > #integrated-day-preview[hidden] {
+  display: none;
+}
+#integrated-day-preview > .panel-title {
+  flex-shrink: 0;
+  margin: 0 0 5px;
+}
+#integrated-day-preview > .scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+#integrated-preview-title {
+  font-size: 12px;
+}
+#integrated-page:has(> #integrated-day-preview[hidden]) > #integrated-grid {
+  flex: 1;
+}
+@media (max-width: 950px) {
+  #integrated-page {
+    height: 85dvh;
+  }
+}
+
+/* Compact the three sticky header bands together with their offsets. */
+.integrated-table thead th {
+  height: 22px !important;
+  min-height: 22px !important;
+  padding: 1px 3px !important;
+  line-height: 18px;
+  font-size: 9px;
+}
+.integrated-table thead tr:nth-child(1) th {
+  top: 0;
+}
+.integrated-table thead tr:nth-child(2) th {
+  top: 22px;
+}
+.integrated-table thead tr:nth-child(3) th {
+  top: 44px;
+}
+.integrated-table thead th.int-label {
+  height: 66px !important;
+  min-height: 66px !important;
+}
+.integrated-table tbody td,
+.integrated-table tbody th {
+  height: 22px;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+.integrated-table tbody .int-fleet-cell {
+  height: 24px;
+  padding-top: 1px;
+  padding-bottom: 1px;
+  line-height: 1.15;
+}
+.integrated-table tbody th.int-label[rowspan] {
+  padding-top: 4px;
+}
+
+.integrated-table td[data-seat-key] {
+  cursor: pointer;
+}
+.integrated-table td[data-seat-key]:hover {
+  outline: 2px solid #c99620;
+  outline-offset: -2px;
+}
+.integrated-table td.int-seat-changed {
+  background: #fff1c2 !important;
+  box-shadow: inset 0 0 0 1px #dcad3c;
+  font-weight: 700;
+}
+#integrated-seat-dialog {
+  width: min(480px, 90vw);
+}
+.integrated-seat-reason-label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 12px 0;
+}
+#integrated-seat-reason {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  font: inherit;
+  border: 1px solid #c8d5e6;
+  border-radius: 5px;
+}

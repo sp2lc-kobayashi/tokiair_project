@@ -1,0 +1,218 @@
+/* 統合スケジュールの調整スタイル。
+   元の<style>ブロック #043〜#046
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#integrated-page[hidden] {
+  display: none !important;
+}
+#integrated-page > .panel-title h1 {
+  font-size: 22px;
+  margin: 8px 0 14px;
+}
+.integrated-controls {
+  margin: 10px 0;
+  gap: 8px 12px;
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.integrated-controls input[type='number'] {
+  width: 58px;
+}
+.integrated-controls input[type='date'] {
+  width: 130px;
+}
+#integrated-summary {
+  font-size: 13px;
+  font-weight: 650;
+  margin: 10px 0;
+}
+#integrated-note {
+  font-size: 11px;
+  margin-bottom: 10px;
+}
+.integrated-scroll {
+  max-height: 75vh;
+  overflow: auto;
+  background: #fff;
+  border: 1px solid #d6deea;
+  border-radius: 6px;
+}
+.integrated-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  width: max-content;
+  font-size: 10px;
+}
+.integrated-table td,
+.integrated-table th {
+  min-width: 40px;
+  max-width: 110px;
+  width: 40px;
+  height: 25px;
+  padding: 3px;
+  border-right: 1px solid #e0e6ef;
+  border-bottom: 1px solid #e0e6ef;
+  text-align: center;
+  white-space: pre-line;
+  overflow: hidden;
+  line-height: 1.4;
+}
+.integrated-table thead th {
+  position: sticky;
+  z-index: 4;
+  background: #e9eff7;
+  color: #2a405f;
+  top: 0;
+  height: 26px;
+}
+.integrated-table thead tr:nth-child(2) th {
+  top: 32px;
+}
+.integrated-table thead tr:nth-child(3) th {
+  top: 64px;
+}
+.integrated-table .int-label {
+  position: sticky;
+  text-align: left;
+  background: #f4f7fb;
+  z-index: 3;
+  min-width: 105px;
+  max-width: none;
+  width: 105px;
+}
+.integrated-table .int-group {
+  left: 0;
+}
+.integrated-table .int-item {
+  left: 112px;
+  min-width: 125px;
+  width: 125px;
+}
+.integrated-table .int-detail {
+  left: 244px;
+  min-width: 170px;
+  width: 170px;
+}
+.integrated-table thead .int-label {
+  z-index: 6;
+}
+.integrated-table .int-sun {
+  color: #bc3045;
+  background: #fff0f2;
+}
+.integrated-table .int-sat {
+  color: #3268ab;
+  background: #edf3ff;
+}
+.integrated-table .int-section-start > * {
+  border-top: 2px solid #b6c5d9;
+}
+#plan-sidebar #integrated-open {
+  width: 100%;
+  margin-top: 16px;
+  background: #2e536d;
+  color: #fff;
+  border: 1px solid #66859b;
+}
+
+.integrated-table .int-fleet-cell {
+  min-width: 46px;
+  width: 46px;
+  font-size: 10px;
+  line-height: 1.5;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.integrated-table tr:has(.int-fleet-cell) .int-item {
+  font-weight: 750;
+  color: #2a4b72;
+  background: #eaf1f9;
+  border-left: 0;
+}
+.integrated-table tr:has(.int-fleet-cell) .int-detail {
+  font-size: 10px;
+  color: #63768d;
+}
+
+.integrated-table .int-fleet-cell {
+  height: 24px;
+  padding: 2px 3px;
+  font-size: 9px;
+  line-height: 1.25;
+  white-space: pre;
+  min-width: 64px;
+  width: 64px;
+}
+.integrated-table tr:has(.int-fleet-cell) .int-label {
+  padding-top: 2px;
+  padding-bottom: 2px;
+  line-height: 1.2;
+}
+
+#integrated-page {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+#integrated-page > .panel-title {
+  margin: 0 0 5px;
+  min-height: 28px;
+}
+#integrated-page > .panel-title h1 {
+  font-size: 18px;
+  margin: 0;
+  line-height: 28px;
+}
+#integrated-page > .panel-title button {
+  min-height: 27px;
+  padding: 3px 10px;
+  font-size: 11px;
+}
+#integrated-page .integrated-controls {
+  margin: 0 0 6px;
+  gap: 4px 7px;
+  font-size: 10px;
+  min-height: 28px;
+  padding-right: 0;
+}
+#integrated-page .integrated-controls input,
+#integrated-page .integrated-controls select {
+  min-height: 26px;
+  height: 26px;
+  padding: 2px 5px;
+  font-size: 11px;
+}
+#integrated-page .integrated-controls input[type='date'] {
+  width: 113px;
+}
+#integrated-page .integrated-controls input[type='number'] {
+  width: 45px;
+}
+#integrated-page .integrated-controls select {
+  max-width: 163px;
+}
+#integrated-summary {
+  position: absolute;
+  right: 175px;
+  top: 4px;
+  margin: 0;
+  font-size: 11px;
+  line-height: 22px;
+  white-space: nowrap;
+}
+#integrated-note {
+  display: none;
+}
+@media (max-width: 1100px) {
+  #integrated-summary {
+    position: static;
+    align-self: flex-end;
+    margin: -3px 0 4px;
+    font-size: 10px;
+  }
+  #integrated-page .integrated-controls {
+    flex-wrap: wrap;
+  }
+}

@@ -1,0 +1,42 @@
+/* ヘッダーの調整スタイル。
+   元の<style>ブロック #079
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+header.editing-header #header-apply-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  margin: 0;
+}
+#header-apply-actions button {
+  margin: 0;
+  white-space: nowrap;
+  min-height: 29px;
+  padding: 4px 8px;
+  font-size: 11px;
+}
+#header-apply-actions button[hidden] {
+  display: none !important;
+}
+#header-apply-actions #period-save {
+  margin-left: 0;
+}
+#header-apply-actions #period-save:disabled,
+#header-apply-actions #charter-apply:disabled {
+  background: #e5e8ed;
+  color: #8b95a4;
+  border-color: #d8dee6;
+  opacity: 1;
+}
+#header-apply-actions .application-pending:not(:disabled) {
+  background: #c81827;
+  color: #fff;
+  border-color: #c81827;
+}
+#charter-apply-actions {
+  margin-bottom: 4px;
+}
+#charter-apply-actions:has(#charter-apply-status:empty) {
+  display: none;
+}

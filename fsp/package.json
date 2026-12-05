@@ -1,0 +1,25 @@
+{
+  "name": "flight-schedule-planner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TOKI AIR FLIGHT SCHEDULE PLANNER (Vite + Vue 3 + TypeScript)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "format": "prettier --write \"src/**/*.{ts,css}\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@vitejs/plugin-vue": "^5.2.4",
+    "prettier": "^3.10.1",
+    "typescript": "~5.7",
+    "vite": "^6.4.6",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vue": "^3.5.46",
+    "vue-tsc": "^2.2.12"
+  }
+}

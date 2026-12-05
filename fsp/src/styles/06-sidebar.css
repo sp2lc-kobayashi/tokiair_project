@@ -1,0 +1,33 @@
+/* サイドバーの調整スタイル。
+   元の<style>ブロック #010
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#plan-sidebar .calendar-event-overlap {
+  position: absolute;
+  right: 1px;
+  top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  max-width: 100%;
+  height: 7px;
+  pointer-events: none;
+  background: #ffffffdf;
+  border-radius: 2px;
+  padding: 0 1px;
+  overflow: hidden;
+}
+#plan-sidebar .calendar-event-overlap i {
+  display: block;
+  width: 3px;
+  height: 5px;
+  flex-shrink: 0;
+  border-radius: 1px;
+}
+#plan-sidebar .calendar-event-overlap em {
+  font-style: normal;
+  font-size: 7px;
+  line-height: 7px;
+  font-weight: 750;
+  color: #25344b;
+}

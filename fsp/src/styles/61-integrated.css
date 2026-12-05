@@ -1,0 +1,103 @@
+/* 統合スケジュールの調整スタイル。
+   元の<style>ブロック #103〜#104
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+.integrated-table td[data-seat-request-key] {
+  cursor: pointer;
+}
+.integrated-table td.seat-status-pending {
+  background: #fff1c2 !important;
+  box-shadow: inset 0 0 0 1px #d7a631;
+  font-weight: 700;
+  white-space: nowrap;
+  font-size: 9px;
+}
+.integrated-table td.seat-status-accepted {
+  background: #e4f3e9 !important;
+  box-shadow: inset 0 0 0 1px #62a179;
+  font-weight: 700;
+}
+#seat-review-dialog {
+  width: min(620px, 94vw);
+}
+#seat-review-status {
+  white-space: pre-wrap;
+  background: #f1f5fa;
+  padding: 9px;
+  border-radius: 5px;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+.seat-review-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.seat-review-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.seat-review-reason {
+  grid-column: 1/-1;
+}
+#seat-review-reason {
+  padding: 7px;
+  font: inherit;
+  border: 1px solid #c8d5e6;
+  border-radius: 5px;
+}
+#seat-review-accept-area {
+  margin: 14px 0;
+  padding: 12px;
+  background: #eef6f1;
+  border: 1px solid #bad8c5;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#seat-review-accept-area[hidden] {
+  display: none;
+}
+#seat-review-accept {
+  background: #2e7d50;
+  color: #fff;
+  border: 1px solid #24673f;
+}
+#seat-review-accept-area .muted {
+  font-size: 10px;
+}
+.seat-review-history {
+  margin: 12px 0;
+  font-size: 11px;
+}
+.seat-review-history summary {
+  cursor: pointer;
+  color: #65798e;
+}
+#seat-review-history {
+  max-height: 160px;
+  overflow: auto;
+}
+#seat-review-history > div {
+  padding: 6px 0;
+  border-bottom: 1px solid #e1e7ef;
+}
+
+.integrated-table td.seat-cell-selected {
+  outline: 2px solid #3477bd;
+  outline-offset: -2px;
+}
+#seat-block-context-menu {
+  position: fixed;
+  z-index: 10030;
+  min-width: 160px;
+  background: #fff;
+}
+#seat-block-context-menu button {
+  color: #243e61;
+  text-align: left;
+}

@@ -1,0 +1,26 @@
+/* 統合スケジュールの調整スタイル。
+   元の<style>ブロック #048
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#integrated-aircraft-menu {
+  position: fixed;
+  z-index: 10010;
+  min-width: 190px;
+  background: #fff;
+  color: #142033;
+}
+#integrated-aircraft-menu button {
+  color: #142033;
+  text-align: left;
+  width: 100%;
+}
+#integrated-aircraft-menu small {
+  color: #64748b;
+}
+.int-machine-menu-title {
+  padding: 7px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  border-bottom: 1px solid #e2e8f0;
+}

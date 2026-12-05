@@ -1,0 +1,20 @@
+/* ヘッダーの調整スタイル。
+   元の<style>ブロック #090
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+header.editing-header {
+  padding-bottom: 8px;
+}
+body:has(header.editing-header:not([hidden])) main {
+  padding-top: 7px;
+}
+main #planner-content > .period-panel {
+  padding-top: 8px;
+}
+#period-range-fold > summary {
+  padding-top: 1px;
+  padding-bottom: 2px;
+}
+#period-range-fold[open] > summary {
+  margin-bottom: 4px;
+}

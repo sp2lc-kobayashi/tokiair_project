@@ -1,0 +1,18 @@
+/* タイムライン・便バーの調整スタイル。
+   元の<style>ブロック #037
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+main .flight.charter-flight {
+  border: 2px dashed #60378d;
+  cursor: default !important;
+}
+.charter-edit-row {
+  background: #f3edfa;
+  color: #624681;
+}
+#plan-sidebar #charters-open {
+  margin-top: 8px;
+  background: #fff;
+  color: #594174;
+  border-color: #d1c2e1;
+}

@@ -1,0 +1,20 @@
+/* 個別部品(統計・ダイアログ・ページ配置)の調整スタイル。
+   元の<style>ブロック #022
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+.stat {
+  position: relative;
+}
+.stat .accept-issues {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 3px 9px;
+  min-height: 25px;
+  font-size: 11px;
+  background: #eef6f1;
+  border: 1px solid #91bda0;
+  color: #287744;
+  border-radius: 5px;
+}

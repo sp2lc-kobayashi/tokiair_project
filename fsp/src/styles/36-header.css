@@ -1,0 +1,27 @@
+/* ヘッダーの調整スタイル。
+   元の<style>ブロック #059
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+header.editing-header .header-date-controls #editing-range {
+  grid-column: 2/6;
+  grid-row: 1;
+  justify-self: end;
+  white-space: nowrap;
+  margin: 0;
+  font-size: 11px !important;
+}
+header.editing-header .header-date-controls #prev,
+header.editing-header .header-date-controls #date,
+header.editing-header .header-date-controls #next,
+header.editing-header .header-date-controls #weekday {
+  grid-row: 2;
+}
+header.editing-header .header-date-controls .season-totals {
+  grid-row: 1/3;
+  align-self: center;
+}
+header.editing-header .header-date-controls #selected-holiday {
+  top: auto;
+  bottom: 7px;
+  transform: none;
+}

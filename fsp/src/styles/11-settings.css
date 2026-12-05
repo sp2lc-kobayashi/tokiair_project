@@ -1,0 +1,20 @@
+/* 設定ページの調整スタイル。
+   元の<style>ブロック #021
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+.constraint-section {
+  margin: 10px 0 15px;
+}
+.constraint-section h3 {
+  font-size: 12px;
+  margin: 0;
+}
+.constraint-section table {
+  font-size: 11px;
+}
+.constraint-section input[type='time'] {
+  width: 100px;
+}
+.constraint-section td {
+  padding: 5px;
+}

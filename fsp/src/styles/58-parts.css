@@ -1,0 +1,25 @@
+/* 個別部品(統計・ダイアログ・ページ配置)の調整スタイル。
+   元の<style>ブロック #099
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#planner-content > .two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) !important;
+  width: 100%;
+  gap: 12px;
+}
+#planner-content > .two > div {
+  min-width: 0;
+  width: 100%;
+}
+#planner-content > .two .panel {
+  width: 100%;
+  box-sizing: border-box;
+}
+#planner-content > .two .scroll {
+  width: 100%;
+  min-width: 0;
+}
+#planner-content #flights {
+  width: 100%;
+}

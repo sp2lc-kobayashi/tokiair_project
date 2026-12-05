@@ -1,0 +1,41 @@
+/* チャーターの調整スタイル。
+   元の<style>ブロック #038
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#charter-mode-heading {
+  display: none;
+}
+.charter-mode #charter-mode-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  background: #eee6f6;
+  border: 1px solid #c7b2dc;
+  border-radius: 7px;
+  color: #5b377c;
+}
+.charter-mode #charter-mode-heading span {
+  font-size: 11px;
+}
+.charter-mode #charter-list-open {
+  margin-left: auto;
+  font-size: 11px;
+}
+.charter-mode .period-panel,
+.charter-mode .edit-history-controls,
+.charter-mode #accept-issues {
+  display: none !important;
+}
+.charter-mode .flight:not(.charter-flight) {
+  opacity: 0.5;
+  cursor: default !important;
+}
+.charter-mode .charter-edit-row {
+  background: #f0f2f5;
+  color: #778397;
+}
+.charter-mode .charter-flight {
+  cursor: grab !important;
+}

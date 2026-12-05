@@ -1,0 +1,16 @@
+/* 適用期間の調整スタイル。
+   元の<style>ブロック #017
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#period-save:disabled {
+  background: #e5e8ed;
+  color: #8b95a4;
+  border-color: #d8dee6;
+  opacity: 1;
+  box-shadow: none;
+}
+#period-save.application-pending {
+  background: #c81827;
+  color: #fff;
+  border-color: #c81827;
+}

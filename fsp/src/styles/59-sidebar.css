@@ -1,0 +1,19 @@
+/* サイドバーの調整スタイル。
+   元の<style>ブロック #100
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#plan-sidebar .sidebar-planning-menu #events-open,
+#plan-sidebar .sidebar-planning-menu #integrated-open,
+#plan-sidebar .sidebar-planning-menu #palette-open,
+#plan-sidebar .sidebar-planning-menu .sidebar-settings-footer #settings-open {
+  background: #edf2f9;
+  color: #284363;
+  border: 1px solid #bbcbe0;
+}
+#plan-sidebar .sidebar-planning-menu #events-open:hover,
+#plan-sidebar .sidebar-planning-menu #integrated-open:hover,
+#plan-sidebar .sidebar-planning-menu #palette-open:hover,
+#plan-sidebar .sidebar-planning-menu .sidebar-settings-footer #settings-open:hover {
+  background: #dce7f5;
+  border-color: #8faaca;
+}

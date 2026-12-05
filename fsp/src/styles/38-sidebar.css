@@ -1,0 +1,48 @@
+/* サイドバーの調整スタイル。
+   元の<style>ブロック #061
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+#plan-sidebar .brand-caption.app-wordmark {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+  font-family: Bahnschrift, 'Segoe UI', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  white-space: nowrap;
+  color: #d4ddec;
+}
+#plan-sidebar .brand-caption.app-wordmark > span {
+  font-size: 11px;
+  color: #c2cddd;
+}
+#plan-sidebar .brand-caption.app-wordmark strong {
+  font-weight: 750;
+  color: #fff;
+}
+#plan-sidebar .brand-caption.app-wordmark:before {
+  content: '';
+  width: 3px;
+  height: 12px;
+  align-self: center;
+  background: #e51d36;
+  border-radius: 2px;
+  transform: skew(-12deg);
+}
+.timeline-heading .timeline-memo {
+  width: min(420px, 45vw);
+  min-width: 180px;
+  height: 32px;
+  padding: 5px 10px;
+  font-size: 13px;
+  font-weight: 400;
+  border: 1px solid #c8d5e6;
+  background: #fff;
+  color: #20334f;
+  border-radius: 5px;
+}
+.timeline-heading .timeline-memo::placeholder {
+  color: #8997ab;
+}

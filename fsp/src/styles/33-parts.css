@@ -1,0 +1,27 @@
+/* 個別部品(統計・ダイアログ・ページ配置)の調整スタイル。
+   元の<style>ブロック #054
+   カスケードは後勝ちで前のファイルを上書きしているため、読み込み順は index.css で固定している。 */
+
+.event-category-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid #e5eaf0;
+}
+.event-category-row strong {
+  min-width: 120px;
+  font-size: 12px;
+}
+.event-category-row .muted {
+  flex: 1;
+  font-size: 11px;
+}
+#event-category-settings-open {
+  font-size: 10px;
+  padding: 3px 6px;
+  margin-left: 4px;
+}
+#event-category-settings .actions {
+  margin-bottom: 8px;
+}
