@@ -11,13 +11,13 @@ import type { ScheduleData } from './types.ts';
 
 export const BACKUP_FORMAT = 'fsp-backup';
 /** repository の SCHEMA_VERSION と同じ値にしておく(データの形が変わったら両方上げる)。 */
-export const BACKUP_SCHEMA_VERSION = 5;
+export const BACKUP_SCHEMA_VERSION = 6;
 /** 読み込める古い版。後から加えた項目が無い版は、読み込み時に初期値を補う。 */
-const READABLE_VERSIONS = [2, 3, 4, BACKUP_SCHEMA_VERSION];
+const READABLE_VERSIONS = [2, 3, 4, 5, BACKUP_SCHEMA_VERSION];
 /** 件数で数える項目(turnSettings は設定値なので含めない)。 */
-type ListKey = Exclude<keyof ScheduleData, 'turnSettings' | 'versionFlights'>;
+type ListKey = Exclude<keyof ScheduleData, 'turnSettings' | 'versionFlights' | 'staffMemos'>;
 /** 後から加えた項目と、それを加えた版。 */
-const ADDED_IN: Partial<Record<ListKey, number>> = { aircraftTypes: 3, flightDefaults: 3 };
+const ADDED_IN: Partial<Record<ListKey, number>> = { aircraftTypes: 3, flightDefaults: 3, crewSets: 6, staffShifts: 6 };
 
 export interface BackupFile {
   format: typeof BACKUP_FORMAT;
@@ -58,6 +58,8 @@ const LABELS: Record<ListKey, string> = {
   calendar: 'カレンダー指定',
   events: 'イベント',
   versions: '版',
+  crewSets: '乗員セット',
+  staffShifts: '運航管理者・整備士の勤務枠',
 };
 
 export const summarize = (data: ScheduleData, createdAt = ''): BackupSummary => ({
@@ -106,6 +108,8 @@ export function parseBackup(text: string): { data: ScheduleData; createdAt: stri
   ids(data.weekRules, '週ダイヤ');
   ids(data.events, 'イベント');
   ids(data.versions, '版');
+  ids(data.crewSets, '乗員セット');
+  ids(data.staffShifts, '勤務枠');
   const seasonKeys = new Set(data.seasons.map((s) => s.key));
 
   for (const code of data.dayCodes) {
@@ -119,6 +123,7 @@ export function parseBackup(text: string): { data: ScheduleData; createdAt: stri
     throw new Error('カレンダーの指定が、存在しないダイヤコードを参照しています。');
 
   if (isObject(file.data.versionFlights)) data.versionFlights = file.data.versionFlights as unknown as ScheduleData['versionFlights'];
+  if (isObject(file.data.staffMemos)) data.staffMemos = file.data.staffMemos as unknown as ScheduleData['staffMemos'];
   if (isObject(file.data.turnSettings)) data.turnSettings = file.data.turnSettings as unknown as ScheduleData['turnSettings'];
   fillNewerFields(data);
   for (const v of data.versions)

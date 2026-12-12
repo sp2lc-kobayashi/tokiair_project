@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { eachDate, weekdayOf } from '../domain/dates.ts';
 import { dayCodesContainingFlight, flightsOnDate, resolveDay } from '../domain/resolve.ts';
 import { openScheduleRepository } from '../repository/openScheduleRepository.ts';
+import { SCHEMA_VERSION } from '../repository/localStorageScheduleRepository.ts';
 import { migrateLegacy } from './migrateLegacy.ts';
 
 /** テスト用のlocalStorage代わり。 */
@@ -191,7 +192,7 @@ test('壊れた旧データでも例外にせず、警告として報告する',
   assert.equal(report.warnings.length, 1);
 });
 
-test('旧データの設定(便名の既定値・稼働開始日・座席数)を取り込み、v2の保存データも新しい版(v5)へ上げる', async () => {
+test('旧データの設定(便名の既定値・稼働開始日・座席数)を取り込み、v2の保存データも新しい版へ上げる', async () => {
   const { storage } = buildLegacyStorage();
   storage.setItem('toki-flight-defaults-v1', JSON.stringify({ BV401: { from: 'KIJ', to: 'OKD', block: 80, color: '#5373af' }, BV999: { from: 'XXX', to: 'KIJ', block: 80 } }));
   storage.setItem('toki-machine-service-start-v1', JSON.stringify({ JA01QQ: '2026-12-01' }));
@@ -206,8 +207,34 @@ test('旧データの設定(便名の既定値・稼働開始日・座席数)を
   for (const key of ['aircraftTypes', 'flightDefaults']) storage.removeItem(`fsp2:${key}`);
   storage.setItem('fsp2:meta', JSON.stringify({ schemaVersion: 2, savedAt: '' }));
   const reopened = await openScheduleRepository(storage, nextId);
-  assert.equal(reopened.repository.schemaVersion(), 5);
+  assert.equal(reopened.repository.schemaVersion(), SCHEMA_VERSION);
   const upgraded = (await reopened.repository.load())!;
   assert.equal(upgraded.flightDefaults.length, 1);
   assert.equal(upgraded.aircraftTypes[0].seats, 70);
+});
+
+test('旧データの乗員セット・運航管理者セット・整備士セットとメモを、同じ名前のダイヤコードへ取り込む', async () => {
+  const { storage } = buildLegacyStorage();
+  storage.setItem('toki-crew-sets-v1', JSON.stringify({ Dbb: [{ id: 'crew-1', flights: ['BV401', 'BV101', 'BV999'] }, { id: 'crew-2', flights: ['BV101'] }] }));
+  storage.setItem('toki-dispatch-sets-v1', JSON.stringify({ Dbb: [{ start: 480, machineId: 'M2' }, { start: 1000, duration: 500 }] }));
+  storage.setItem('toki-mechanic-sets-v1', JSON.stringify({ Da: [{ start: 360, duration: 600, flightId: 'BV101' }] }));
+  storage.setItem('toki-crew-sets-memo-v1', '乗員のメモ');
+  const { repository } = await openScheduleRepository(storage, nextId);
+  const data = (await repository.load())!;
+  const b = data.dayCodes.find((d) => d.code === 'B')!;
+  const a = data.dayCodes.find((d) => d.code === 'A')!;
+  const numbers = (ids: string[]) => ids.map((id) => data.flights.find((f) => f.id === id)!.flightNumber);
+  assert.deepEqual(data.crewSets.map((s) => [s.dayCodeId, numbers(s.flightIds)]), [
+    [b.id, ['BV401', 'BV101']], // 無い便(BV999)は外す
+    [b.id, []], // 別のセットに入っている便は、二重に入れない
+  ]);
+  const registration = (id: string | null) => data.aircraft.find((x) => x.id === id)?.registration ?? null;
+  assert.deepEqual(
+    data.staffShifts.map((s) => [s.role, s.dayCodeId, s.start, s.duration, registration(s.aircraftId)]),
+    [
+      ['mechanic', a.id, 360, 600, 'JA01QQ'], // 便BV101の機材(ダイヤAの'M1')
+      ['dispatch', b.id, 480, 660, 'JA03QQ'], // ダイヤBの'M2'はJA03QQ
+    ] // 旧データのダイヤの順(A→B)。24:00を超える枠(1000+500)は取り込まない
+  );
+  assert.equal(data.staffMemos.crew, '乗員のメモ');
 });

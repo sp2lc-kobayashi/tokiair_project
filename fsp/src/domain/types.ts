@@ -9,6 +9,7 @@
  *           ├─ CalendarEntry 「この日だけは、このダイヤコードで運航する」(白紙の日は WeekRule に従う)
  *           └─ ScheduleVersion 版(ある時点の写し。編集しない)
  *   Event ── aircraftId ──> Aircraft  (整備・AOGなどで機材が使えない期間)
+ *   CrewSet / StaffShift ── dayCodeId ──> DayCode  (乗員セット・運航管理者/整備士の勤務枠)
  *
  * 運航が違う日は、別のダイヤコードで表す(チャーターの日、機材変更の日、AOGの復旧案など)。
  * 同じ便 id を複数のダイヤコードに載せれば、その便の変更は全てのコードに反映される。
@@ -164,6 +165,43 @@ export interface FleetEvent {
 }
 
 /**
+ * 乗員セット。ダイヤコードの便を、1組の乗員が続けて担当する便のまとまりに分ける。
+ * セットの番号は、そのダイヤコードのセットの並び順(1から)。1つの便は、1つのセットにだけ入る。
+ */
+export interface CrewSet {
+  id: Id;
+  dayCodeId: Id;
+  /** 担当する便。表示は出発時刻の順に並べる。 */
+  flightIds: Id[];
+}
+
+/** 勤務枠で運航時間をカバーする職種。dispatch: 運航管理者 / mechanic: 整備士。 */
+export type StaffRole = 'dispatch' | 'mechanic';
+
+/**
+ * 運航管理者・整備士の勤務枠。ダイヤコードの運航時間(最初の出発〜最後の到着)を、勤務枠で切れ目なくカバーする。
+ * 担当者の番号は、同じダイヤコード・職種の枠の並び順(1から)。
+ */
+export interface StaffShift {
+  id: Id;
+  role: StaffRole;
+  dayCodeId: Id;
+  /** 勤務の開始(0時からの分)。 */
+  start: number;
+  /** 勤務時間(分)。start + duration は 1440(24:00)以下。 */
+  duration: number;
+  /** 担当する機材。null なら機材を決めない。 */
+  aircraftId: Id | null;
+}
+
+/** 乗員セット・運航管理者セット・整備士セットの画面ごとのメモ。 */
+export interface StaffMemos {
+  crew: string;
+  dispatch: string;
+  mechanic: string;
+}
+
+/**
  * 版の中身。作成した時点のシーズンの写しで、後から書き換えない。
  * 便は、内容ごとに ScheduleData.versionFlights へ1か所だけ保存し、版は参照(flightRefs)だけを持つ。
  * 版どうしはほとんど同じ便なので、版が増えても、変わった便の分しか容量が増えない。
@@ -221,6 +259,11 @@ export interface ScheduleData {
   versions: ScheduleVersion[];
   /** 版が参照する便。キーは内容のハッシュ。 */
   versionFlights: Record<string, Flight>;
+  /** 乗員セット(ダイヤコードごと)。 */
+  crewSets: CrewSet[];
+  /** 運航管理者・整備士の勤務枠(ダイヤコードごと)。 */
+  staffShifts: StaffShift[];
+  staffMemos: StaffMemos;
 }
 
 export const emptyScheduleData = (): ScheduleData => ({
@@ -237,4 +280,7 @@ export const emptyScheduleData = (): ScheduleData => ({
   events: [],
   versions: [],
   versionFlights: {},
+  crewSets: [],
+  staffShifts: [],
+  staffMemos: { crew: '', dispatch: '', mechanic: '' },
 });
