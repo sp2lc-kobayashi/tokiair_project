@@ -3,12 +3,14 @@
  *   便名の既定値  toki-flight-defaults-v1        { 'BV401': { from, to, block(分), color } }
  *   稼働開始日    toki-machine-service-start-v1  { 機材名: 'YYYY-MM-DD' }
  *   型式の座席数  toki-aircraft-capacities-v1    { ATR72: 72, ATR42: 46 }
+ *   乗員セット・運航管理者セット・整備士セット(migrateLegacyStaffSets.ts)
  * 新アプリで既に設定した内容は上書きしない(便名の既定値は、無い便名だけ追加する)。
  */
 import { isValidDate } from '../domain/dates.ts';
 import { fillNewerFields } from '../domain/normalize.ts';
 import type { ScheduleData } from '../domain/types.ts';
 import type { ReadableStorage } from './migrateLegacy.ts';
+import { importLegacyStaffSets } from './migrateLegacyStaffSets.ts';
 import { unpackLegacy } from './unpackLegacy.ts';
 
 const read = (storage: ReadableStorage, key: string): Record<string, any> | null => {
@@ -44,4 +46,6 @@ export function importLegacySettings(data: ScheduleData, storage: ReadableStorag
     const n = Number(capacities[t.type]);
     if (Number.isInteger(n) && n >= 1 && n <= 100) t.seats = n;
   }
+
+  importLegacyStaffSets(data, storage);
 }

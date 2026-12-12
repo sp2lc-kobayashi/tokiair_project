@@ -5,6 +5,7 @@
 import { clone } from './clone.ts';
 import { eachDate, isValidDate, weekdayOf } from './dates.ts';
 import { resolveDay } from './resolve.ts';
+import { pruneStaffSets } from './staffSets.ts';
 import { createSeason, seasonKey } from './season.ts';
 import { TIME_PATTERN } from './time.ts';
 import { arrivalTime, parseBlock, toClock, toMinutes } from './time.ts';
@@ -95,6 +96,7 @@ export function deleteDayCode(data: ScheduleData, id: Id): void {
   data.weekRules = data.weekRules.filter((r) => r.dayCodeId !== id);
   data.calendar = data.calendar.filter((c) => c.dayCodeId !== id);
   removeOrphanFlights(data);
+  pruneStaffSets(data);
 }
 
 const cloneFlight = (flight: Flight, newId: NewId): Flight => ({
@@ -268,6 +270,7 @@ export function detachFlight(data: ScheduleData, dayCodeId: Id, flightId: Id): v
   const dayCode = find(data.dayCodes, dayCodeId, 'ダイヤコード');
   dayCode.flightIds = dayCode.flightIds.filter((id) => id !== flightId);
   removeOrphanFlights(data);
+  pruneStaffSets(data);
 }
 
 // ---- 週ダイヤ・カレンダー ----
@@ -490,6 +493,7 @@ export function deleteAircraft(data: ScheduleData, id: Id): number {
   for (const code of data.dayCodes)
     code.settings.aircraftBases = code.settings.aircraftBases.filter((b) => b.aircraftId !== id);
   data.aircraft = data.aircraft.filter((a) => a.id !== id);
+  pruneStaffSets(data);
   return unassigned;
 }
 

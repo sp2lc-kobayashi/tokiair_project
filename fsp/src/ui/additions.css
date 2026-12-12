@@ -1105,3 +1105,230 @@ header.review-header {
 .help-table th {
   width: 28%;
 }
+
+/* 乗員セット・運航管理者セット・整備士セット(ui/review/CrewSetPanel.vue・StaffShiftPanel.vue) */
+.staff-memo-label {
+  display: block;
+  margin-bottom: 6px;
+}
+.staff-memo {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #c8d5e6;
+  border-radius: 5px;
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+.staff-controls {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 10px;
+}
+.staff-controls label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.staff-controls input[type='text'] {
+  width: 80px;
+}
+.staff-card .panel-title h2 small {
+  font-weight: 400;
+  margin-left: 6px;
+}
+.staff-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.staff-shift-rows {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.staff-shift-rows .staff-controls {
+  margin-top: 0;
+}
+.staff-gap-text {
+  color: #b42336;
+  font-weight: 600;
+}
+.staff-scroll {
+  overflow-x: auto;
+  border: 1px solid #e1e9eb;
+  border-radius: 6px;
+}
+.staff-chart {
+  position: relative;
+  min-width: 100%;
+  background: #fff;
+}
+.staff-hour {
+  position: absolute;
+  top: 4px;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: #64808a;
+}
+.staff-hour::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 16px;
+  height: var(--chart-height);
+  border-left: 1px solid #edf1f3;
+  pointer-events: none;
+}
+.staff-lane {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid #e1e9eb;
+}
+.staff-free-lane {
+  background: #f8fafb;
+}
+.staff-lane-label {
+  position: sticky;
+  left: 0;
+  display: inline-block;
+  padding: 8px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #fff;
+}
+.staff-links {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.staff-links path {
+  fill: none;
+  stroke-width: 2;
+}
+.staff-flight {
+  position: absolute;
+  height: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  padding: 2px 5px;
+  border: 0;
+  border-radius: 5px;
+  font-size: 10px;
+  line-height: 1.2;
+  text-align: left;
+  overflow: hidden;
+  white-space: nowrap;
+  z-index: 3;
+}
+.staff-flight b {
+  font-size: 11px;
+}
+button.staff-flight {
+  cursor: pointer;
+}
+button.staff-flight:hover {
+  filter: brightness(1.1);
+}
+.staff-flight.in-set {
+  outline: 3px solid var(--crew-color);
+  outline-offset: 1px;
+  overflow: visible;
+}
+.staff-link-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  padding: 0 4px;
+  border: 1px solid var(--crew-color);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--crew-color);
+  font-size: 10px;
+  line-height: 15px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.staff-link-label.overlap {
+  background: #fff1ef;
+  color: #b42336;
+  border-color: #b42336;
+}
+.staff-uncovered {
+  position: absolute;
+  top: 22px;
+  height: 6px;
+  background: #d04646;
+  border-radius: 2px;
+  z-index: 4;
+}
+.staff-shift {
+  position: absolute;
+  height: 36px;
+  color: #356f80;
+  box-sizing: border-box;
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  z-index: 5;
+}
+.staff-shift::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 23px;
+  height: 2px;
+  background: currentColor;
+}
+.staff-shift::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 17px;
+  height: 14px;
+  border-left: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.staff-shift.dragging {
+  cursor: grabbing;
+  color: #1d4ed8;
+}
+.staff-shift:focus-visible {
+  outline: 2px solid #5373af;
+  outline-offset: 2px;
+}
+.staff-shift-label {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.staff-shift-start,
+.staff-shift-end {
+  position: absolute;
+  top: 0;
+  height: 36px;
+  min-width: 36px;
+  cursor: ew-resize;
+}
+.staff-shift-start {
+  left: -4px;
+}
+.staff-shift-end {
+  right: -4px;
+  text-align: right;
+}
