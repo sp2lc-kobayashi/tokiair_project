@@ -4,18 +4,21 @@
  */
 import {
   ANNEX_REF,
+  CHANGE_LABELS,
+  CHANGE_MARKS,
   LEAD,
   WDN,
   annexColor,
+  changeSummary,
+  comparisonSections,
   effectiveLines,
   issueText,
   lineLabel,
   period,
-  routeKey,
   shortTime,
   table1Data,
 } from '../domain/reports/notice.ts';
-import type { NoticeResult, NoticeSettings } from '../domain/reports/notice.ts';
+import type { ChangeKind, CompareRow, NoticeResult, NoticeSettings } from '../domain/reports/notice.ts';
 import { zip } from './xlsx.ts';
 
 const X = (t: unknown): string =>
@@ -30,9 +33,9 @@ const inkOn = (h: string): string => {
   return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 170 ? '222222' : 'FFFFFF';
 };
 
-interface RunOpts { font?: string; sz?: number; b?: boolean; color?: string; sp?: number; fill?: string }
+interface RunOpts { font?: string; sz?: number; b?: boolean; color?: string; sp?: number; fill?: string; u?: boolean; strike?: boolean }
 interface ParaOpts { keep?: boolean; pb?: boolean; bdrB?: string; before?: number; after?: number; line?: number; ind?: number; hang?: number; jc?: string }
-interface CellOpts { w: number; span?: number; nob?: boolean; fill?: string; mar?: number; marX?: number; va?: string }
+interface CellOpts { w: number; span?: number; nob?: boolean; fill?: string; mar?: number; marX?: number; va?: string; bdr?: string; vm?: 'restart' | 'continue' }
 interface RowOpts { split?: boolean; h?: number; head?: boolean }
 interface TblOpts { jc?: string; border?: string; bsz?: number; cm?: number; cmx?: number }
 
@@ -40,9 +43,9 @@ function R(t: string, o: RunOpts = {}): string {
   const f = o.font || MIN;
   const sz = o.sz || 21;
   return (
-    `<w:r><w:rPr><w:rFonts w:ascii="${f}" w:hAnsi="${f}" w:eastAsia="${f}"/>${o.b ? '<w:b/>' : ''}` +
+    `<w:r><w:rPr><w:rFonts w:ascii="${f}" w:hAnsi="${f}" w:eastAsia="${f}"/>${o.b ? '<w:b/>' : ''}${o.strike ? '<w:strike/>' : ''}` +
     `${o.color ? `<w:color w:val="${o.color}"/>` : ''}${o.sp ? `<w:spacing w:val="${o.sp}"/>` : ''}` +
-    `<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>${o.fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>` : ''}</w:rPr>` +
+    `<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>${o.u ? '<w:u w:val="single"/>' : ''}${o.fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>` : ''}</w:rPr>` +
     `<w:t xml:space="preserve">${X(t)}</w:t></w:r>`
   );
 }
@@ -62,8 +65,9 @@ const BD = (c: string, sz?: number): string =>
   ['top', 'left', 'bottom', 'right'].map((k) => `<w:${k} w:val="single" w:sz="${sz || 4}" w:space="0" w:color="${c}"/>`).join('');
 function C(content: string, o: CellOpts): string {
   return (
-    `<w:tc><w:tcPr><w:tcW w:w="${o.w}" w:type="dxa"/>${o.span ? `<w:gridSpan w:val="${o.span}"/>` : ''}` +
+    `<w:tc><w:tcPr><w:tcW w:w="${o.w}" w:type="dxa"/>${o.span ? `<w:gridSpan w:val="${o.span}"/>` : ''}${o.vm ? `<w:vMerge w:val="${o.vm}"/>` : ''}` +
     (o.nob ? `<w:tcBorders>${['top', 'left', 'bottom', 'right'].map((k) => `<w:${k} w:val="nil"/>`).join('')}</w:tcBorders>` : '') +
+    (o.bdr ? `<w:tcBorders>${BD(o.bdr, 12)}</w:tcBorders>` : '') +
     (o.fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>` : '') +
     (o.mar != null
       ? `<w:tcMar><w:top w:w="${o.mar}" w:type="dxa"/><w:left w:w="${o.marX ?? 60}" w:type="dxa"/><w:bottom w:w="${o.mar}" w:type="dxa"/><w:right w:w="${o.marX ?? 60}" w:type="dxa"/></w:tcMar>`
@@ -86,19 +90,62 @@ function TBL(widths: number[], rows: string[], o: TblOpts = {}): string {
   );
 }
 
+/** 区分ごとの行の網掛け(画面・PDFと同じ色)。 */
+const KIND_FILL: Record<ChangeKind, string | undefined> = { chg: 'FFF3CD', new: 'E2F2E6', gone: 'F8E0E0', same: undefined };
+const kindText = (kind: ChangeKind): string => (kind === 'same' ? '変更なし' : `${CHANGE_MARKS[kind]}${CHANGE_LABELS[kind]}`);
+
+/** 網掛けと、変わった項目の表し方の説明。 */
+const keyNote = (): string =>
+  P(
+    R('区分：', { sz: 16 }) +
+      R(' ◆変更 ', { sz: 16, fill: KIND_FILL.chg }) + R('  ') +
+      R(' ＋新設 ', { sz: 16, fill: KIND_FILL.new }) + R('  ') +
+      R(' －廃止 ', { sz: 16, fill: KIND_FILL.gone }) +
+      R('　／　変わった項目は、現行を', { sz: 16 }) + R('取り消し線', { sz: 16, strike: true }) + R('、変更後を', { sz: 16 }) + R('太字・下線', { sz: 16, b: true, u: true }) + R('で示します。', { sz: 16 }),
+    { ind: 210, after: 40 }
+  );
+
+/** 1行分のセルの文字の装飾。現行側は取り消し線、変更後側は太字・下線。 */
+interface CellText { t: string; was?: boolean; hit?: boolean; left?: boolean; span?: number }
+function compareCells(row: CompareRow, type: string, form: 'annex' | 'table'): { cur: CellText[]; now: CellText[] } {
+  const c = row.cur;
+  const n = row.now;
+  const isNew = row.kind === 'new';
+  const ch = row.changed;
+  if (form === 'annex') {
+    const cur: CellText[] = c
+      ? [{ t: shortTime(c.dep), was: ch.dep }, { t: shortTime(c.arr), was: ch.arr }, { t: lineLabel(c), was: ch.days, left: true }]
+      : [{ t: '（なし）', span: 3 }];
+    const now: CellText[] =
+      row.kind === 'same'
+        ? [{ t: '変更なし（同左）', span: 3 }]
+        : n
+          ? [{ t: shortTime(n.dep), hit: isNew || ch.dep }, { t: shortTime(n.arr), hit: isNew || ch.arr }, { t: lineLabel(n), hit: isNew || ch.days, left: true }]
+          : [{ t: '運休', hit: true, span: 3 }];
+    return { cur, now };
+  }
+  const cur: CellText[] = c
+    ? [{ t: c.id }, { t: type }, { t: shortTime(c.dep), was: ch.dep }, { t: shortTime(c.arr), was: ch.arr }, { t: lineLabel(c), was: ch.days, left: true }]
+    : [{ t: row.id }, { t: type }, { t: '-' }, { t: '-' }, { t: '-' }];
+  const now: CellText[] =
+    row.kind === 'same'
+      ? [{ t: row.id }, { t: type }, { t: '変更なし' }, { t: '変更なし' }, { t: '変更なし' }]
+      : n
+        ? [{ t: n.id }, { t: type }, { t: shortTime(n.dep), hit: isNew || ch.dep }, { t: shortTime(n.arr), hit: isNew || ch.arr }, { t: (isNew ? '新設　' : '') + lineLabel(n), hit: isNew || ch.days, left: true }]
+        : [{ t: row.id }, { t: type }, { t: '運休', hit: true }, { t: '-' }, { t: '-' }];
+  return { cur, now };
+}
+
 /** （２）を従来の表(期間別)で書く。画面(noticeHtml.ts の tableHtml)と同じ内容。 */
 function tableMode(model: NoticeResult['model'], type: string): string[] {
   const out: string[] = [];
   const w = [900, 800, 800, 800, 1803, 900, 800, 800, 800, 1803];
   const WT = w.reduce((a, b) => a + b, 0);
-  const tx = (t: string, i: number, o: { b?: boolean; fill?: string } = {}) =>
-    C(P(R(t, { sz: 17, b: o.b }), { jc: i % 5 === 4 ? 'left' : 'center' }), { w: w[i], fill: o.fill });
-  const cells = (v: string[], off: number, fill?: string): string[] => v.map((t, i) => tx(t, off + i, { fill }));
-  const fl = (f: { id: string; dep: string; arr: string } | null, id: string, label: string, off: number, fill?: string): string[] =>
-    cells(f ? [f.id, type, shortTime(f.dep), shortTime(f.arr), label] : [id, type, '-', '-', '-'], off, fill);
-  const idx = (r: { a: string; b: string }) => model.routes.findIndex((x) => routeKey(x) === routeKey(r));
-  for (const sec of model.sections) {
+  const sections = comparisonSections(model);
+  if (sections.length) out.push(keyNote());
+  for (const sec of sections) {
     out.push(P(R(period(sec.start, sec.end), { b: true, sz: 19 }), { keep: true, ind: 210, before: 100, after: 30 }));
+    const head = (t: string, i: number) => C(P(R(t, { b: true, sz: 17 }), { jc: 'center' }), { w: w[i], fill: 'F0F0F0' });
     const rows: string[] = [
       TR([C(P(R('運航路線（使用空港名で記載）', { b: true, sz: 17 }), { jc: 'center' }), { w: WT, span: 10, fill: 'F0F0F0' })], { head: true, split: false }),
       TR(
@@ -108,39 +155,93 @@ function tableMode(model: NoticeResult['model'], type: string): string[] {
         ],
         { head: true, split: false }
       ),
-      TR(
-        ['便名', '型式', '発時刻', '着時刻', '備考', '便名', '型式', '発時刻', '着時刻', '備考'].map((t, i) => tx(t, i, { b: true, fill: 'F0F0F0' })),
-        { head: true, split: false }
-      ),
+      TR(['便名', '型式', '発時刻', '着時刻', '備考', '便名', '型式', '発時刻', '着時刻', '備考'].map(head), { head: true, split: false }),
     ];
     let n = 0;
-    const groups = [...sec.rows.values()].sort((x, y) => idx(y.route) - idx(x.route) || (x.dir < y.dir ? -1 : 1));
-    for (const g of groups) {
-      if (!g.list.length) continue;
-      const r = model.routes[idx(g.route)];
-      const from = g.dir === 'fwd' ? r.na : r.nb;
-      const to = g.dir === 'fwd' ? r.nb : r.na;
-      rows.push(TR([C(P(R(`${from} ⇒ ${to}`, { b: true, sz: 17 }), { keep: true }), { w: WT, span: 10, fill: 'F7F7F7' })], { split: false }));
-      for (const row of g.list) {
+    for (const g of sec.groups) {
+      rows.push(TR([C(P(R(g.label, { b: true, sz: 17 }), { keep: true }), { w: WT, span: 10, fill: 'F7F7F7' })], { split: false }));
+      for (const row of g.rows) {
         n++;
-        const fill = row.same ? undefined : 'FFF6DA';
-        let left: string[];
-        let right: string[];
-        if (row.c && row.n) {
-          left = fl(row.c, row.id, lineLabel(row.c), 0, fill);
-          right = row.same ? cells([row.n.id, type, '変更なし', '変更なし', '変更なし'], 5, fill) : fl(row.n, row.id, lineLabel(row.n), 5, fill);
-        } else if (row.c) {
-          left = fl(row.c, row.id, lineLabel(row.c), 0, fill);
-          right = cells([row.id, type, '運休', '-', '-'], 5, fill);
-        } else {
-          left = fl(null, row.id, '', 0, fill);
-          right = fl(row.n, row.id, lineLabel(row.n!), 5, fill);
-        }
-        rows.push(TR([...left, ...right], { split: false }));
+        const fill = KIND_FILL[row.kind];
+        const { cur, now } = compareCells(row, type, 'table');
+        const cells = [...cur, ...now].map((x, i) =>
+          C(P(R(x.t, { sz: 17, strike: x.was, b: x.hit, u: x.hit, color: row.kind === 'same' ? '666666' : undefined }), { jc: x.left ? 'left' : 'center' }), { w: w[i], fill })
+        );
+        rows.push(TR(cells, { split: false }));
       }
     }
     if (!n) rows.push(TR([C(P(R('該当なし', { sz: 17 }), { jc: 'center' }), { w: WT, span: 10 })]));
     out.push(TBL(w, rows, { border: '777777', jc: 'center' }), P('', { line: 60 }));
+  }
+  return out;
+}
+
+/** 別紙１ 変更点一覧(件数の概要・路線ごとの件数・便名別新旧対照表)。画面(noticeHtml.ts の changesHtml)と同じ内容。 */
+function changesAnnex(result: NoticeResult, settings: NoticeSettings, H1: (t: string) => string, F: string): string[] {
+  const out: string[] = [];
+  const { model, annex } = result;
+  const summary = changeSummary(model);
+  out.push(H1('別紙１　変更点一覧（便名別新旧対照表）'));
+  out.push(P(R('現行と変更後を便名ごとに比べた一覧です。区分の記号と網掛けで、変更・新設・廃止を示します。運航日の「および」は追加の運航日、「除外」は運航しない日です。', { sz: 17, font: F, color: '555555' }), { after: 100 }));
+  const kinds: ChangeKind[] = ['chg', 'new', 'gone', 'same'];
+  const tw = [2000, 2000, 2000, 2000, 2206];
+  const tiles = [
+    ...kinds.map((k, i) =>
+      C(P(R(kindText(k), { sz: 16, font: F })) + P(R(String(summary.totals[k]), { sz: 32, b: true, font: F, color: k === 'same' ? '666666' : undefined }) + R(' 件', { sz: 16, font: F })), { w: tw[i], fill: KIND_FILL[k], mar: 60, marX: 120 })
+    ),
+    C(P(R('運航が変わる日', { sz: 16, font: F })) + P(R(String(annex?.changedDays ?? 0), { sz: 32, b: true, font: F }) + R(' 日（別紙２の太枠）', { sz: 16, font: F })), { w: tw[4], mar: 60, marX: 120 }),
+  ];
+  out.push(TBL(tw, [TR(tiles, { split: false })], { border: '777777', jc: 'center' }));
+  out.push(P(R('路線ごとの件数', { b: true, sz: 20, font: F }), { keep: true, before: 160, after: 40 }));
+  const rw = [3006, 1800, 1800, 1800, 1800];
+  const rrows = [TR(['路線', '◆変更', '＋新設', '－廃止', '変更なし'].map((t, i) => C(P(R(t, { b: true, sz: 17, font: F }), { jc: 'center' }), { w: rw[i], fill: 'F0F0F0' })), { head: true, split: false })];
+  for (const r of summary.routes)
+    rrows.push(
+      TR(
+        [
+          C(P(R(r.name, { sz: 17, font: F })), { w: rw[0] }),
+          ...kinds.map((k, i) => C(P(R(String(r.counts[k]), { sz: 17, font: F, b: k !== 'same' && r.counts[k] > 0, u: k !== 'same' && r.counts[k] > 0 }), { jc: 'center' }), { w: rw[i + 1] })),
+        ],
+        { split: false }
+      )
+    );
+  if (!summary.routes.length) rrows.push(TR([C(P(R('該当なし', { sz: 17, font: F }), { jc: 'center' }), { w: 10206, span: 5 })]));
+  out.push(TBL(rw, rrows, { border: '777777', jc: 'center' }));
+  out.push(P(R('便名別新旧対照表', { b: true, sz: 20, font: F }), { keep: true, before: 160, after: 40 }));
+  out.push(keyNote());
+  const w = [1150, 950, 950, 750, 750, 2105, 750, 750, 2051];
+  const WT = w.reduce((a, b) => a + b, 0);
+  const type = settings.acType || '';
+  for (const sec of comparisonSections(model)) {
+    out.push(P(R(period(sec.start, sec.end), { b: true, sz: 19, font: F }), { keep: true, before: 100, after: 30 }));
+    const h = (t: string, i: number, span?: number, vm?: 'restart' | 'continue') =>
+      C(P(R(t, { b: true, sz: 16, font: F }), { jc: 'center' }), { w: span ? w.slice(i, i + span).reduce((a, b) => a + b, 0) : w[i], span, fill: 'F0F0F0', vm });
+    const rows = [
+      TR([h('区分', 0, undefined, 'restart'), h('便名', 1, undefined, 'restart'), h('型式', 2, undefined, 'restart'), h('現行', 3, 3), h('変更後', 6, 3)], { head: true, split: false }),
+      TR([h('', 0, undefined, 'continue'), h('', 1, undefined, 'continue'), h('', 2, undefined, 'continue'), h('発時刻', 3), h('着時刻', 4), h('運航日', 5), h('発時刻', 6), h('着時刻', 7), h('運航日', 8)], { head: true, split: false }),
+    ];
+    for (const g of sec.groups) {
+      rows.push(TR([C(P(R(g.label, { b: true, sz: 16, font: F }), { keep: true }), { w: WT, span: 9, fill: 'F7F7F7' })], { split: false }));
+      for (const row of g.rows) {
+        const fill = KIND_FILL[row.kind];
+        const muted = row.kind === 'same' ? '666666' : undefined;
+        const { cur, now } = compareCells(row, type, 'annex');
+        let col = 3;
+        const cells = [
+          C(P(R(kindText(row.kind), { sz: 16, font: F, b: row.kind !== 'same', color: muted }), { jc: 'center' }), { w: w[0], fill }),
+          C(P(R(row.id, { sz: 16, font: F, color: muted }), { jc: 'center' }), { w: w[1], fill }),
+          C(P(R(type, { sz: 16, font: F, color: muted }), { jc: 'center' }), { w: w[2], fill }),
+          ...[...cur, ...now].map((x) => {
+            const span = x.span ?? 1;
+            const width = w.slice(col, col + span).reduce((a, b) => a + b, 0);
+            col += span;
+            return C(P(R(x.t, { sz: 16, font: F, strike: x.was, b: x.hit, u: x.hit, color: muted }), { jc: x.left ? 'left' : 'center' }), { w: width, span: span > 1 ? span : undefined, fill });
+          }),
+        ];
+        rows.push(TR(cells, { split: false }));
+      }
+    }
+    out.push(TBL(w, rows, { border: '777777', jc: 'center' }));
   }
   return out;
 }
@@ -201,11 +302,21 @@ function documentXml(settings: NoticeSettings, result: NoticeResult): string {
   if (useAnnex && am) {
     const F = GOT;
     const H1 = (t: string) => P(R(t, { b: true, sz: 26, font: F, color: '1F3A5F' }), { pb: true, keep: true, bdrB: '1F3A5F', after: 80 });
-    // ---- 別紙１ ----
-    out.push(H1(`別紙１　運航カレンダー（${am.rangeFrom.replace(/-/g, '/')} ～ ${am.rangeTo.replace(/-/g, '/')}）`));
-    out.push(P(R('各日に適用するダイヤコードを示します。現行と変更後でコードが違う日は「現行→変更後」で示します。ダイヤコードごとの発着時刻は別紙２のとおりです。', { sz: 17, font: F, color: '555555' }), { after: 60 }));
+    // ---- 別紙１(変更点一覧) ----
+    out.push(...changesAnnex(result, s, H1, F));
+    // ---- 別紙２(運航カレンダー) ----
+    out.push(H1(`別紙２　運航カレンダー（${am.rangeFrom.replace(/-/g, '/')} ～ ${am.rangeTo.replace(/-/g, '/')}）`));
     out.push(
       P(
+        R('各日に適用するダイヤコードを示します。現行と変更後でコードが違う日は「現行→変更後」で示します。', { sz: 17, font: F, color: '555555' }) +
+          R('赤い太枠と「変更」の日は、運航（便名・区間・時刻）が現行と違う日です。', { sz: 17, font: F, color: 'C0392B', b: true }) +
+          R('ダイヤコードが同じでも、内容が変わった日は太枠になります。ダイヤコードごとの発着時刻は別紙３のとおりです。', { sz: 17, font: F, color: '555555' }),
+        { after: 60 }
+      )
+    );
+    out.push(
+      P(
+        R(`□ 運航が変わる日（${am.changedDays}日）    `, { b: true, sz: 16, font: F, color: 'C0392B' }) +
         am.list
           .map((c) => {
             const h = hexOf(annexColor(c.name));
@@ -241,7 +352,9 @@ function documentXml(settings: NoticeSettings, result: NoticeResult): string {
                 const h = hexOf(annexColor(d.colorCode));
                 chip = P(R(` ${d.code} `, { b: true, sz: d.code.length > 1 ? 11 : 14, font: F, color: inkOn(h), fill: h }), { jc: 'center' });
               } else chip = P('', { line: 140 });
-              return C(P(R(String(d.d), { sz: 15, font: F, color: col })) + chip, { w: cw[i], fill: d.inRange ? undefined : 'FAFAFA', mar: 10, marX: 40, va: 'top' });
+              const chg = d.inRange && d.changed;
+              const mark = chg ? P(R('変更', { sz: 10, b: true, font: F, color: 'C0392B' }), { jc: 'center' }) : '';
+              return C(P(R(String(d.d), { sz: 15, font: F, color: col })) + chip + mark, { w: cw[i], fill: d.inRange ? undefined : 'FAFAFA', mar: 10, marX: 40, va: 'top', bdr: chg ? 'C0392B' : undefined });
             }),
             { split: false, h: 560 }
           )
@@ -254,14 +367,15 @@ function documentXml(settings: NoticeSettings, result: NoticeResult): string {
       mrows.push(TR([C(cal(a), { w: HW, nob: true, va: 'top', mar: 20, marX: 100 }), C(b ? cal(b) : P(''), { w: HW, nob: true, va: 'top', mar: 20, marX: 100 })], { split: false }));
     }
     out.push(TBL([HW, HW], mrows, { cm: 0, cmx: 0 }));
-    // ---- 別紙２ ----
-    out.push(H1('別紙２　ダイヤコード別運航表'));
+    // ---- 別紙３(ダイヤコード別運航表) ----
+    out.push(H1('別紙３　ダイヤコード別運航表'));
     out.push(P(R(`各ダイヤコードの1日の運航計画です。型式は ${s.acType || '—'}。`, { sz: 17, font: F, color: '555555' }), { after: 100 }));
     const w2 = [1400, 3300, 1300, 1300, 2906];
     const TAG = { same: { f: 'FFFFFF', c: '777777', t: '変更なし' }, chg: { f: 'FFF1C9', c: '7A5200', t: '' }, new: { f: 'DFF1E4', c: '1D6B34', t: '新設' }, gone: { f: 'F6DCDC', c: '7A1F1F', t: '廃止' } };
     for (const c of am.list) {
       const h = hexOf(annexColor(c.name));
-      out.push(P(R(` ${c.name} `, { b: true, sz: 22, font: F, color: inkOn(h), fill: h }) + R(`  ダイヤコード ${c.name}`, { b: true, sz: 22, font: F }) + R(`    ${c.perDay}便/日${c.status === 'new' ? '　新設' : c.status === 'abolished' ? '　廃止' : ''}`, { sz: 18, font: F, color: '555555' }), { keep: true, before: 200, after: 40 }));
+      out.push(P(R(` ${c.name} `, { b: true, sz: 22, font: F, color: inkOn(h), fill: h }) + R(`  ダイヤコード ${c.name}`, { b: true, sz: 22, font: F }) + R(`    ${c.perDay}便/日${c.status === 'new' ? '　新設' : c.status === 'abolished' ? '　廃止' : c.changed ? '　' : '　変更なし'}`, { sz: 18, font: F, color: '555555' }) +
+          (c.status === 'both' && c.changed ? R(' 内容に変更あり ', { sz: 16, font: F, b: true, color: '7A5200', fill: 'FFF1C9' }) : ''), { keep: true, before: 200, after: 40 }));
       out.push(P(R(`適用曜日：${c.wds.map((w) => WDN[w]).join('')}　／　${c.status === 'abolished' ? '現行の適用日' : '適用日'}：${c.dates}（${c.days.length}日）`, { sz: 15, font: F, color: '666666' }), { keep: true, after: 60 }));
       const rr = [
         TR(
