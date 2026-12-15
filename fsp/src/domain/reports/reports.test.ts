@@ -6,7 +6,7 @@ import { emptyScheduleData } from '../types.ts';
 import type { ScheduleData } from '../types.ts';
 import { compressDates, operatedFlights } from './common.ts';
 import { createVersion } from '../versions.ts';
-import { buildNotice, dataForSource, defaultNoticeSettings, table1Data } from './notice.ts';
+import { buildNotice, changeSummary, comparisonSections, dataForSource, defaultNoticeSettings, table1Data } from './notice.ts';
 import { noticeHtml } from './noticeHtml.ts';
 import { buildNoticeDocx } from '../../export/noticeDocx.ts';
 import { aircraftData, airportData, scheduleList } from './reports.ts';
@@ -149,6 +149,35 @@ test('届出書の別紙: ダイヤコードごとに新設・廃止・変更を
   const days = annex.months.flatMap((m) => m.days);
   assert.equal(days.find((d) => d.iso === '2026-11-01')!.code, 'A');
   assert.equal(days.find((d) => d.iso === '2026-11-20')!.code, 'B→C');
+});
+
+test('届出書の変更点一覧: 便名ごとの区分と変わった項目、件数、同じコードでも内容が変わった日', () => {
+  const { data, a, f1 } = setup();
+  const before = structuredClone(data);
+  updateFlight(data, f1.id, { dep: '10:30', arr: '12:05' }); // BV101 の時刻だけを変える(ダイヤコードはAのまま)
+  addFlight(data, a.id, { kind: 'regular', aircraftId: 'ac1', flightNumber: 'BV103', from: 'KIJ', to: 'OKD', dep: '15:00', arr: '16:35' }, newId);
+  const result = notice(before, data);
+  const rows = comparisonSections(result.model).flatMap((s) => s.groups.flatMap((g) => g.rows));
+  const bv101 = rows.find((r) => r.id === 'BV101')!;
+  assert.equal(bv101.kind, 'chg');
+  assert.deepEqual(bv101.changed, { dep: true, arr: true, days: false });
+  assert.equal(rows.find((r) => r.id === 'BV103')!.kind, 'new');
+  assert.equal(rows.find((r) => r.id === 'BV102')!.kind, 'same');
+  assert.deepEqual(changeSummary(result.model).totals, { chg: 1, new: 1, gone: 0, same: 1 });
+  // カレンダーはコードが同じ A でも、運航が変わった日として示す
+  const day = result.annex!.months.flatMap((m) => m.days).find((d) => d.iso === '2026-11-01')!;
+  assert.deepEqual([day.code, day.changed], ['A', true]);
+  assert.ok(result.annex!.changedDays > 0);
+  assert.equal(result.annex!.list.find((c) => c.name === 'A')!.changed, true);
+  const html = noticeHtml(defaultNoticeSettings(), result);
+  assert.match(html, /別紙１　変更点一覧/);
+  assert.match(html, /別紙２　運航カレンダー/);
+  assert.match(html, /別紙３　ダイヤコード別運航表/);
+  assert.match(html, /<tr class="k-chg">/);
+  assert.match(html, /class="was">10:00/); // 現行の発時刻に取り消し線
+  assert.match(html, /class="hit">10:30/); // 変更後の発時刻を太字・下線
+  const unchanged = notice(before, before);
+  assert.equal(unchanged.annex!.changedDays, 0);
 });
 
 test('日付のまとめ表示', () => {
