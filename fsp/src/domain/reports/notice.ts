@@ -466,92 +466,6 @@ export function table1Data(model: NoticeModel): Table1Group[] {
   return out;
 }
 
-// ---------- 便名別の新旧対照(変更点を一目で見るための表) ----------
-/** 便の比較結果。same: 変更なし / chg: 変更 / new: 新設 / gone: 廃止(運休)。 */
-export type ChangeKind = 'same' | 'chg' | 'new' | 'gone';
-export const CHANGE_LABELS: Record<ChangeKind, string> = { chg: '変更', new: '新設', gone: '廃止', same: '変更なし' };
-/** 表の「区分」の記号。白黒で印刷しても区別できるよう、色に頼らない。 */
-export const CHANGE_MARKS: Record<ChangeKind, string> = { chg: '◆', new: '＋', gone: '－', same: '' };
-
-export interface CompareRow {
-  id: string;
-  kind: ChangeKind;
-  /** 現行・変更後の便。新設は cur が、廃止は now が null。 */
-  cur: NoticeLine | null;
-  now: NoticeLine | null;
-  /** 変わった項目(kind が chg のとき)。 */
-  changed: { dep: boolean; arr: boolean; days: boolean };
-}
-export interface CompareGroup {
-  /** '新潟 ⇒ 丘珠'。 */
-  label: string;
-  rows: CompareRow[];
-}
-export interface CompareSection {
-  start: DateString;
-  end: DateString;
-  groups: CompareGroup[];
-}
-
-const kindOf = (row: NoticeRow): ChangeKind => (row.c && row.n ? (row.same ? 'same' : 'chg') : row.n ? 'new' : 'gone');
-
-/** 区間ごと・路線と方向ごとに、便名で新旧を並べた表。路線は「路線の並び順」の順、方向は往路(拠点発)→復路。 */
-export function comparisonSections(model: NoticeModel): CompareSection[] {
-  const idx = (r: { a: string; b: string }) => model.routes.findIndex((x) => routeKey(x) === routeKey(r));
-  return model.sections.map((sec) => ({
-    start: sec.start,
-    end: sec.end,
-    groups: [...sec.rows.values()]
-      .filter((g) => g.list.length)
-      .sort((x, y) => idx(x.route) - idx(y.route) || (x.dir < y.dir ? -1 : 1))
-      .map((g) => {
-        const r = model.routes[idx(g.route)];
-        const [from, to] = g.dir === 'fwd' ? [r.na, r.nb] : [r.nb, r.na];
-        return {
-          label: `${from} ⇒ ${to}`,
-          rows: g.list.map((row) => {
-            const kind = kindOf(row);
-            const both = kind === 'chg' && row.c && row.n;
-            return {
-              id: row.id,
-              kind,
-              cur: row.c,
-              now: row.n,
-              changed: {
-                dep: !!both && row.c!.dep !== row.n!.dep,
-                arr: !!both && row.c!.arr !== row.n!.arr,
-                days: !!both && lineLabel(row.c!) !== lineLabel(row.n!),
-              },
-            };
-          }),
-        };
-      }),
-  }));
-}
-
-export interface ChangeSummary {
-  /** 全区間の件数(行数)。 */
-  totals: Record<ChangeKind, number>;
-  /** 路線ごとの件数。'丘珠＝新潟' の形の名前。 */
-  routes: Array<{ name: string; counts: Record<ChangeKind, number> }>;
-}
-const zeroCounts = (): Record<ChangeKind, number> => ({ chg: 0, new: 0, gone: 0, same: 0 });
-
-/** 変更点の件数(区分ごと、路線ごと)。 */
-export function changeSummary(model: NoticeModel): ChangeSummary {
-  const totals = zeroCounts();
-  const routes = model.routes.map((r) => ({ key: routeKey(r), name: `${r.na}＝${r.nb}`, counts: zeroCounts() }));
-  for (const sec of model.sections)
-    for (const g of sec.rows.values())
-      for (const row of g.list) {
-        const kind = kindOf(row);
-        totals[kind]++;
-        const route = routes.find((r) => r.key === routeKey(g.route));
-        if (route) route.counts[kind]++;
-      }
-  return { totals, routes: routes.filter((r) => Object.values(r.counts).some(Boolean)).map(({ name, counts }) => ({ name, counts })) };
-}
-
 /** ３．実施予定日(路線ごと)。 */
 export function effectiveLines(model: NoticeModel, settings: Pick<NoticeSettings, 'effective'>): string[] {
   const list = model.routes
@@ -573,7 +487,7 @@ export const issueText = (settings: Pick<NoticeSettings, 'issueDate'>): string =
 export const LEAD =
   '今般、国内定期航空運送事業の運航計画を変更しますので、航空法（昭和２７年法律第２３１号）第１０７条の２及び航空法施行規則（昭和２７年運輸省令第５６号）第２１９条の規定に基づき、下記のとおりお届けします。';
 export const ANNEX_REF =
-  '変更内容は別紙１（変更点一覧・便名別新旧対照表）、運航日・発着時刻・使用航空機の型式は別紙２（運航カレンダー）及び別紙３（ダイヤコード別運航表）のとおり。';
+  '運航日・発着時刻・使用航空機の型式は、別紙１（運航カレンダー）及び別紙２（ダイヤコード別運航表）のとおり。';
 
 // ---------- 別紙(カレンダー／ダイヤコード別運航表) ----------
 /** 便の比較結果。same: 変更なし / chg: 変更 / new: 新設 / gone: 廃止。 */
@@ -588,8 +502,6 @@ export interface AnnexCode {
   perDay: number;
   wds: number[];
   dates: string;
-  /** 新設・廃止のほか、同じコードでも便の内容が現行と違えば true。 */
-  changed: boolean;
   rows: Array<{
     f: NoticeFlight;
     section: string;
@@ -613,8 +525,6 @@ export interface AnnexMonth {
     colorCode: string;
     hol: boolean;
     inRange: boolean;
-    /** その日の運航(便名・区間・時刻)が現行と違うか。ダイヤコードが同じでも、内容が違えば true。 */
-    changed: boolean;
   }>;
 }
 export interface AnnexModel {
@@ -622,8 +532,6 @@ export interface AnnexModel {
   months: AnnexMonth[];
   rangeFrom: DateString;
   rangeTo: DateString;
-  /** 運航が現行と違う日数。 */
-  changedDays: number;
 }
 export const annexColor = (code: string): string => dayCodeColor(code);
 
@@ -685,13 +593,9 @@ export function annexModel(days: NoticeDay[], curDays: NoticeDay[], nm: (c: stri
       perDay: use.flights.length,
       wds,
       dates: formatDates(use.days),
-      changed: !(n && o) || rows.some((r) => r.kind !== 'same'),
       rows: byDep(rows),
     };
   });
-  const newSig = new Map(days.map((d) => [d.day, sig(d.flights)]));
-  const oldSig = new Map(curDays.map((d) => [d.day, sig(d.flights)]));
-  const changedOn = (iso: DateString): boolean => (newSig.get(iso) ?? '') !== (oldSig.get(iso) ?? '');
   const newByDay = new Map(days.map((d) => [d.day, d.code || '—']));
   const oldByDay = new Map(curDays.map((d) => [d.day, d.code || '—']));
   const label = (iso: DateString): { code: string; colorCode: string } => {
@@ -713,7 +617,7 @@ export function annexModel(days: NoticeDay[], curDays: NoticeDay[], nm: (c: stri
     const ds: AnnexMonth['days'] = [];
     for (let d = 1; d <= last; d++) {
       const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-      ds.push({ d, iso, wd: (pad + d - 1) % 7, ...label(iso), hol: !!holidayName(iso), inRange: iso >= rangeFrom && iso <= rangeTo, changed: changedOn(iso) });
+      ds.push({ d, iso, wd: (pad + d - 1) % 7, ...label(iso), hol: !!holidayName(iso), inRange: iso >= rangeFrom && iso <= rangeTo });
     }
     months.push({ y, m, pad, last, days: ds });
     m++;
@@ -722,8 +626,7 @@ export function annexModel(days: NoticeDay[], curDays: NoticeDay[], nm: (c: stri
       y++;
     }
   }
-  const changedDays = months.flatMap((mo) => mo.days).filter((d) => d.inRange && d.changed).length;
-  return { list, months, rangeFrom, rangeTo, changedDays };
+  return { list, months, rangeFrom, rangeTo };
 }
 
 // ---------- 全体の組み立て ----------
