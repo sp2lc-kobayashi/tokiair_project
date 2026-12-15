@@ -189,7 +189,7 @@ function saveDocx() {
     </template>
     <iframe ref="frame" class="ntc-frame" title="運航計画変更届出書のプレビュー" :srcdoc="html" />
     <div class="actions">
-      <span class="muted">変更・新設・廃止の行は網掛けと記号(◆＋－)で、変わった項目は太字・下線で示します(印刷・Wordにも出ます)。</span>
+      <span class="muted">変更・新設・運休の行は、プレビュー上だけ黄色で示します(印刷されません)。</span>
       <button :disabled="!result.notice?.annex" @click="saveDocx">Word (.docx) で保存</button>
       <button class="primary" :disabled="!html" @click="print">印刷 / PDF保存</button>
     </div>
