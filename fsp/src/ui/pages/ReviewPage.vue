@@ -14,8 +14,6 @@ import IntegratedPanel from '../review/IntegratedPanel.vue';
 import RoutePanel from '../review/RoutePanel.vue';
 import NoticePanel from '../review/NoticePanel.vue';
 import ExcelPanel from '../review/ExcelPanel.vue';
-import CrewSetPanel from '../review/CrewSetPanel.vue';
-import StaffShiftPanel from '../review/StaffShiftPanel.vue';
 
 const { ui, store } = useApp();
 
@@ -155,8 +153,6 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick));
       <IntegratedPanel v-else-if="current.id === 'integrated'" :range="range" :data="reportData" />
       <RoutePanel v-else-if="current.id === 'route'" :range="range" :data="reportData" :openable="!viewedVersion" />
       <NoticePanel v-else-if="current.id === 'notice'" :range="range" />
-      <CrewSetPanel v-else-if="current.id === 'crew'" />
-      <StaffShiftPanel v-else-if="current.id === 'dispatch' || current.id === 'mechanic'" :key="current.id" :role="current.id" />
       <ExcelPanel v-else-if="current.id === 'excel'" :range="range" :range-error="rangeError" :data="reportData" />
       <ReportTables v-else :tables="tables" />
     </div>

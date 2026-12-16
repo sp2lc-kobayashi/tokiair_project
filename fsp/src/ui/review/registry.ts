@@ -3,7 +3,7 @@
  *
  * 表で見せるレポートは build を1つ書いて登録するだけで、画面とExcelの両方に出る。
  * 表にならない画面(届出書など)は component で専用の画面を持つ。
- * 【拡張点】要件が決まっていない画面は pending を付けて空のまま登録する。
+ * 【拡張点】乗員セットなど、要件が決まっていない画面は pending を付けて空のまま登録してある。
  *   実装するときは pending を外し、build を書く。
  */
 import {
@@ -23,8 +23,6 @@ export type ReviewPageId =
   | 'route'
   | 'scheduleList'
   | 'crew'
-  | 'dispatch'
-  | 'mechanic'
   | 'notice'
   | 'excel';
 
@@ -46,9 +44,13 @@ export const reviewPages: ReviewPageDef[] = [
   { id: 'aircraft', label: '機材別データ', description: '機材ごとの便数・ブロックタイム、エンジン整備', build: aircraftData },
   { id: 'route', label: '路線別データ', description: '路線・便ごとの時刻、便数、提供座席数', build: (data, range) => routeTables(data, range) },
   { id: 'scheduleList', label: 'ダイヤ一覧', description: 'ダイヤコードと便の一覧', build: scheduleList },
-  { id: 'crew', label: '乗員セット', description: 'ダイヤコードごとに、乗員が続けて担当する便をまとめる', noRange: true },
-  { id: 'dispatch', label: '運航管理者セット', description: '運航時間を運航管理者の勤務枠でカバーする', noRange: true },
-  { id: 'mechanic', label: '整備士セット', description: '運航時間を整備士の勤務枠でカバーする', noRange: true },
+  {
+    id: 'crew',
+    label: '乗員セット',
+    description: '乗員の組み合わせ',
+    pending:
+      '乗員セットは要件のヒアリングが済んでいないため、まだ実装していません。旧画面の仕様は legacy/reports/crew-sets.ts にあります。',
+  },
   { id: 'notice', label: '運航計画変更届出書', description: '現行と変更後を比べて届出書を作る', noRange: true },
   { id: 'excel', label: 'Excel出力', description: '確認画面の全データを1つのブックに', noRange: false },
 ];
